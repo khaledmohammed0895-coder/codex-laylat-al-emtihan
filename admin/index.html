@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1832";
+  var BUILD="2026-12-29-1838";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -60,7 +60,7 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admins panel — مراجعة ليلة الامتحان</title>
+<title>Admins panel</title>
 <meta name="theme-color" content="#0d6e63">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -77,7 +77,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahom
 .wrap{max-width:980px;margin:0 auto;padding:0 18px}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
-.mark{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:19px;border:1px solid rgba(255,255,255,.35)}
+.mark{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:19px;border:1px solid rgba(255,255,255,.35);color:#fff}
+.mark svg{width:21px;height:21px;display:block}
 .brand small{display:block;font-weight:400;font-size:11.5px;opacity:.85}
 .badge-admin{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;font-size:11.5px}
 main{max-width:980px;margin:22px auto 40px;padding:0 18px}
@@ -119,7 +120,8 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .numcard .v{font-size:20px;font-weight:700;color:var(--teal-d);line-height:1.4}
 .numcard .s{font-size:11px;color:var(--muted)}
 .tag{display:inline-block;font-size:11px;background:#e8f5f2;border:1px solid #cbe8e1;color:#0d6e63;border-radius:999px;padding:2px 9px}
-.login{max-width:420px;margin:40px auto}
+.login{max-width:420px;margin:0 auto;padding:18px 0 28px;min-height:calc(100vh - 92px);min-height:calc(100dvh - 92px);display:flex;flex-direction:column;justify-content:center}
+.login .credit{margin-top:18px}
 #st-table{overflow-x:auto;-webkit-overflow-scrolling:touch}
   /* ===== حالة الاتصال + متصل دلوقتي ===== */
   .net{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap;font-weight:700}
@@ -253,16 +255,59 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0d6e63;margin-inline-end:5px;box-shadow:0 0 0 0 rgba(13,110,99,.5);animation:cxpulse 2s infinite}
 @keyframes cxpulse{0%{box-shadow:0 0 0 0 rgba(13,110,99,.45)}70%{box-shadow:0 0 0 7px rgba(13,110,99,0)}100%{box-shadow:0 0 0 0 rgba(13,110,99,0)}}
 .row-new td{background:#effaf6!important}
+
+/* ===== خلفية اللوحة: صورة كاملة ثابتة + طبقة تعتيم للنص ===== */
+html{background:#070b16}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:#070b16 url("bg-admin.jpg") center center/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,10,20,.58) 0%,rgba(5,10,20,.72) 50%,rgba(5,10,20,.82) 100%)}
+.top{background:linear-gradient(160deg,rgba(13,110,99,.94),rgba(10,79,71,.96))}
+.credit{color:#dbe6f0;border-top-color:rgba(255,255,255,.22);text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.credit .cr1{color:#eef5fa}
+.credit .cr2{color:#c6d4e2}
+/* ===== شاشة البداية ===== */
+#cx-splash{position:fixed;inset:0;z-index:99999;background:#070b16 url("bg-admin.jpg") center center/cover no-repeat;
+  opacity:1;transition:opacity .55s ease}
+#cx-splash.cx-out{opacity:0}
+#cx-splash .sp-txt{position:absolute;top:24%;left:0;right:0;text-align:center;color:#fff;direction:ltr;padding:0 18px}
+#cx-splash .sp-1{font-size:34px;font-weight:300;letter-spacing:.5px;line-height:1.2;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+#cx-splash .sp-2{margin-top:10px;font-size:13px;font-weight:600;letter-spacing:6px;text-transform:uppercase;opacity:.95;text-shadow:0 2px 16px rgba(0,0,0,.5)}
+@media(max-width:380px){#cx-splash .sp-1{font-size:29px}#cx-splash .sp-2{font-size:12px;letter-spacing:5px}}
+@media(prefers-reduced-motion:reduce){#cx-splash{transition:none}}
 </style>
 </head>
 <body>
+<div id="cx-splash" aria-hidden="true">
+  <div class="sp-txt">
+    <div class="sp-1">Settings</div>
+    <div class="sp-2">Admins Panel</div>
+  </div>
+</div>
+<script>
+(function () {
+  var sp = document.getElementById("cx-splash");
+  if (!sp) return;
+  var seen = false;
+  try { seen = sessionStorage.getItem("cx_splash_seen") === "1"; } catch (e) {}
+  if (seen) { if (sp.parentNode) sp.parentNode.removeChild(sp); return; }
+  try { sessionStorage.setItem("cx_splash_seen", "1"); } catch (e) {}
+  var reduce = false;
+  try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  setTimeout(function () {
+    if (reduce) { if (sp.parentNode) sp.parentNode.removeChild(sp); return; }
+    sp.classList.add("cx-out");
+    setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600);
+  }, 1600);
+})();
+</script>
 <div class="toasts" id="cx-toasts"></div>
 
 <header class="top">
   <div class="wrap">
     <div class="brandrow">
       <div class="brand">
-        <div class="mark">م</div>
+        <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
         <div>Admins panel</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
@@ -280,7 +325,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   <!-- ============ LOGIN ============ -->
 <style>
 .cx-logo{display:flex;justify-content:center;margin:2px 0 10px}
-.cx-logo svg{filter:drop-shadow(0 6px 14px rgba(13,110,99,.28))}
+.cx-logo svg{width:58px;height:58px;color:#0d6e63;filter:drop-shadow(0 6px 14px rgba(13,110,99,.28))}
 .cx-welcome{direction:ltr;text-align:center;font-size:26px;font-weight:800;letter-spacing:-.3px;margin:0 0 14px;line-height:1.35;color:#0f1a19}
 .cx-shine{display:inline-block;font-weight:800;background:linear-gradient(100deg,#0a4f47 0%,#0d6e63 30%,#5fd3c0 47%,#0d6e63 64%,#0a4f47 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:cxShine 3.4s linear infinite}
 @keyframes cxShine{0%{background-position:150% 0}100%{background-position:-50% 0}}
@@ -289,7 +334,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 </style>
   <section id="view-login" class="login">
     <div class="card">
-      <div class="cx-logo"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><defs><linearGradient id="cxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d6e63"/><stop offset="1" stop-color="#0a4f47"/></linearGradient></defs><path d="M32 3 56 11v20c0 14-10 25-24 30C18 56 8 45 8 31V11z" fill="url(#cxg)"/><path d="M21 32l8 8 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="cx-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
       <h1 class="cx-welcome">Welcome to <span class="cx-shine">Admins panel</span></h1>
       <input id="lg-user" class="in" placeholder="Username" autocomplete="username" dir="ltr">
       <input id="lg-pass" class="in" type="password" placeholder="Password" autocomplete="current-password" dir="ltr">
