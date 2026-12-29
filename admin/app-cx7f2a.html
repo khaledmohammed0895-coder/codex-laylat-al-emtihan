@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1946";
+  var BUILD="2026-12-29-1950";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -446,6 +446,9 @@ select option{background:#0c1030;color:#fff}
 .lg-field .lg-ico{position:absolute;top:50%;transform:translateY(-50%);left:12px;display:flex;color:rgba(199,214,255,.85);pointer-events:none;z-index:2}
 .lg-field .in{padding-left:42px!important;padding-right:12px!important;margin-top:0!important;height:48px;font-size:15px;text-align:left}
 .login #lg-btn{height:50px;font-size:16px;font-weight:700;border-radius:14px}
+.cx-busy{display:flex;justify-content:center;margin-top:10px}
+.cx-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.28);border-top-color:#67e8f9;animation:cxspin .8s linear infinite;display:inline-block}
+@keyframes cxspin{to{transform:rotate(360deg)}}
 .login .credit{border-top:0;margin-top:16px}
 /* ===== صفوف القوائم على الموبايل ===== */
 #st-table tr,#ad-list tr,#au-list tr{
@@ -489,6 +492,7 @@ select option{background:#0c1030;color:#fff}
       </div>
 
       <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">Login 🔓</button>
+      <div id="lg-busy" class="cx-busy hidden"><span class="cx-spin"></span></div>
       <div id="lg-retry" class="hidden" style="margin-top:8px"><button class="btn wide" onclick="cxLoginResume()">جرّب تاني</button></div>
       <div id="lg-msg" class="msg"></div>
     </div>
@@ -783,6 +787,7 @@ var CX_WAIT={timer:null,deadline:0,pending:null};
 function cxWaitStop(){ if(CX_WAIT.timer){ clearInterval(CX_WAIT.timer); CX_WAIT.timer=null; } }
 function cxWaitForSdk(onReady, onFail){
   cxWaitStop();
+  var t0w=Date.now();
   var r0=document.getElementById("lg-retry"); if(r0) r0.classList.add("hidden");
   CX_WAIT.deadline=Date.now()+20000;
   var tick=function(){
@@ -792,7 +797,9 @@ function cxWaitForSdk(onReady, onFail){
       try{ init(); }catch(e){}
     }
     var left=Math.max(0,Math.ceil((CX_WAIT.deadline-Date.now())/1000));
-    try{ lgMsg("بنجهّز الاتصال… ("+left+" ث)",""); }catch(e){}
+    var waited=Date.now()-t0w;
+    try{ lgMsg(waited>1000?"بنجهّز الاتصال…":"",""); }catch(e){}
+    try{ cxSpin(waited>1000); }catch(e){}
     if(left<=0){ cxWaitStop(); onFail(); }
   };
   tick();
@@ -814,9 +821,23 @@ function cxLoginFailed(){
   if(r) r.classList.remove("hidden");
 }
 
+function cxSpin(on){
+  var sp=document.getElementById("lg-busy");
+  if(sp) sp.classList.toggle("hidden",!on);
+}
+function cxBootFin(r){ FB.__booting=false; try{ cxSdkPaint(); }catch(e){} return r; }
+function cxSdkPaint(){
+  var b=document.getElementById("lg-btn"); if(!b) return;
+  var ready=false; try{ ready=!!(FB.ready&&cxSdkOk()); }catch(e){}
+  if(ready){ b.disabled=false; cxSpin(false); return; }
+  var booting=!!FB.__booting;
+  b.disabled=booting;
+  cxSpin(booting);
+}
 function init(){
   if(FB.__booting) return Promise.resolve(false);
   FB.__booting=true;
+  try{ cxSdkPaint(); }catch(e){}   /* الزر بيتقفل بسبينر لحد ما الـSDK يجهز */
   return Promise.all([inject(SDK+"firebase-app-compat.js"),inject(SDK+"firebase-auth-compat.js"),inject(SDK+"firebase-firestore-compat.js")])
     .then(function(){
       return new Promise(function(res){
@@ -832,6 +853,7 @@ function init(){
       if(!okSdk || !cxSdkOk()) throw new Error("SDK_MISSING");
       if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(CX_CONFIG.firebase);
       FB.auth=firebase.auth(); FB.db=firebase.firestore(); FB.ready=true;
+      try{ if(CX_WAIT.pending) cxLoginResume(); }catch(e){}
       FB.auth.onAuthStateChanged(function(u){
         FB.user=u||null;
         if(u){ checkAdmin(); return; }
@@ -844,7 +866,7 @@ function init(){
         showLogin();
       });
     }).catch(function(e){ FB.error="SDK"; showLogin(); if(!CX_WAIT.timer) lgMsg("النت بطيء — جرّب تاني","err"); })
-      .then(function(r){ FB.__booting=false; return r; });
+      .then(cxBootFin, cxBootFin);
 }
 
 function cxAdminSuspended(){
@@ -958,6 +980,7 @@ function cxListenStop(){
 }
 
 function showApp(){
+  try{ window.__cxAppAt=performance.now(); }catch(e){}
   cxListenStop();                 /* جلسة جديدة = مستمعين جدد، مهما كانت الجلسة اللي قبلها */
   document.getElementById("view-login").classList.add("hidden");
   document.getElementById("view-app").classList.remove("hidden");
@@ -1010,6 +1033,7 @@ function cxLogAttempt(o){
 
 
 function cxLogin(){
+  try{ window.__cxT={tap:performance.now()}; }catch(e){}
   var u=(document.getElementById("lg-user").value||"").trim().toLowerCase();
   u=u.replace(/@.*$/,""); // يقبل «khaled» أو «khaled@admin.codex.app»
   var p=document.getElementById("lg-pass").value||"";
@@ -1031,6 +1055,7 @@ function cxLogin(){
     lgMsg("مفيش رد من خدمة الدخول. اتأكد إن Authentication مفعّلة في مشروع Firebase، وإن النت شغال.","err");
   },20000);
   var mail=u+"@"+CX_CONFIG.adminDomain;
+  try{ window.__cxT.signIn=performance.now(); }catch(e){}
   FB.auth.signInWithEmailAndPassword(mail,p)
     .then(function(){
       settled=true; clearTimeout(guard); lgMsg(""); btn.disabled=false; btn.textContent="Login 🔓";
@@ -2959,6 +2984,7 @@ if(/preview=1/.test(location.search)){
   var b=document.createElement("div"); b.className="note"; b.textContent="معاينة للشكل — بيانات مثال، ومفيش اتصال بـ Firebase في الوضع ده";
   document.getElementById("view-app").prepend(b);
 } else {
+  cxSdkPaint();
   init();
 }
 </script>
