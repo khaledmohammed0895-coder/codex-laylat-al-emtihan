@@ -585,18 +585,40 @@ function cxRenderStudents(){
 /* ---------- إيقاف/تشغيل حساب طالب ---------- */
 function cxToggleBlock(uid,email,block){
   if(!FB.isAdmin||!uid){return;}
-  var who = email || uid;
+  var mail=String(email||"").trim().toLowerCase();
+  var who = mail || uid;
   var q = block
     ? "متأكد إنك عايز توقف حساب " + who + "؟ الطالب مش هيقدر يفتح الورق لحد ما ترجّعه."
     : "ترجّع حساب " + who + "؟ هيقدر يفتح الورق تاني.";
   if(!confirm(q)) return;
-  var ref=FB.db.collection("users").doc(uid);
+  msg("st-msg","بيحفظ…");
   var data = block
     ? {blocked:true, blockedAt:firebase.firestore.FieldValue.serverTimestamp(), blockedBy:(FB.user&&FB.user.email)||""}
     : {blocked:false, blockedAt:null, blockedBy:""};
-  msg("st-msg","بيحفظ…");
-  ref.set(data,{merge:true}).then(function(){
-    var said = block?"تم إيقاف الحساب ✓":"تم إرجاع الحساب ✓";
+  // قراءة جديدة قبل الكتابة: لو اتضاف سجل جديد بعد آخر تحديث نلحقه في نفس الضربة
+  FB.db.collection("users").get().then(function(snap){
+    var targets=[];
+    snap.forEach(function(d){
+      var v=d.data()||{};
+      var em=String(v.email||"").trim().toLowerCase();
+      if(mail){ if(em===mail) targets.push(d.id); }
+      else if(d.id===uid) targets.push(d.id);
+    });
+    if(!targets.length) targets.push(uid);
+    return Promise.all(targets.map(function(id){
+      return FB.db.collection("users").doc(id).set(data,{merge:true});
+    })).then(function(){ return targets.length; });
+  }).then(function(n){
+    var said;
+    if(block){
+      said = !mail ? "تم إيقاف الحساب ✓ (مفيش إيميل في السجل، اتوقف بالـ uid بس)"
+        : n>1 ? "تم إيقاف الحساب ✓ (" + (n===2 ? "سجلين" : cxAr(n) + " " + (n<=10 ? "سجلات" : "سجل")) + " بنفس الإيميل)"
+        : "تم إيقاف الحساب ✓";
+    }else{
+      said = !mail ? "تم إرجاع الحساب ✓ (مفيش إيميل في السجل، اترجع بالـ uid بس)"
+        : n>1 ? "تم إرجاع الحساب ✓ (" + (n===2 ? "سجلين" : cxAr(n) + " " + (n<=10 ? "سجلات" : "سجل")) + " بنفس الإيميل)"
+        : "تم إرجاع الحساب ✓";
+    }
     cxLoadStudents(function(){ msg("st-msg",said,"ok"); });
   }).catch(function(e){ msg("st-msg",friendly(e,"write"),"err"); });
 }
