@@ -695,6 +695,8 @@ window.cxSheetsFor = function (grade) {
   var W_HOUR = { one: "ساعة", two: "ساعتين", few: "ساعات", many: "ساعة" };
   var W_MIN = { one: "دقيقة", two: "دقيقتين", few: "دقايق", many: "دقيقة" };
   var W_SHEET = { one: "ورقة", two: "ورقتين", few: "ورقات", many: "ورقة" };
+  var W_SHEET_READY = { one: "ورقة واحدة جاهزة", two: "ورقتين جاهزتين", few: "ورقات جاهزة", many: "ورقة جاهزة" };
+  var W_SUBJ = { one: "مادة", two: "مادتين", few: "مواد", many: "مادة" };
   function countWord(n) {
     if (n === 1) return "مادة واحدة";
     if (n === 2) return "مادتين";
@@ -932,7 +934,7 @@ window.cxSheetsFor = function (grade) {
     if (total) {
       var pct = Math.round(done * 100 / total);
       html += '<div class="prog no-print"><div class="prog-top"><b>تقدّمك</b>' +
-        '<span>خلصت ' + ar(done) + ' من ' + ar(total) + ' ورقة · باقي ' + arPlural(total - done, W_SHEET) + '</span></div>' +
+        '<span>خلصت ' + ar(done) + ' من ' + arPlural(total, W_SHEET) + ' · باقي ' + arPlural(total - done, W_SHEET) + '</span></div>' +
         '<div class="prog-bar"><i style="width:' + pct + '%"></i></div></div>';
     }
     days.forEach(function (d) {
@@ -1281,11 +1283,11 @@ window.cxSheetsFor = function (grade) {
     var sub = document.querySelector(".sub");
     if (sub) {
       var dn = CXStore.getDays().length;
-      sub.textContent = "العام الدراسي ١٤٤٨ هـ / ٢٠٢٦ – ٢٠٢٧ م · " + ar(dn) + " أيام امتحان، ورقة مراجعة لكل مادة";
+      sub.textContent = "العام الدراسي ١٤٤٨ هـ / ٢٠٢٦ – ٢٠٢٧ م · " + arPlural(dn, W_DAY) + " امتحان، ورقة مراجعة لكل مادة";
     }
     if (cr) {
       var rm = (window.cxSheetsFor ? Object.keys(window.cxSheetsFor(CX_CONFIG.currentGrade)) : []);
-      cr.textContent = rm.length ? (ar(rm.length) + " ورقة جاهزة من " + ar((CXStore.getDays().reduce(function (n, d) { return n + d.slots.length; }, 0))) + " مادة") : "الورق بيتجهز";
+      cr.textContent = rm.length ? (arPlural(rm.length, W_SHEET_READY) + " من " + arPlural((CXStore.getDays().reduce(function (n, d) { return n + d.slots.length; }, 0)), W_SUBJ)) : "الورق بيتجهز";
     }
     if (!el) return;
     if (!first) { el.textContent = "باقي على أول امتحان"; return; }
@@ -1790,7 +1792,8 @@ var CX_FB = {
           grade: grade, gradeName: gradeName(grade),
           verified: true, notifications: true, lang: "ar",
           source: readSrc() || null, sourceLabel: sourceLabel(readSrc()),
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         window.__cxProfile = doc;
         return CX_FB.db.collection("users").doc(u.uid).set(doc, { merge: true })
@@ -1805,6 +1808,7 @@ var CX_FB = {
 
     authMsg("بندخّل…", "");
     CX_FB.auth.signInWithEmailAndPassword(em, pw).then(function () {
+      cxStampLogin(CX_FB.auth.currentUser);
       authMsg("تم الدخول ✓", "ok");
       setTimeout(function () { if (window.CX_AUTHED) cxCloseAuth(); }, 400);
     }).catch(function (e) { authMsg(friendly(e), "err"); });
@@ -1920,7 +1924,19 @@ var CX_FB = {
     return true;
   };
 
+  /* ---------- ختم آخر دخول: أي طريقة دخول، وأي فشل في الكتابة ميتكلمش ---------- */
+  function cxStampLogin(u) {
+    try {
+      if (!u || !CX_FB.db) return;
+      CX_FB.db.collection("users").doc(u.uid)
+        .set({ lastLoginAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  window.cxStampLogin = cxStampLogin;
+
   function finishSignup(u) {
+    cxStampLogin(u);
     if (!u || !CX_FB.db) return Promise.resolve(false);
     var p = readPending() || {};
     if (!p.email || String(p.email).toLowerCase() !== String(u.email || "").toLowerCase()) return Promise.resolve(false);
