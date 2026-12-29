@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1950";
+  var BUILD="2026-12-29-1951";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -1043,7 +1043,7 @@ function cxLogin(){
   if(!FB.ready || !cxSdkOk()){
     /* الضغطة مش بتضيع: بنحتفظ بالبيانات وندخل لوحدنا أول ما الـSDK يجهز */
     CX_WAIT.pending={u:u,p:p};
-    lgMsg("بنجهّز الاتصال… (٢٠ ث)","");
+    lgMsg("بنجهّز الاتصال…","");
     cxWaitForSdk(function(){ cxLoginResume(); }, function(){ cxLoginFailed(); });
     return;
   }
