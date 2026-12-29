@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-2421";
+  var BUILD="2026-12-29-2422";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -411,6 +411,12 @@ body.login-view{
   #cx-burger{width:36px;height:32px;padding:0 7px}
 }
 
+/* ===== البند المختار في القائمة: أخضر كامل والنص أبيض ===== */
+.dr-item.on,.dr-item.on:hover{background:linear-gradient(135deg,#12885c 0%,#0e7a52 55%,#0a5c3e 100%)!important;
+  border-color:#0a5c3e!important;color:#fff!important;font-weight:800}
+.nvi.on,.nvi.on:hover{background:linear-gradient(135deg,#12885c 0%,#0e7a52 55%,#0a5c3e 100%)!important;
+  border-color:#0a5c3e!important;color:#fff!important;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -444,18 +450,18 @@ body.login-view{
     <div class="dr-head"><b>أقسام اللوحة</b><button type="button" class="dr-x" onclick="cxMenuClose()">✕</button></div>
     <div class="dr-me" id="dr-me"></div>
     <nav class="dr-nav">
-      <button type="button" class="dr-item" data-sec="codes" onclick="cxTab('codes');cxMenuClose()"><span class="n">١</span><span class="t">طلبات الأكواد</span></button>
-      <button type="button" class="dr-item" data-sec="admins" onclick="cxTab('admins');cxMenuClose()"><span class="n">٢</span><span class="t">إدارة الأدمنز</span></button>
-      <button type="button" class="dr-item" data-sec="online" onclick="cxTab('online');cxMenuClose()"><span class="n">٣</span><span class="t">المتصلون الآن</span></button>
-      <button type="button" class="dr-item" data-sec="paid" onclick="cxTab('paid');cxMenuClose()"><span class="n">٤</span><span class="t">المميزات المدفوعة</span></button>
-      <button type="button" class="dr-item" data-sec="broadcast" onclick="cxTab('broadcast');cxMenuClose()"><span class="n">٥</span><span class="t">الملفات والرسائل</span></button>
-      <button type="button" class="dr-item" data-sec="students" onclick="cxTab('students');cxMenuClose()"><span class="n">٦</span><span class="t">الطلبة</span></button>
-      <button type="button" class="dr-item" data-sec="content" onclick="cxTab('content');cxMenuClose()"><span class="n">٧</span><span class="t">المحتوى</span></button>
-      <button type="button" class="dr-item" data-sec="reports" onclick="cxTab('reports');cxMenuClose()"><span class="n">٨</span><span class="t">التقارير</span></button>
-      <button type="button" class="dr-item" data-sec="notifs" onclick="cxTab('notifs');cxMenuClose()"><span class="n">٩</span><span class="t">الإشعارات</span></button>
-      <button type="button" class="dr-item" data-sec="settings" onclick="cxTab('settings');cxMenuClose()"><span class="n">١٠</span><span class="t">النسخ والإعدادات</span></button>
+      <button type="button" class="dr-item" data-sec="codes" onclick="cxTab('codes');cxMenuClose()"><span class="t">طلبات الأكواد</span></button>
+      <button type="button" class="dr-item" data-sec="admins" onclick="cxTab('admins');cxMenuClose()"><span class="t">إدارة الأدمنز</span></button>
+      <button type="button" class="dr-item" data-sec="online" onclick="cxTab('online');cxMenuClose()"><span class="t">المتصلون الآن</span></button>
+      <button type="button" class="dr-item" data-sec="paid" onclick="cxTab('paid');cxMenuClose()"><span class="t">المميزات المدفوعة</span></button>
+      <button type="button" class="dr-item" data-sec="broadcast" onclick="cxTab('broadcast');cxMenuClose()"><span class="t">الملفات والرسائل</span></button>
+      <button type="button" class="dr-item" data-sec="students" onclick="cxTab('students');cxMenuClose()"><span class="t">الطلبة</span></button>
+      <button type="button" class="dr-item" data-sec="content" onclick="cxTab('content');cxMenuClose()"><span class="t">المحتوى</span></button>
+      <button type="button" class="dr-item" data-sec="reports" onclick="cxTab('reports');cxMenuClose()"><span class="t">التقارير</span></button>
+      <button type="button" class="dr-item" data-sec="notifs" onclick="cxTab('notifs');cxMenuClose()"><span class="t">الإشعارات</span></button>
+      <button type="button" class="dr-item" data-sec="settings" onclick="cxTab('settings');cxMenuClose()"><span class="t">النسخ والإعدادات</span></button>
       <div class="dr-sep"></div>
-      <button type="button" class="dr-item dr-out" onclick="cxMenuClose();cxSignOut()"><span class="n">١١</span><span class="t">تسجيل الخروج</span></button>
+      <button type="button" class="dr-item dr-out" onclick="cxMenuClose();cxSignOut()"><span class="t">تسجيل الخروج</span></button>
     </nav>
   </aside>
 </div>
@@ -733,21 +739,21 @@ select option{background:#fff;color:var(--ink)}
   <aside class="side" id="cx-side">
     <div class="side-h">أقسام اللوحة</div>
     <nav class="nav" id="cx-nav">
-      <button type="button" class="nvi" id="nav-codes" onclick="cxTab('codes')"><span class="n">١</span><span class="t">طلبات الأكواد</span><b id="ph-badge" class="newbadge hidden">0</b></button>
-      <button type="button" class="nvi" id="nav-admins" onclick="cxTab('admins')"><span class="n">٢</span><span class="t">إدارة الأدمنز</span><b id="req-badge" class="newbadge hidden">0</b></button>
-      <button type="button" class="nvi" id="nav-online" onclick="cxTab('online')"><span class="n">٣</span><span class="t">المتصلون الآن</span></button>
-      <button type="button" class="nvi" id="nav-paid" onclick="cxTab('paid')"><span class="n">٤</span><span class="t">المميزات المدفوعة</span></button>
-      <button type="button" class="nvi" id="nav-broadcast" onclick="cxTab('broadcast')"><span class="n">٥</span><span class="t">الملفات والرسائل</span></button>
-      <button type="button" class="nvi" id="nav-students" onclick="cxTab('students')"><span class="n">٦</span><span class="t">الطلبة</span><b id="tab-badge" class="newbadge hidden">0</b></button>
-      <button type="button" class="nvi" id="nav-content" onclick="cxTab('content')"><span class="n">٧</span><span class="t">المحتوى</span></button>
-      <button type="button" class="nvi" id="nav-reports" onclick="cxTab('reports')"><span class="n">٨</span><span class="t">التقارير</span></button>
-      <button type="button" class="nvi" id="nav-notifs" onclick="cxTab('notifs')"><span class="n">٩</span><span class="t">الإشعارات</span></button>
-      <button type="button" class="nvi" id="nav-settings" onclick="cxTab('settings')"><span class="n">١٠</span><span class="t">النسخ والإعدادات</span></button>
+      <button type="button" class="nvi" id="nav-codes" onclick="cxTab('codes')"><span class="t">طلبات الأكواد</span><b id="ph-badge" class="newbadge hidden">0</b></button>
+      <button type="button" class="nvi" id="nav-admins" onclick="cxTab('admins')"><span class="t">إدارة الأدمنز</span><b id="req-badge" class="newbadge hidden">0</b></button>
+      <button type="button" class="nvi" id="nav-online" onclick="cxTab('online')"><span class="t">المتصلون الآن</span></button>
+      <button type="button" class="nvi" id="nav-paid" onclick="cxTab('paid')"><span class="t">المميزات المدفوعة</span></button>
+      <button type="button" class="nvi" id="nav-broadcast" onclick="cxTab('broadcast')"><span class="t">الملفات والرسائل</span></button>
+      <button type="button" class="nvi" id="nav-students" onclick="cxTab('students')"><span class="t">الطلبة</span><b id="tab-badge" class="newbadge hidden">0</b></button>
+      <button type="button" class="nvi" id="nav-content" onclick="cxTab('content')"><span class="t">المحتوى</span></button>
+      <button type="button" class="nvi" id="nav-reports" onclick="cxTab('reports')"><span class="t">التقارير</span></button>
+      <button type="button" class="nvi" id="nav-notifs" onclick="cxTab('notifs')"><span class="t">الإشعارات</span></button>
+      <button type="button" class="nvi" id="nav-settings" onclick="cxTab('settings')"><span class="t">النسخ والإعدادات</span></button>
     </nav>
   </aside>
   <div class="panes">
 <section class="sec hidden" id="sec-codes">
-  <div class="sech"><div class="sech-top"><span class="sech-n">١</span><h1>طلبات الأكواد</h1></div>
+  <div class="sech"><div class="sech-top"><h1>طلبات الأكواد</h1></div>
   </div>
 <div class="card">
         <h2>طلبات دخول بالموبايل</h2>
@@ -766,7 +772,7 @@ select option{background:#fff;color:var(--ink)}
       </div>
 </section>
 <section class="sec hidden" id="sec-admins">
-  <div class="sech"><div class="sech-top"><span class="sech-n">٢</span><h1>إدارة الأدمنز</h1></div>
+  <div class="sech"><div class="sech-top"><h1>إدارة الأدمنز</h1></div>
   </div>
   <div class="subtabs">
     <button type="button" data-sub="accounts" class="on" onclick="cxSub('admins','accounts')">الحسابات</button>
@@ -810,7 +816,7 @@ select option{background:#fff;color:var(--ink)}
   </div>
 </section>
 <section class="sec hidden" id="sec-online">
-  <div class="sech"><div class="sech-top"><span class="sech-n">٣</span><h1>المتصلون الآن</h1></div>
+  <div class="sech"><div class="sech-top"><h1>المتصلون الآن</h1></div>
   </div>
   <div class="subtabs">
     <button type="button" data-sub="live" class="on" onclick="cxSub('online','live')">المتصلون</button>
@@ -866,7 +872,7 @@ select option{background:#fff;color:var(--ink)}
   </div>
 </section>
 <section class="sec hidden" id="sec-paid">
-  <div class="sech"><div class="sech-top"><span class="sech-n">٤</span><h1>المميزات المدفوعة</h1></div>
+  <div class="sech"><div class="sech-top"><h1>المميزات المدفوعة</h1></div>
   </div>
 <h2>المميزات المدفوعة</h2>
 <p class="small">الميزة بتتفتح على حساب الطالب نفسه (حقل <code dir="ltr">paid</code> في وثيقته)، والتطبيق بيقراها أول ما يفتح — يعني الطالب لازم يقفل التطبيق ويفتحه تاني عشان يشوف التغيير.</p>
@@ -896,7 +902,7 @@ select option{background:#fff;color:var(--ink)}
 
 </section>
 <section class="sec hidden" id="sec-broadcast">
-  <div class="sech"><div class="sech-top"><span class="sech-n">٥</span><h1>الملفات والرسائل الجماعية</h1></div>
+  <div class="sech"><div class="sech-top"><h1>الملفات والرسائل الجماعية</h1></div>
   </div>
 <div class="card" id="ct-files-card">
         <h2>ملفات ومرفقات</h2>
@@ -937,7 +943,7 @@ select option{background:#fff;color:var(--ink)}
       </div>
 </section>
 <section class="sec hidden" id="sec-students">
-  <div class="sech"><div class="sech-top"><span class="sech-n">٦</span><h1>الطلبة</h1></div>
+  <div class="sech"><div class="sech-top"><h1>الطلبة</h1></div>
   </div>
 <div class="card">
         <h2><span class="livedot"></span>الطلبة المسجلين</h2>
@@ -963,7 +969,7 @@ select option{background:#fff;color:var(--ink)}
       </div>
 </section>
 <section class="sec hidden" id="sec-content">
-  <div class="sech"><div class="sech-top"><span class="sech-n">٧</span><h1>المحتوى</h1></div>
+  <div class="sech"><div class="sech-top"><h1>المحتوى</h1></div>
   </div>
 <div class="card" id="ct-videos-card">
         <h2>فيديوهات وأسئلتها</h2>
@@ -1059,7 +1065,7 @@ select option{background:#fff;color:var(--ink)}
       </div>
 </section>
 <section class="sec hidden" id="sec-reports">
-  <div class="sech"><div class="sech-top"><span class="sech-n">٨</span><h1>التقارير</h1></div>
+  <div class="sech"><div class="sech-top"><h1>التقارير</h1></div>
   </div>
 <div class="card">
   <h2>ملخص سريع</h2>
@@ -1086,7 +1092,7 @@ select option{background:#fff;color:var(--ink)}
       </div>
 </section>
 <section class="sec hidden" id="sec-notifs">
-  <div class="sech"><div class="sech-top"><span class="sech-n">٩</span><h1>الإشعارات</h1></div>
+  <div class="sech"><div class="sech-top"><h1>الإشعارات</h1></div>
   </div>
 <div class="card">
   <h2>إرسال إشعار</h2>
@@ -1114,7 +1120,7 @@ select option{background:#fff;color:var(--ink)}
 
 </section>
 <section class="sec hidden" id="sec-settings">
-  <div class="sech"><div class="sech-top"><span class="sech-n">١٠</span><h1>النسخ الاحتياطي والإعدادات وسجل العمليات</h1></div>
+  <div class="sech"><div class="sech-top"><h1>النسخ الاحتياطي والإعدادات وسجل العمليات</h1></div>
   </div>
   <div class="subtabs">
     <button type="button" data-sub="backup" class="on" onclick="cxSub('settings','backup')">النسخ الاحتياطي</button>
