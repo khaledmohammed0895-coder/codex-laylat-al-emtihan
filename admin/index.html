@@ -5,26 +5,56 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1420";
+  var BUILD="2026-12-29-1426";
   window.CX_BUILD=BUILD;
+  var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
+  function readSet(k){
+    var raw=sessionStorage.getItem(k)||"";
+    return raw?raw.split("\n"):[];
+  }
+  function hasT(u){ try{ return readSet(KEY_T).indexOf(u)!==-1; }catch(e){ return true; } }
+  function hasB(b){ try{ return readSet(KEY_B).indexOf(b)!==-1; }catch(e){ return true; } }
+  function mark(u,b){
+    try{
+      sessionStorage.setItem(KEY_T, readSet(KEY_T).concat([u]).join("\n"));
+      sessionStorage.setItem(KEY_B, readSet(KEY_B).concat([b]).join("\n"));
+      return true;
+    }catch(e){ return false; }
+  }
+  function cleanUrl(base){
+    var q=base.indexOf("?");
+    if(q<0) return base;
+    var path=base.slice(0,q), qs=base.slice(q+1);
+    var parts=qs.split("&").filter(function(p){ return p && p.indexOf("v=")!==0; });
+    return path+(parts.length?("?"+parts.join("&")):"");
+  }
+  function go(u,b){
+    if(hasT(u)||hasB(b)) return;
+    if(!mark(u,b)) return;
+    location.replace(u);
+  }
   try{
-    if(/[?&]v=/.test(location.search||""))return;
-    if(!window.fetch||!window.sessionStorage||!location.replace)return;
+    if(!window.fetch||!window.sessionStorage||!location.replace) return;
+    var qv="";
+    try{
+      var m=(location.search||"").match(/[?&]v=([^&]*)/);
+      qv=m?decodeURIComponent(m[1]):"";
+    }catch(e){ qv=""; }
     fetch("version.json",{cache:"no-store"}).then(function(r){
-      if(!r||!r.ok)return null;
+      if(!r||!r.ok) return null;
       return r.json();
     }).then(function(j){
-      if(!j||typeof j.build!=="string")return;
+      if(!j||typeof j.build!=="string") return;
       var b=j.build.replace(/[^0-9A-Za-z._-]/g,"");
-      if(!b||b===BUILD)return;
-      var key="cx_ver_try_"+b;
-      try{
-        if(sessionStorage.getItem(key))return;
-        sessionStorage.setItem(key,"1");
-      }catch(e){return;}
-      var base=location.href.split("#")[0];
-      var u=base+(base.indexOf("?")>=0?"&":"?")+"v="+encodeURIComponent(b);
-      location.replace(u);
+      if(!b||b===BUILD) return;
+      var c=cleanUrl(location.href.split("#")[0]), u;
+      if(qv===b){
+        /* الرابط متخزن على نفس الإصدار ده من قبل ما ينزل: مرة واحدة بكوستر كاش */
+        u=c+(c.indexOf("?")>=0?"&":"?")+"v="+encodeURIComponent(b)+"&n="+Date.now();
+      }else{
+        u=c+(c.indexOf("?")>=0?"&":"?")+"v="+encodeURIComponent(b);
+      }
+      go(u,b);
     }).catch(function(){});
   }catch(e){}
 })();
@@ -94,13 +124,24 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   table{font-size:11.5px;table-layout:auto;width:100%}
   th,td{padding:6px 5px;white-space:normal}
   #st-table{overflow-x:visible}
-  th:nth-child(2),td:nth-child(2),
-  th:nth-child(5),td:nth-child(5),
-  th:nth-child(6),td:nth-child(6),
-  th:nth-child(7),td:nth-child(7){display:none}
-  td:nth-child(1){white-space:nowrap;overflow-wrap:normal;word-break:keep-all;font-size:11px}
-  td:nth-child(3){font-size:11px}
-  td:nth-child(4) .b-ok,td:nth-child(4) .b-blocked{padding:1px 4px;font-size:10.5px;white-space:nowrap}
+  /* جدول الطلبة على الموبايل: صفوف مركّبة، والتسجيل بالثانية ظاهر دايمًا */
+  #st-table table,#st-table tbody{display:block;width:100%}
+  #st-table thead{display:none}
+  #st-table tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"mail mail" "grade stat" "created btn";gap:3px 8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;background:#fff}
+  #st-table td{display:block;border:0;padding:0;white-space:normal;text-align:right;background:transparent!important}
+  #st-table tr.row-new{background:#effaf6;border-color:#bfe9dc}
+  #st-table td:nth-child(1){grid-area:mail;font-size:12.5px;font-weight:700;word-break:break-all}
+  #st-table td:nth-child(2){display:none}
+  #st-table td:nth-child(3){grid-area:grade;font-size:11.5px;color:var(--ink2)}
+  #st-table td:nth-child(4){grid-area:stat;justify-self:start}
+  #st-table td:nth-child(5){display:none}
+  #st-table td:nth-child(6){grid-area:created;font-size:11.5px;color:var(--ink2)}
+  #st-table td:nth-child(7){display:none}
+  #st-table td:nth-child(8){grid-area:btn;justify-self:start}
+  #st-table td:nth-child(3)::before{content:"الصف: ";color:var(--muted)}
+  #st-table td:nth-child(6)::before{content:"التسجيل: ";color:var(--muted)}
+  #st-table tr.row-blocked{background:var(--red-l)}
+  #st-table td:nth-child(4) .b-ok,#st-table td:nth-child(4) .b-blocked{padding:1px 6px;font-size:11px;white-space:nowrap}
   .btn{padding:4px 5px;font-size:11px;white-space:nowrap}
   .newbadge{min-width:16px;height:16px;line-height:16px;font-size:10px}
 }
@@ -1007,9 +1048,16 @@ function cxTab(name){
 if(/preview=1/.test(location.search)){
   // معاينة للشكل بس: بيانات مثال، ومن غير أي اتصال
   FB.isAdmin=true;
+  var pvNow=Date.now(), pvD=86400000;
   FB.students=[
-    {email:"student1@example.com",phone:"01096840495",grade:"sec2",verified:true,sourceLabel:"لينك: instagram-bio",when:"٢٨‏/١٢‏/٢٠٢٦، ٩:١٢ م"},
-    {email:"student2@example.com",phone:"01123456789",grade:"prep3",verified:false,sourceLabel:"facebook / exams-2027",when:"٢٨‏/١٢‏/٢٠٢٦، ٨:٥٥ م"}
+    {uid:"pv1",email:"student1@example.com",phone:"01096840495",grade:"sec2",verified:true,blocked:false,sourceLabel:"لينك: instagram-bio",
+     createdMs:pvNow-7*60000, loginMs:pvNow-3*60000},
+    {uid:"pv2",email:"student2@example.com",phone:"01123456789",grade:"prep3",verified:false,blocked:false,sourceLabel:"facebook / exams-2027",
+     createdMs:pvNow-5*3600000, loginMs:pvNow-pvD},
+    {uid:"pv3",email:"student3@example.com",phone:"01234567890",grade:"sec1",verified:true,blocked:true,sourceLabel:"مباشر / مش معروف",
+     createdMs:pvNow-pvD-2*3600000, loginMs:0},
+    {uid:"pv4",email:"student4@example.com",phone:"01555667788",grade:"sec1",verified:true,blocked:false,sourceLabel:"لينك: instagram-bio",
+     createdMs:pvNow-3*pvD, loginMs:pvNow-2*pvD}
   ];
   document.getElementById("view-login").classList.add("hidden");
   document.getElementById("view-app").classList.remove("hidden");
