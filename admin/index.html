@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1830";
+  var BUILD="2026-12-29-1832";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -263,7 +263,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
     <div class="brandrow">
       <div class="brand">
         <div class="mark">م</div>
-        <div>Admins panel<small>مراجعة ليلة الامتحان · الثاني الثانوي الأزهري</small></div>
+        <div>Admins panel</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <span id="cx-net" class="net net-warn" title="حالة الاتصال"><i></i><span id="cx-net-txt">…</span></span>
@@ -291,8 +291,8 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
     <div class="card">
       <div class="cx-logo"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><defs><linearGradient id="cxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d6e63"/><stop offset="1" stop-color="#0a4f47"/></linearGradient></defs><path d="M32 3 56 11v20c0 14-10 25-24 30C18 56 8 45 8 31V11z" fill="url(#cxg)"/><path d="M21 32l8 8 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h1 class="cx-welcome">Welcome to <span class="cx-shine">Admins panel</span></h1>
-      <input id="lg-user" class="in" placeholder="اسم المستخدم" autocomplete="username" dir="ltr">
-      <input id="lg-pass" class="in" type="password" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
+      <input id="lg-user" class="in" placeholder="Username" autocomplete="username" dir="ltr">
+      <input id="lg-pass" class="in" type="password" placeholder="Password" autocomplete="current-password" dir="ltr">
       <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">دخول</button>
       <div id="lg-retry" class="hidden" style="margin-top:8px"><button class="btn wide" onclick="cxLoginResume()">جرّب تاني</button></div>
       <div id="lg-msg" class="msg"></div>
