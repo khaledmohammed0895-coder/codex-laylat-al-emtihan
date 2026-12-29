@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1646";
+  var BUILD="2026-12-29-1648";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -861,7 +861,7 @@ function cxRenderStudents(){
   if(status==="blocked") list=list.filter(function(s){return s.blocked;});
   else if(status==="ok") list=list.filter(function(s){return !s.blocked;});
   else if(status==="nophone") list=list.filter(function(s){return !s.phone;});
-  else if(status==="online"){ var __on={}; (CX_P.stuRows||[]).forEach(function(r){ if(r.lastMs && (Date.now()-r.lastMs)<CX_STALE_MS) __on[r.uid]=1; }); list=list.filter(function(s){return __on[s.uid];}); }
+  else if(status==="online"){ var __on={},__now=Date.now(); (CX_P.stuRows||[]).forEach(function(r){ if(cxIsOnline(r,__now)) __on[r.uid]=1; }); list=list.filter(function(s){return __on[s.uid];}); }
   if(q) list=list.filter(function(s){
     return String(s.email||"").toLowerCase().indexOf(q)!==-1 || String(s.phone||"").toLowerCase().indexOf(q)!==-1;
   });
@@ -1733,7 +1733,7 @@ function cxLiveStart(){
         var ls=v.lastSeen&&v.lastSeen.toDate?v.lastSeen.toDate().getTime():0;
         var la=v.loginAt&&v.loginAt.toDate?v.loginAt.toDate().getTime():0;
         rows.push({uid:d.id,kind:v.kind||"",name:v.name||v.email||d.id,email:v.email||"",
-                   role:String(v.role||"").trim(),grade:v.grade||"",doing:v.doing||"",sheetId:v.sheetId||"",sheetTitle:v.sheetTitle||"",
+                   role:String(v.role||"").trim(),state:String(v.state||""),grade:v.grade||"",doing:v.doing||"",sheetId:v.sheetId||"",sheetTitle:v.sheetTitle||"",
                    lastMs:ls,loginMs:la,loginId:v.loginId||""});
       });
       CX_P.allRows=rows;
@@ -1768,6 +1768,13 @@ function cxStuDoing(r){
   if(r.doing==="sheet") return "فاتح ورقة" + (sh?(": "+sh):"");
   return "بيتصفح";
 }
+/* متصل = state "online" ونبضة أقل من ٣ دقايق. لو الحالة مش موجودة بنرجع للنبضة بس */
+function cxIsOnline(r, now){
+  now = now || Date.now();
+  var st = String((r&&r.state)||"").trim().toLowerCase();
+  if (st === "offline") return false;
+  return !!(r && r.lastMs && (now - r.lastMs) < CX_STALE_MS);
+}
 function cxPaintOnline(){
   var now=Date.now(), on={};
   if(CX_P.admError){
@@ -1775,7 +1782,7 @@ function cxPaintOnline(){
     for(var z=0;z<all.length;z++) all[z].classList.add("hidden");
     return;
   }
-  (CX_P.stuRows||[]).forEach(function(r){ if(r.lastMs && (now-r.lastMs)<CX_STALE_MS) on[r.uid]=1; });
+  (CX_P.stuRows||[]).forEach(function(r){ if(cxIsOnline(r,now)) on[r.uid]=1; });
   var els=document.querySelectorAll("#st-table [data-online-for]");
   for(var i=0;i<els.length;i++){
     var uid=els[i].getAttribute("data-online-for");
@@ -1794,7 +1801,7 @@ function cxRenderStuLive(){
     return;
   }
   var now=Date.now();
-  var rows=(CX_P.stuRows||[]).filter(function(r){ return r.lastMs && (now-r.lastMs)<CX_STALE_MS; });
+  var rows=(CX_P.stuRows||[]).filter(function(r){ return cxIsOnline(r,now); });
   rows.sort(function(a,b){ return (b.lastMs||0)-(a.lastMs||0); });
   var n=document.getElementById("st-online-n"); if(n) n.textContent=rows.length;
   host.textContent="";
@@ -1836,7 +1843,7 @@ function cxRenderLive(){
       if(!hit) rows.push({uid:a.uid,name:a.username||a.email||a.uid,email:a.email||"",role:a.role||"",lastMs:0,loginMs:0,loginId:""});
     });
     host.textContent="";
-    var stuRows=(CX_P.stuRows||[]).filter(function(r){ return r.lastMs && (Date.now()-r.lastMs)<CX_STALE_MS; });
+    var stuRows=(CX_P.stuRows||[]).filter(function(r){ return cxIsOnline(r,Date.now()); });
     if(!rows.length && !stuRows.length){
       var e=document.createElement("p"); e.className="small";
       e.textContent="مفيش حد فاتح اللوحة أو التطبيق دلوقتي.";
@@ -1845,7 +1852,7 @@ function cxRenderLive(){
     rows.sort(function(a,b){ return (b.lastMs||0)-(a.lastMs||0); });
     var now=Date.now(), me=FB.user?FB.user.uid:"", wrap=document.createElement("div"); wrap.className="livegrid";
     rows.forEach(function(r){
-      var online = (r.uid===me && CX_P.started) ? true : !!(r.lastMs && (now-r.lastMs)<CX_STALE_MS);
+      var online = (r.uid===me && CX_P.started) ? true : cxIsOnline(r,now);
       var card=document.createElement("div"); card.className="livecard"+(online?" on":"");
       var n=document.createElement("div"); n.className="lvname";
       n.textContent=(r.name||r.email||r.uid)+(FB.user&&r.uid===FB.user.uid?" (أنت)":"");
