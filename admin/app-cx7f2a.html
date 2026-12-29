@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-2140";
+  var BUILD="2026-12-29-2235";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -502,6 +502,30 @@ select option{background:#fff;color:var(--ink)}
 .bc-item{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-top:8px;background:#fff}
 .bc-tx{font-size:13px;color:var(--ink);line-height:1.8;word-break:break-word}
 .bc-meta{font-size:11px;color:var(--muted);margin-top:5px}
+/* ===== ملفات ومرفقات ===== */
+.fl-grid{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.fl-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:9px 11px;background:#fff}
+.fl-thumb{width:52px;height:52px;border-radius:11px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line);background:#f4efe2}
+.fl-ico{width:52px;height:52px;border-radius:11px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#fdeaea;color:#a83232;font-size:12px;font-weight:800;border:1px solid #eec7c7}
+.fl-meta{flex:1 1 auto;min-width:0}
+.fl-name{font-size:13.5px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.bc-att{margin-top:8px}
+.bc-att-box{display:inline-flex;align-items:center;gap:10px;border:1px solid #eedcb6;background:#fdf6ea;border-radius:14px;padding:8px 10px;max-width:100%}
+.bc-att-box img{width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
+/* ===== محرر أسئلة الفيديو ===== */
+.vq-grid{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.vq-row{display:flex;align-items:center;gap:8px}
+.vq-row .in{margin:0;flex:1 1 auto}
+.vq-radio{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;flex:0 0 auto;width:88px}
+.vq-radio input{accent-color:var(--teal)}
+.vq-item{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-top:8px;background:#fff}
+.vq-qt{font-size:13px;font-weight:800;color:var(--ink);line-height:1.7}
+.vq-opts2{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.vq-opt2{font-size:12px;color:var(--ink2);border:1px solid var(--line);border-radius:9px;padding:5px 9px;background:#fbf8f1}
+.vq-opt2.ok{background:#e9f6ef;border-color:#bfe3cd;color:#0a5c3e;font-weight:800}
+.vq-warn{font-size:11.5px;color:#8a5a00;background:#fdf3e0;border:1px solid #eedcb6;border-radius:9px;padding:6px 9px;margin-top:6px}
+.vq-ex{font-size:11.5px;color:var(--muted);background:#f7f4ec;border-radius:9px;padding:6px 9px;margin-top:6px;line-height:1.8}
 
 </style>
   <section id="view-login" class="login">
@@ -592,13 +616,44 @@ select option{background:#fff;color:var(--ink)}
         <div style="border-top:1px dashed rgba(255,255,255,.18);margin-top:14px;padding-top:12px">
           <h3 style="margin:0 0 6px;font-size:15px">أسئلة الفيديو</h3>
           <div class="bar" style="flex-wrap:wrap;gap:8px">
-            <select id="vd-q-video" class="sel" style="max-width:260px;margin:0"></select>
-            <input id="vd-q" class="in" placeholder="السؤال" style="max-width:100%;margin-top:0">
-            <input id="vd-a" class="in" placeholder="الإجابة" style="max-width:100%;margin-top:0">
-            <button class="btn" onclick="cxAddVideoQ()">أضف السؤال</button>
+            <select id="vd-q-video" class="sel" style="max-width:260px;margin:0" onchange="cxCancelVideoQ();cxRenderVidQs()"></select>
+            <button class="btn" onclick="cxRenderVidQs()">تحديث الأسئلة</button>
+          </div>
+          <input id="vd-q" class="in" placeholder="نص السؤال" style="max-width:100%;margin-top:0">
+          <div class="vq-grid">
+            <div class="vq-row"><label class="vq-radio"><input type="radio" name="vd-c" value="0">الإجابة الصح</label><input id="vd-o1" class="in" placeholder="الاختيار الأول"></div>
+            <div class="vq-row"><label class="vq-radio"><input type="radio" name="vd-c" value="1">الإجابة الصح</label><input id="vd-o2" class="in" placeholder="الاختيار التاني"></div>
+            <div class="vq-row"><label class="vq-radio"><input type="radio" name="vd-c" value="2">الإجابة الصح</label><input id="vd-o3" class="in" placeholder="الاختيار التالت"></div>
+            <div class="vq-row"><label class="vq-radio"><input type="radio" name="vd-c" value="3">الإجابة الصح</label><input id="vd-o4" class="in" placeholder="الاختيار الرابع"></div>
+          </div>
+          <textarea id="vd-ex" rows="2" placeholder="شرح الإجابة (اختياري — بيظهر للطالب بعد ما يجاوب)"></textarea>
+          <div class="bar" style="flex-wrap:wrap;gap:8px">
+            <button class="btn pri" id="vd-q-save" onclick="cxAddVideoQ()">أضف السؤال</button>
+            <button class="btn hidden" id="vd-q-cancel" onclick="cxCancelVideoQ()">إلغاء التعديل</button>
+            <span class="small" id="vd-q-mode"></span>
           </div>
           <div id="vd-q-msg" class="msg"></div>
+          <div id="vd-q-list"></div>
         </div>
+      </div>
+
+      <div class="card" id="ct-files-card">
+        <h2>ملفات ومرفقات</h2>
+        <p class="small">اختار الصف والمادة، ارفع صورة أو PDF، واكتب عنوانها. الطالب هيلاقيها في تطبيقه جوّه المادة نفسها تحت الفيديوهات في قسم «ملفات ومذكرات».</p>
+        <div class="bar" style="flex-wrap:wrap;gap:8px">
+          <select id="fl-grade" class="sel" style="max-width:190px;margin:0" onchange="cxFilesGradeChanged()"></select>
+          <select id="fl-subject" class="sel" style="max-width:190px;margin:0"></select>
+        </div>
+        <div class="bar" style="flex-wrap:wrap;gap:8px">
+          <input id="fl-title" class="in" placeholder="عنوان الملف (مثال: مذكرة النحو — الوحدة الأولى)" style="max-width:100%;margin-top:0">
+          <label class="btn" style="cursor:pointer;margin:0">اختار ملف (صورة أو PDF)
+            <input id="fl-input" type="file" accept="image/*,application/pdf" style="display:none" onchange="cxFilesPicked(this)">
+          </label>
+          <button class="btn pri" onclick="cxFilesUpload()">ارفع الملف</button>
+        </div>
+        <div id="fl-pick" class="small"></div>
+        <div id="fl-msg" class="msg"></div>
+        <div id="fl-list"></div>
       </div>
 
       <div class="card">
@@ -627,6 +682,13 @@ select option{background:#fff;color:var(--ink)}
         <h2>رسالة للطلبة (بانر)</h2>
         <p class="small">بتظهر جوه تطبيق الطالب أعلى الشاشة. اكتب الرسالة، وابعت لصف واحد أو لكل الصفوف.</p>
         <textarea id="bc-text" rows="3" placeholder="مثال: امتحان النحو السبت ٩ يناير الساعة ١١ — راجعوا الوحدة الأولى"></textarea>
+        <div class="bar" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+          <label class="btn" style="cursor:pointer;margin:0">إرفاق صورة أو ملف (اختياري)
+            <input id="bc-file" type="file" accept="image/*,application/pdf" style="display:none" onchange="cxBcPicked(this)">
+          </label>
+          <button class="btn hidden" id="bc-att-x" onclick="cxBcClear()">شيل المرفق</button>
+        </div>
+        <div id="bc-att" class="bc-att"></div>
         <div class="bar">
           <button class="btn pri" onclick="cxBroadcast('grade')">إرسال للصف المختار</button>
           <button class="btn pri" onclick="cxBroadcast('all')">إرسال للكل</button>
@@ -849,7 +911,8 @@ var CX_ACTIONS={block:"إيقاف حساب",unblock:"إرجاع حساب",edit_s
   schedule_set:"جدولة فتح ورقة",schedule_clear:"إلغاء جدولة ورقة",
   add_admin:"إضافة أدمن",remove_admin:"حذف أدمن",
   suspend_admin:"إيقاف أدمن مؤقتًا",activate_admin:"تفعيل أدمن",admin_login:"دخول أدمن للوحة",
-  review_add:"جدولة مراجعة",review_del:"حذف مراجعة",phone_code:"إرسال كود دخول"};
+  review_add:"جدولة مراجعة",review_del:"حذف مراجعة",phone_code:"إرسال كود دخول",
+  save_file:"رفع ملف",delete_file:"حذف ملف",save_video_q:"حفظ سؤال فيديو",delete_video_q:"حذف سؤال فيديو"};
 function cxRoleLabel(r){
   r=String(r||"").trim();
   if(r==="owner") return "مالك";
@@ -1090,6 +1153,7 @@ function showApp(){
   document.getElementById("btn-out").classList.remove("hidden");
   cxFillGrades(); cxUnseenSet(cxUnseen); cxNotifyState(); cxRegisterSW(); cxWatchStudents(); cxLoadSubjects(); cxRenderAdmins(); cxRequestsStart(); cxLogoutsStart();
   cxAttemptsStart();
+  try{ cxFillFlGrades(); }catch(e){}
   if(FB.tab==="attempts") cxRenderAttempts();
   if(FB.tab==="security") cxRenderSecurity();
   cxNetPaint(); cxPresenceStart();
@@ -1750,12 +1814,13 @@ function cxDeleteStudent(st){
 function cxBroadcast(mode){
   var box=document.getElementById("bc-text");
   var text=box?String(box.value||"").trim():"";
-  if(mode!=="off" && !text){ msg("bc-msg","اكتب الرسالة الأول.","err"); return; }
+  if(mode!=="off" && !text && !CX_BCATT){ msg("bc-msg","اكتب الرسالة الأول (أو ارفق ملف).","err"); return; }
+  var att = (mode==="off") ? null : (CX_BCATT ? {kind:CX_BCATT.kind,name:CX_BCATT.name,mime:CX_BCATT.mime,size:CX_BCATT.size,data:CX_BCATT.data} : null);
   var targets = (mode==="all") ? CX_CONFIG.grades.map(function(g){return g.id;}) : [cxCtGrade()];
   var names = targets.map(gradeName).join("، ");
   var q = (mode==="off")
     ? "توقف البانر في "+(targets.length>1?"كل الصفوف":names)+"؟"
-    : "هتوصل الرسالة في "+(targets.length>1?("كل الصفوف ("+targets.length+" صف)"):names)+":\n\n"+text+"\n\nتمام؟";
+    : "هتوصل الرسالة في "+(targets.length>1?("كل الصفوف ("+targets.length+" صف)"):names)+":\n\n"+text+(att?("\n\n+ مرفق: "+att.name):"")+"\n\nتمام؟";
   if(!confirm(q)) return;
   msg("bc-msg","بيبعت…");
   var ok=[], bad=[], chain=Promise.resolve(), at=Date.now(), by=(FB.user&&FB.user.email)||"";
@@ -1764,11 +1829,12 @@ function cxBroadcast(mode){
       return FB.db.collection("content").doc(g).get().then(function(doc){
         var data=(doc.exists&&doc.data())||{};
         var log=(data.bcLog||[]).slice(-19);
-        log.push({text:(mode==="off"?"":text),on:(mode!=="off"),at:at,by:by});
-        return cxWriteContent(g,{
-          announcement:{text:(mode==="off"?"":text),on:(mode!=="off"),at:at},
-          bcLog:log
-        });
+        log.push({text:(mode==="off"?"":text),on:(mode!=="off"),at:at,by:by,att:(att?{kind:att.kind,name:att.name}:null)});
+        var ann={text:(mode==="off"?"":text),on:(mode!=="off"),at:at,att:(att||null)};
+        if(att && JSON.stringify(data).length+att.data.length>900000){
+          throw new Error("محتوى الصف كبير — المرفق مش هيدخل. ابعت من غير مرفق أو امسح محتوى قديم.");
+        }
+        return cxWriteContent(g,{announcement:ann, bcLog:log});
       }).then(function(){ ok.push(g); }, function(e){
         bad.push(gradeName(g)+": "+((e&&e.message)?e.message:"خطأ"));
       });
@@ -1776,8 +1842,9 @@ function cxBroadcast(mode){
   });
   chain.then(function(){
     if(!bad.length){
-      cxAudit(mode==="off"?"banner_stop":"banner_send", ok.map(gradeName).join("، "), mode==="off"?"":text);
+      cxAudit(mode==="off"?"banner_stop":"banner_send", ok.map(gradeName).join("، "), mode==="off"?"":(text+(att?" [مرفق: "+att.name+"]":"")));
       msg("bc-msg",(mode==="off"?"اتوقف البانر ✓":"اتبعتت ✓")+" — "+ok.map(gradeName).join("، "),"ok");
+      if(mode!=="off") cxBcClear();
       try{ cxRenderBroadcasts(); }catch(e){}
     }else{
       msg("bc-msg","نجح في: "+(ok.length?ok.map(gradeName).join("، "):"مفيش")+" — فشل في: "+bad.join(" | "),"err");
@@ -1922,8 +1989,9 @@ function cxRenderBroadcasts(){
     var log=(data.bcLog||[]).slice().sort(function(a,b){ return (+b.at||0)-(+a.at||0); });
     var cur=data.announcement;
     var h="";
-    if(cur && cur.on && cur.text){
-      h+='<div class="bc-item" style="border-color:#bfe3cd;background:#f3fbf6"><div class="bc-tx"><b>شغالة دلوقتي:</b> '+esc(cur.text)+'</div>'+
+    if(cur && cur.on && (cur.text || (cur.att && cur.att.data))){
+      h+='<div class="bc-item" style="border-color:#bfe3cd;background:#f3fbf6"><div class="bc-tx"><b>شغالة دلوقتي:</b> '+esc(cur.text||"")+'</div>'+
+         (cur.att&&cur.att.data?('<div style="margin-top:8px">'+(cur.att.kind==="pdf"?'<span class="us-pill none">PDF · '+esc(cur.att.name||"")+'</span>':'<img class="fl-thumb" alt="" src="'+esc(cur.att.data)+'">')+'</div>'):'')+
          '<div class="bc-meta">'+esc(gradeName(g))+'</div></div>';
     }
     if(!log.length){
@@ -1934,6 +2002,7 @@ function cxRenderBroadcasts(){
     log.slice(0,8).forEach(function(r){
       var when=r.at?new Date(+r.at).toLocaleString("ar-EG-u-nu-latn",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";
       h+='<div class="bc-item"><div class="bc-tx">'+(r.on===false?'<span class="us-pill none">إيقاف</span> ':'')+esc(r.text||"")+'</div>'+
+         (r.att&&r.att.name?'<div class="bc-meta">مرفق: '+esc(r.att.name)+'</div>':'')+
          '<div class="bc-meta">'+(when?esc(when):"")+(r.by?(" · "+esc(r.by)):"")+'</div></div>';
     });
     host.innerHTML=h;
@@ -2088,6 +2157,8 @@ function cxLoadSubjects(){
     });
     cxRenderSubjects();
     cxFillSheetSel();
+    try{ cxFilesSubjectSel(); }catch(e){}
+    try{ cxFilesLoad(); }catch(e){}
   }).catch(function(e){ msg("ct-msg",friendly(e),"err"); });
 }
 function cxRenderSubjects(){
@@ -2177,6 +2248,258 @@ function cxFirestoreValue(x){
   var f={}; for(var k in x){ if(Object.prototype.hasOwnProperty.call(x,k)) f[k]=cxFirestoreValue(x[k]); }
   return {mapValue:{fields:f}};
 }
+/* ===================== ملفات ومرفقات =====================
+   التخزين: Firebase Storage مش مفعّل في المشروع (مفيش bucket أصلًا)،
+   فالملفات بتتخزن مضمّنة (base64) جوه وثيقة content/{grade}__files،
+   ولو القواعد رفضت الوثيقة دي بترجع تتخزن في وثيقة الصف نفسها. */
+var CX_FL_MAX_TOTAL=800000;   /* أقصى مجموع للبيانات المضمّنة في الصف (حروف base64) */
+var CX_FL_MAX_IMG=300000;     /* أقصى حجم لصورة بعد الضغط */
+var CX_FL_MAX_PDF=600000;     /* أقصى حجم PDF مضمّن */
+var CX_FL_LIST=[];            /* ملفات الصف المحمّلة */
+var CX_FL_PICK=null;          /* الملف المختار بعد المعالجة */
+var CX_BCATT=null;            /* مرفق الرسالة الجماعية */
+var CX_VQ_EDIT=-1;            /* فهرس السؤال اللي بيتعدّل */
+
+function cxBytes(n){
+  n=+n||0;
+  if(n<1024) return n+" بايت";
+  if(n<1024*1024) return Math.round(n/1024)+" ك.ب";
+  return (n/(1024*1024)).toFixed(1)+" م.ب";
+}
+function cxFilesDocId(g){ return String(g||"")+"__files"; }
+function cxFilesGrade(){
+  var s=document.getElementById("fl-grade");
+  return (s&&s.value)||cxCtGrade();
+}
+function cxFillFlGrades(){
+  var s=document.getElementById("fl-grade"); if(!s) return;
+  if(!s.options.length){
+    CX_CONFIG.grades.forEach(function(g){var o=document.createElement("option");o.value=g.id;o.textContent=g.name;s.appendChild(o);});
+  }
+  var g=cxCtGrade();
+  if(g) s.value=g;
+}
+function cxFilesGradeChanged(){
+  var g=cxFilesGrade();
+  var ct=document.getElementById("ct-grade");
+  if(ct && ct.value!==g){ ct.value=g; try{ cxLoadSubjects(); }catch(e){} }
+  try{ cxFilesSubjectSel(); }catch(e){}
+  cxFilesLoad();
+}
+function cxFilesSubjectSel(){
+  var s=document.getElementById("fl-subject"); if(!s) return;
+  var cur=s.value, ids=Object.keys(FB.subjects||{});
+  ids.sort(function(a,b){ return (FB.subjects[a].order||0)-(FB.subjects[b].order||0); });
+  s.innerHTML="";
+  if(!ids.length){ var o=document.createElement("option"); o.value=""; o.textContent="مفيش مواد في الصف ده"; s.appendChild(o); return; }
+  ids.forEach(function(id){
+    var op=document.createElement("option"); op.value=id; op.textContent=(FB.subjects[id]&&FB.subjects[id].name)||id; s.appendChild(op);
+  });
+  if(cur && ids.indexOf(cur)>=0) s.value=cur;
+}
+/* قراءة ملفات الصف: وثيقة الملفات، وإلا حقل files في وثيقة الصف */
+function cxFilesGet(g){
+  var main=function(){
+    return FB.db.collection("content").doc(g).get().then(function(d){
+      var v=(d.exists&&d.data())||{};
+      return {files:(v.files||[]), where:"main-doc"};
+    });
+  };
+  return FB.db.collection("content").doc(cxFilesDocId(g)).get().then(function(d){
+    if(d.exists){ var v=d.data()||{}; return {files:(v.files||[]), where:"files-doc"}; }
+    return main();
+  }).catch(function(){ return main(); });
+}
+/* حفظ: وثيقة الملفات الأول، ولو مرفوضة → حقل files جوه وثيقة الصف */
+function cxFilesSave(g,files){
+  var body={grade:g,files:files,updatedAt:Date.now()};
+  return cxWriteContentDoc(cxFilesDocId(g),body).then(function(){ return "files-doc"; })
+    .catch(function(){
+      return FB.db.collection("content").doc(g).get().then(function(d){
+        var data=(d.exists&&d.data())||{};
+        if(JSON.stringify(data).length+JSON.stringify(files).length>900000) throw new Error("مساحة محتوى الصف قربت تخلص — امسح ملف قديم الأول.");
+        return cxWriteContent(g,{files:files}).then(function(){ return "main-doc"; });
+      });
+    });
+}
+function cxFileThumb(f){
+  if(f&&f.kind==="pdf") return '<div class="fl-ico">PDF</div>';
+  if(f&&f.data) return '<img class="fl-thumb" alt="" src="'+esc(f.data)+'">';
+  return '<div class="fl-ico">؟</div>';
+}
+function cxFilesRender(){
+  var host=document.getElementById("fl-list"); if(!host) return;
+  var list=(CX_FL_LIST||[]).slice().sort(function(a,b){ return (+b.at||0)-(+a.at||0); });
+  var used=0; list.forEach(function(f){ used+=(+f.size||0); });
+  var h="";
+  if(!list.length){
+    h+='<p class="us-empty">مفيش ملفات في الصف ده لسه — أول ملف ترفعه هيظهر هنا.</p>';
+  }else{
+    h+='<div class="us-sub" style="margin:10px 0 6px">'+list.length+' ملف · مستخدم '+esc(cxBytes(used))+' من '+esc(cxBytes(Math.round(CX_FL_MAX_TOTAL*0.75)))+'</div>';
+    h+='<div class="fl-grid">';
+    list.forEach(function(f){
+      var sub=(FB.subjects[f.subject]||{}).name||f.subject||"—";
+      var when=f.at?new Date(+f.at).toLocaleString("ar-EG-u-nu-latn",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";
+      h+='<div class="fl-item">'+cxFileThumb(f)+
+         '<div class="fl-meta"><div class="fl-name">'+esc(f.title||f.name||"ملف")+'</div>'+
+         '<div class="fl-sub">'+esc(sub)+' · '+esc(cxBytes(f.size||0))+(f.kind==="pdf"?" · PDF":" · صورة")+'</div>'+
+         '<div class="fl-sub">'+esc(when)+'</div></div>'+
+         '<button class="btn danger" onclick="cxFilesDelete(\''+esc(f.id||"")+'\')">حذف</button></div>';
+    });
+    h+='</div>';
+  }
+  h+='<p class="small" style="margin-top:8px">التخزين دلوقتي جوه قاعدة البيانات (Firebase Storage مش مفعّل في المشروع)، فالصور بتتضغط تلقائي. الحد الأقصى للملف: صورة '+esc(cxBytes(CX_FL_MAX_IMG))+', أو PDF '+esc(cxBytes(450000))+' — والمجموع الكلي للصف حوالي '+esc(cxBytes(Math.round(CX_FL_MAX_TOTAL*0.75)))+'.</p>';
+  host.innerHTML=h;
+}
+function cxFilesLoad(){
+  var host=document.getElementById("fl-list"); if(!host) return;
+  if(!FB.isAdmin||!FB.db){ host.innerHTML='<p class="small">سجّل دخول الأول.</p>'; return; }
+  var g=cxFilesGrade();
+  if(!CX_FL_LIST.length) host.innerHTML='<p class="small">بيحمّل…</p>';
+  cxFilesGet(g).then(function(r){
+    CX_FL_LIST=(r&&r.files)||[];
+    cxFilesRender();
+  }).catch(function(e){
+    host.innerHTML='<p class="us-empty">'+esc(friendly(e,"read"))+'</p>';
+  });
+}
+/* تجهيز الملف: ضغط الصور، وتحديد الحدود */
+function cxShrinkImage(file,ok,bad){
+  var url;
+  try{ url=URL.createObjectURL(file); }catch(e){ bad("مش قادر أقرا الصورة."); return; }
+  var img=new Image();
+  img.onload=function(){
+    var w=img.naturalWidth||0, h=img.naturalHeight||0;
+    var max=1400;
+    if(w>max||h>max){ var k=Math.min(max/w,max/h); w=Math.round(w*k); h=Math.round(h*k); }
+    var cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+    try{
+      var ctx=cv.getContext("2d");
+      ctx.fillStyle="#fff"; ctx.fillRect(0,0,w,h);   /* خلفية بيضاء للصور الشفافة */
+      ctx.drawImage(img,0,0,w,h);
+    }catch(e){ try{URL.revokeObjectURL(url);}catch(e2){} bad("الصورة مش مقروءة."); return; }
+    var q=0.82, data="";
+    for(var i=0;i<7;i++){
+      data=cv.toDataURL("image/jpeg",q);
+      if(data.length<=CX_FL_MAX_IMG) break;
+      q-=0.12; if(q<0.34) break;
+    }
+    try{ URL.revokeObjectURL(url); }catch(e){}
+    ok({data:data, name:String(file.name||"image").replace(/\.[^.]+$/,"")+".jpg", mime:"image/jpeg"});
+  };
+  img.onerror=function(){ try{ URL.revokeObjectURL(url); }catch(e){} bad("الصورة مش مقروءة — جرّب صورة JPG أو PNG."); };
+  img.src=url;
+}
+function cxPrepFile(file,ok,bad){
+  var name=String((file&&file.name)||"file");
+  var isPdf=/pdf$/i.test((file&&file.type)||"")||/\.pdf$/i.test(name);
+  var isImg=/^image\//i.test((file&&file.type)||"");
+  if(!isPdf && !isImg){ bad("الملف لازم يكون صورة أو PDF."); return; }
+  if(isImg){
+    cxShrinkImage(file,function(r){
+      if(r.data.length>CX_FL_MAX_IMG){ bad("الصورة كبيرة بعد الضغط — جرّب صورة أوضح وأصغر."); return; }
+      ok({kind:"image", name:r.name, mime:r.mime, size:Math.round(r.data.length*3/4), data:r.data});
+    },bad);
+    return;
+  }
+  if((file.size||0)>450000){
+    bad("الـPDF ده كبير ("+cxBytes(file.size)+"). التخزين الحالي جوه قاعدة البيانات بيشيل PDF لحد ٤٥٠ ك.ب — لو محتاج ملفات أكبر فعّل Firebase Storage وأنا أوصّله.");
+    return;
+  }
+  var rd=new FileReader();
+  rd.onload=function(){ ok({kind:"pdf", name:name, mime:"application/pdf", size:(file.size||0), data:String(rd.result||"")}); };
+  rd.onerror=function(){ bad("مش قادر أقرا الملف."); };
+  rd.readAsDataURL(file);
+}
+function cxFilesPicked(inp){
+  var f=inp&&inp.files&&inp.files[0];
+  CX_FL_PICK=null;
+  var box=document.getElementById("fl-pick");
+  if(!f){ if(box) box.textContent=""; return; }
+  if(box) box.textContent="بنجهّز الملف…";
+  cxPrepFile(f,function(rec){
+    CX_FL_PICK=rec;
+    if(box) box.innerHTML='<b>'+esc(rec.name)+'</b> · '+esc(cxBytes(rec.size))+' · '+esc(rec.kind==="pdf"?"PDF":"صورة")+' — جاهز للرفع';
+    var t=document.getElementById("fl-title");
+    if(t && !String(t.value||"").trim()) t.value=rec.name.replace(/\.[^.]+$/,"");
+  },function(m){
+    CX_FL_PICK=null;
+    if(box) box.textContent="";
+    if(inp) inp.value="";
+    msg("fl-msg",m,"err");
+  });
+}
+function cxFilesUpload(){
+  var g=cxFilesGrade();
+  var sub=(document.getElementById("fl-subject")||{}).value||"";
+  var title=String((document.getElementById("fl-title")||{}).value||"").trim();
+  var rec=CX_FL_PICK;
+  if(!rec){ msg("fl-msg","اختار ملف الأول.","err"); return; }
+  if(!sub){ msg("fl-msg","اختار المادة.","err"); return; }
+  var used=0; (CX_FL_LIST||[]).forEach(function(f){ used+=(f&&f.data?String(f.data).length:0); });
+  if(used+rec.data.length>CX_FL_MAX_TOTAL){
+    msg("fl-msg","مساحة الملفات في الصف ده خلصت ("+cxBytes(used)+" من "+cxBytes(CX_FL_MAX_TOTAL)+"). امسح ملف قديم الأول.","err"); return;
+  }
+  msg("fl-msg","بيرفع…");
+  var item={id:"f"+Date.now().toString(36), subject:sub, title:(title||rec.name), name:rec.name, mime:rec.mime, kind:rec.kind, size:rec.size, at:Date.now(), by:(FB.user&&FB.user.email)||"", data:rec.data};
+  var next=(CX_FL_LIST||[]).slice(); next.push(item);
+  cxFilesSave(g,next).then(function(){
+    CX_FL_LIST=next;
+    cxAudit("save_file", gradeName(g)+" · "+item.title, rec.kind+" · "+cxBytes(rec.size));
+    msg("fl-msg","اترفع ✓ — الطالب هيلاقيه جوّه مادة «"+((FB.subjects[sub]||{}).name||sub)+"»","ok");
+    CX_FL_PICK=null;
+    var t=document.getElementById("fl-title"); if(t) t.value="";
+    var i2=document.getElementById("fl-input"); if(i2) i2.value="";
+    var pk=document.getElementById("fl-pick"); if(pk) pk.textContent="";
+    cxFilesRender();
+  }).catch(function(e){ msg("fl-msg","فشل الرفع — "+((e&&e.message)?e.message:"خطأ"),"err"); });
+}
+function cxFilesDelete(id){
+  if(!id) return;
+  var f=(CX_FL_LIST||[]).filter(function(x){return (x.id||"")===id;})[0];
+  if(!confirm("تحذف الملف «"+((f&&(f.title||f.name))||id)+"»؟ مش هيظهر للطالب تاني.")) return;
+  msg("fl-msg","بيحذف…");
+  var next=(CX_FL_LIST||[]).filter(function(x){ return (x.id||"")!==id; });
+  cxFilesSave(cxFilesGrade(),next).then(function(){
+    CX_FL_LIST=next;
+    cxAudit("delete_file", gradeName(cxFilesGrade()), id);
+    msg("fl-msg","اتحذف ✓","ok");
+    cxFilesRender();
+  }).catch(function(e){ msg("fl-msg","فشل الحذف — "+((e&&e.message)?e.message:"خطأ"),"err"); });
+}
+/* مرفق الرسالة الجماعية */
+function cxBcRenderAtt(){
+  var box=document.getElementById("bc-att");
+  var x=document.getElementById("bc-att-x");
+  if(!box) return;
+  if(!CX_BCATT){ box.innerHTML=""; if(x) x.classList.add("hidden"); return; }
+  if(x) x.classList.remove("hidden");
+  var a=CX_BCATT;
+  box.innerHTML='<div class="bc-att-box">'+(a.kind==="pdf"?'<div class="fl-ico">PDF</div>':'<img alt="" src="'+esc(a.data)+'">')+
+    '<div class="fl-meta"><div class="fl-name">'+esc(a.name)+'</div><div class="fl-sub">'+esc(cxBytes(a.size))+' · هيتبعت مع الرسالة</div></div></div>';
+}
+function cxBcPicked(inp){
+  var f=inp&&inp.files&&inp.files[0];
+  if(!f) return;
+  var box=document.getElementById("bc-att");
+  if(box) box.innerHTML='<span class="small">بنجهّز المرفق…</span>';
+  cxPrepFile(f,function(rec){
+    if(rec.data.length>400000){
+      CX_BCATT=null; cxBcRenderAtt(); if(inp) inp.value="";
+      msg("bc-msg","المرفق كبير على البانر — صورة أصغر، أو PDF أصغر من ٣٠٠ ك.ب.","err"); return;
+    }
+    CX_BCATT=rec; cxBcRenderAtt(); msg("bc-msg","","");
+  },function(m){
+    CX_BCATT=null; cxBcRenderAtt(); if(inp) inp.value="";
+    msg("bc-msg",m,"err");
+  });
+}
+function cxBcClear(){
+  CX_BCATT=null;
+  var i=document.getElementById("bc-file"); if(i) i.value="";
+  cxBcRenderAtt();
+}
+
 /* ---------- فيديوهات المحتوى ---------- */
 function cxYtId(u){
   var s=String(u||"").trim();
@@ -2251,6 +2574,7 @@ function cxRenderVideos(data){
     host.appendChild(c);
   });
   try{ cxRenderUsage(); }catch(e){}
+  try{ cxRenderVidQs(); }catch(e){}
 }
 function cxAddVideo(){
   var t=(document.getElementById("vd-title").value||"").trim();
@@ -2273,27 +2597,121 @@ function cxAddVideo(){
     cxRenderVideos(null);
   }).catch(function(e){ msg("vd-msg",friendly(e,"write"),"err"); });
 }
-function cxAddVideoQ(){
+function cxVidQs(){
   var vid=(document.getElementById("vd-q-video")||{}).value||"";
-  var q=(document.getElementById("vd-q").value||"").trim();
-  var a=(document.getElementById("vd-a").value||"").trim();
-  if(!vid){ msg("vd-q-msg","اختار الفيديو الأول.","err"); return; }
-  if(!q){ msg("vd-q-msg","اكتب السؤال.","err"); return; }
+  var vids=((CX_P.vidData||{}).videos)||[];
+  var v=null;
+  vids.forEach(function(x){ if(x&&x.id===vid) v=x; });
+  return {vid:vid, video:v, qs:(v&&v.questions)||[]};
+}
+function cxVqFill(q){
+  var set=function(id,val){ var e=document.getElementById(id); if(e) e.value=val==null?"":String(val); };
+  set("vd-q",(q&&q.q)||"");
+  var o=(q&&q.o)||[];
+  for(var i=1;i<=4;i++) set("vd-o"+i,o[i-1]||"");
+  set("vd-ex",(q&&q.ex)||"");
+  var rs=document.getElementsByName("vd-c");
+  for(var j=0;j<rs.length;j++) rs[j].checked=!!(q&&+q.c===j);
+}
+function cxRenderVidQs(){
+  var host=document.getElementById("vd-q-list"); if(!host) return;
+  var st=cxVidQs();
+  if(!st.video){ host.innerHTML='<p class="small">اختار فيديو الأول.</p>'; return; }
+  if(!st.qs.length){ host.innerHTML='<p class="small">مفيش أسئلة على الفيديو ده لسه.</p>'; return; }
+  var h='<div class="us-sub" style="margin:10px 0 6px">'+st.qs.length+' سؤال على الفيديو ده</div>';
+  st.qs.forEach(function(q,i){
+    var o=(q&&q.o&&q.o.length)?q.o:[];
+    h+='<div class="vq-item"><div class="vq-qt">'+(i+1)+'. '+esc((q&&q.q)||"")+'</div>';
+    if(o.length){
+      h+='<div class="vq-opts2">';
+      o.forEach(function(t,j){ h+='<div class="vq-opt2'+((+q.c===j)?" ok":"")+'">'+esc(t)+'</div>'; });
+      h+='</div>';
+    }else{
+      h+='<div class="vq-warn">السؤال ده محفوظ بشكل قديم (سؤال وإجابة بس) ومش بيظهر للطالب — دوس «تعديل» وحدد الاختيارات والإجابة الصح.</div>';
+    }
+    if(q&&q.ex) h+='<div class="vq-ex">'+esc(q.ex)+'</div>';
+    h+='<div class="bar" style="margin-top:6px"><button class="btn" onclick="cxEditVideoQ('+i+')">تعديل</button>'+
+       '<button class="btn danger" onclick="cxDelVideoQ('+i+')">حذف</button></div></div>';
+  });
+  host.innerHTML=h;
+}
+function cxEditVideoQ(i){
+  var st=cxVidQs();
+  var q=st.qs[i];
+  if(!q) return;
+  CX_VQ_EDIT=i;
+  cxVqFill(q);
+  var b=document.getElementById("vd-q-save"); if(b) b.textContent="حفظ التعديل";
+  var c=document.getElementById("vd-q-cancel"); if(c) c.classList.remove("hidden");
+  var m=document.getElementById("vd-q-mode"); if(m) m.textContent="بتعدّل السؤال رقم "+(i+1);
+  msg("vd-q-msg","","");
+}
+function cxCancelVideoQ(){
+  CX_VQ_EDIT=-1;
+  cxVqFill(null);
+  var b=document.getElementById("vd-q-save"); if(b) b.textContent="أضف السؤال";
+  var c=document.getElementById("vd-q-cancel"); if(c) c.classList.add("hidden");
+  var m=document.getElementById("vd-q-mode"); if(m) m.textContent="";
+}
+function cxAddVideoQ(){
+  var st=cxVidQs();
+  if(!st.vid){ msg("vd-q-msg","اختار الفيديو الأول.","err"); return; }
+  var q=String((document.getElementById("vd-q")||{}).value||"").trim();
+  if(!q){ msg("vd-q-msg","اكتب نص السؤال.","err"); return; }
+  var o=[];
+  for(var i=1;i<=4;i++){
+    var v=String((document.getElementById("vd-o"+i)||{}).value||"").trim();
+    if(!v){ msg("vd-q-msg","اكتب الاختيار رقم "+i+" — التطبيق بيعرض أربع اختيارات.","err"); return; }
+    o.push(v);
+  }
+  var rs=document.getElementsByName("vd-c"), c=-1;
+  for(var j=0;j<rs.length;j++){ if(rs[j].checked){ c=j; break; } }
+  if(c<0){ msg("vd-q-msg","حدد الإجابة الصح من الأربعة.","err"); return; }
+  var ex=String((document.getElementById("vd-ex")||{}).value||"").trim();
+  /* الشكل اللي التطبيق بيقراه بالحرف: {q, o:[٤], c:فهرس الإجابة الصح, ex} */
+  var obj={q:q, o:o, c:c, ex:ex};
+  var vid=st.vid, edit=CX_VQ_EDIT;
   msg("vd-q-msg","بيحفظ…");
   cxEditContent(function(d){
-    (d.videos||[]).forEach(function(v){ if(v.id===vid){ v.questions=v.questions||[]; v.questions.push({q:q,a:a}); } });
-  }).then(function(){
-    cxAudit("save_video_q", vid, q.slice(0,60));
-    msg("vd-q-msg","اتضاف ✓","ok");
-    document.getElementById("vd-q").value=""; document.getElementById("vd-a").value="";
+    var v=null;
+    (d.videos||[]).forEach(function(x){ if(x&&x.id===vid) v=x; });
+    if(!v) return false;
+    v.questions=v.questions||[];
+    if(edit>=0 && edit<v.questions.length){ v.questions[edit]=obj; }
+    else { v.questions.push(obj); }
+  }).then(function(res){
+    if(res===false){ msg("vd-q-msg","الفيديو مش موجود — حدّث القائمة.","err"); return; }
+    cxAudit(edit>=0?"save_video_q":"save_video_q", vid, q.slice(0,60));
+    msg("vd-q-msg",(edit>=0?"اتعدّل ✓":"اتضاف ✓")+" — هيظهر للطالب تحت الفيديو","ok");
+    cxCancelVideoQ();
     cxRenderVideos(null);
   }).catch(function(e){ msg("vd-q-msg",friendly(e,"write"),"err"); });
 }
-function cxWriteContent(g,data){
+function cxDelVideoQ(i){
+  var st=cxVidQs();
+  var q=st.qs[i];
+  if(!q) return;
+  if(!confirm("تحذف السؤال: «"+String(q.q||"").slice(0,60)+"»؟")) return;
+  var vid=st.vid;
+  msg("vd-q-msg","بيحذف…");
+  cxEditContent(function(d){
+    var v=null;
+    (d.videos||[]).forEach(function(x){ if(x&&x.id===vid) v=x; });
+    if(!v) return false;
+    v.questions=(v.questions||[]).filter(function(x,idx){ return idx!==i; });
+  }).then(function(res){
+    if(res===false){ msg("vd-q-msg","الفيديو مش موجود — حدّث القائمة.","err"); return; }
+    cxAudit("delete_video_q", vid, String(q.q||"").slice(0,60));
+    msg("vd-q-msg","اتحذف ✓","ok");
+    cxCancelVideoQ();
+    cxRenderVideos(null);
+  }).catch(function(e){ msg("vd-q-msg",friendly(e,"write"),"err"); });
+}
+function cxWriteContentDoc(docId,data){
   return FB.user.getIdToken().then(function(tok){
     var mask=Object.keys(data).map(function(k){return "updateMask.fieldPaths="+encodeURIComponent(k);}).join("&");
     var url="https://firestore.googleapis.com/v1/projects/"+CX_CONFIG.firebase.projectId+
-            "/databases/(default)/documents/content/"+encodeURIComponent(g)+"?"+mask;
+            "/databases/(default)/documents/content/"+encodeURIComponent(docId)+"?"+mask;
     return fetch(url,{
       method:"PATCH",
       headers:{"Authorization":"Bearer "+tok,"Content-Type":"application/json"},
@@ -2304,6 +2722,7 @@ function cxWriteContent(g,data){
     return true;
   });
 }
+function cxWriteContent(g,data){ return cxWriteContentDoc(g,data); }
 function cxEditContent(mutate){
   var g=cxCtGrade();
   return FB.db.collection("content").doc(g).get().then(function(d){
@@ -3633,7 +4052,8 @@ function cxTab(name){
   document.getElementById("pane-"+name).classList.remove("hidden");
   if(name==="students"){ cxUnseenSet(0); cxWatchStudents(); cxRenderStuLive(); }
   if(name==="content"){ cxLoadSubjects(); if(window.cxRenderVideos) cxRenderVideos(null);
-    cxRenderUsage(); cxRenderBroadcasts(); cxRenderReviews(); }
+    cxRenderUsage(); cxRenderBroadcasts(); cxRenderReviews();
+    try{ cxFillFlGrades(); cxBcRenderAtt(); }catch(e){} }
   if(name==="admins") cxRenderAdmins();
   if(name==="audit") cxRenderAudit();
   if(name==="live"){
