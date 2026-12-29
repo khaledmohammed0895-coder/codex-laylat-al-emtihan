@@ -2,6 +2,33 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+/* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
+(function(){
+  var BUILD="2026-12-29-1420";
+  window.CX_BUILD=BUILD;
+  try{
+    if(/[?&]v=/.test(location.search||""))return;
+    if(!window.fetch||!window.sessionStorage||!location.replace)return;
+    fetch("version.json",{cache:"no-store"}).then(function(r){
+      if(!r||!r.ok)return null;
+      return r.json();
+    }).then(function(j){
+      if(!j||typeof j.build!=="string")return;
+      var b=j.build.replace(/[^0-9A-Za-z._-]/g,"");
+      if(!b||b===BUILD)return;
+      var key="cx_ver_try_"+b;
+      try{
+        if(sessionStorage.getItem(key))return;
+        sessionStorage.setItem(key,"1");
+      }catch(e){return;}
+      var base=location.href.split("#")[0];
+      var u=base+(base.indexOf("?")>=0?"&":"?")+"v="+encodeURIComponent(b);
+      location.replace(u);
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة إدارة مراجعة ليلة الامتحان</title>
 <meta name="theme-color" content="#0d6e63">
