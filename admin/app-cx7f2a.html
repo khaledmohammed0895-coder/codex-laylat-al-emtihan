@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1951";
+  var BUILD="2026-12-29-1955";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -713,11 +713,11 @@ var CX_CONFIG = {
   },
   adminDomain: "admin.codex.app",   // اسم-المستخدم@admin.codex.app
   grades: [
-    { id: "prep1", name: "الأول الإعدادي" },
-    { id: "prep2", name: "الثاني الإعدادي" },
-    { id: "prep3", name: "الثالث الإعدادي" },
-    { id: "sec1",  name: "الأول الثانوي — بكالوريا" },
-    { id: "sec2",  name: "الثاني الثانوي" }
+    { id: "prep1", name: "الأول الإعدادي",   track: "prep" },
+    { id: "prep2", name: "الثاني الإعدادي",  track: "prep" },
+    { id: "prep3", name: "الثالث الإعدادي",  track: "prep" },
+    { id: "sec1",  name: "أولى ثانوي أزهري",  track: "azhar" },
+    { id: "sec2",  name: "تانية ثانوي أزهري", track: "azhar" }
   ],
   version: "1.0"
 };
@@ -1271,11 +1271,22 @@ function cxWatchStudents() {
 }
 
 /* ---------- الطلبة ---------- */
-function cxFillGrades(){
+function cxFillGrades(counts){
   var s=document.getElementById("st-grade");
-  if(s.options.length) return;
-  s.innerHTML='<option value="">كل الصفوف</option>';
-  CX_CONFIG.grades.forEach(function(g){var o=document.createElement("option");o.value=g.id;o.textContent=g.name;s.appendChild(o);});
+  if(!s) return;
+  var cur=s.value||"";
+  s.textContent="";
+  var add=function(v,t){ var o=document.createElement("option"); o.value=v; o.textContent=t; s.appendChild(o); };
+  var total=0;
+  if(counts){ Object.keys(counts).forEach(function(k){ total+=counts[k]; }); }
+  add("","كل الصفوف"+(counts?(" ("+total+")"):""));
+  CX_CONFIG.grades.forEach(function(g){
+    var n=counts?(" ("+((counts[g.id])||0)+")"):"";
+    add(g.id, g.name+n);
+  });
+  add("__none","بدون صف"+(counts?(" ("+((counts["—"])||0)+")"):""));
+  s.value=cur;
+  if(s.value!==cur) s.value="";
 }
 
 function cxLoadStudents(done){
@@ -1303,7 +1314,10 @@ function cxRenderStudents(){
   var status=(document.getElementById("st-status")||{}).value||"";
   var q=((document.getElementById("st-q")||{}).value||"").trim().toLowerCase();
   var all=FB.students||[];
-  var list=filter?all.filter(function(s){return s.grade===filter;}):all.slice();
+  var list;
+  if(filter==="__none") list=all.filter(function(s){return !s.grade;});
+  else if(filter) list=all.filter(function(s){return s.grade===filter;});
+  else list=all.slice();
   if(status==="blocked") list=list.filter(function(s){return s.blocked;});
   else if(status==="ok") list=list.filter(function(s){return !s.blocked;});
   else if(status==="nophone") list=list.filter(function(s){return !s.phone;});
@@ -1313,6 +1327,7 @@ function cxRenderStudents(){
   });
   var counts={};
   all.forEach(function(s){var k=s.grade||"—";counts[k]=(counts[k]||0)+1;});
+  cxFillGrades(counts);
   var srcs={};
   all.forEach(function(s){srcs[s.sourceLabel]=(srcs[s.sourceLabel]||0)+1;});
   var sum="إجمالي المسجلين: <b>"+all.length+"</b>";
@@ -1349,7 +1364,16 @@ function cxRenderStudents(){
     if(st.phone){ c2.textContent=st.phone; }
     else { var nb=document.createElement("span"); nb.className="b-blocked"; nb.textContent="ناقص موبايل"; c2.appendChild(nb); }
     tr.appendChild(c2);
-    var c3=document.createElement("td"); c3.textContent=gradeName(st.grade); tr.appendChild(c3);
+    var c3=document.createElement("td");
+    if(st.grade){ c3.textContent=gradeName(st.grade); }
+    else{
+      var ng=document.createElement("span"); ng.className="b-blocked"; ng.textContent="بدون صف"; c3.appendChild(ng);
+      var gb=document.createElement("button"); gb.className="btn"; gb.textContent="حدد الصف";
+      gb.style.marginRight="6px";
+      gb.addEventListener("click",function(){ cxQuickGrade(st); });
+      c3.appendChild(gb);
+    }
+    tr.appendChild(c3);
     var c4=document.createElement("td");
     var badge=document.createElement("span");
     badge.className=st.blocked?"b-blocked":"b-ok";
@@ -1549,6 +1573,36 @@ function cxNumbers(){
   if(noGrade) card("من غير صف", noGrade, "سجل مكتوب فيه صف ناقص");
 }
 
+/* ---------- تحديد صف لطالب مالوش صف ---------- */
+function cxQuickGrade(st){
+  var old=document.getElementById("qg-modal"); if(old&&old.parentNode) old.parentNode.removeChild(old);
+  var wrap=document.createElement("div"); wrap.id="qg-modal";
+  wrap.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(4,6,22,.62);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl";
+  var box=document.createElement("div"); box.className="card"; box.style.cssText="max-width:440px;width:100%;margin:0";
+  var h=document.createElement("h2"); h.textContent="حدد صف الطالب"; box.appendChild(h);
+  var p=document.createElement("p"); p.className="small"; p.textContent=(st.email||st.phone||st.uid)+" — السجل ده من غير صف."; box.appendChild(p);
+  var sel=document.createElement("select"); sel.className="in"; sel.id="qg-sel";
+  CX_CONFIG.grades.forEach(function(g){ var o=document.createElement("option"); o.value=g.id; o.textContent=g.name; sel.appendChild(o); });
+  box.appendChild(sel);
+  var bar=document.createElement("div"); bar.className="bar";
+  var save=document.createElement("button"); save.className="btn pri"; save.textContent="حفظ الصف";
+  save.addEventListener("click",function(){ cxSaveQuickGrade(st, sel.value, wrap); });
+  var cancel=document.createElement("button"); cancel.className="btn"; cancel.textContent="إلغاء";
+  cancel.addEventListener("click",function(){ if(wrap.parentNode) wrap.parentNode.removeChild(wrap); });
+  bar.appendChild(save); bar.appendChild(cancel); box.appendChild(bar);
+  var m=document.createElement("div"); m.className="msg"; m.id="qg-msg"; box.appendChild(m);
+  wrap.appendChild(box); document.body.appendChild(wrap);
+}
+function cxSaveQuickGrade(st,g,wrap){
+  if(!g){ msg("qg-msg","اختار الصف.","err"); return; }
+  msg("qg-msg","بيحفظ…");
+  FB.db.collection("users").doc(st.uid).set({grade:g},{merge:true}).then(function(){
+    cxAudit("set_grade", st.email||st.uid, g);
+    if(wrap&&wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    cxLoadStudents(function(){ msg("st-msg","الصف اتظبط ✓ — "+gradeName(g),"ok"); });
+  }).catch(function(e){ msg("qg-msg",friendly(e,"write"),"err"); });
+}
+
 /* ---------- تعديل وحذف سجل طالب ---------- */
 function cxSaveStudent(st){
   var gs=document.getElementById("ed-grade"), ph=document.getElementById("ed-phone");
@@ -1683,6 +1737,7 @@ function cxScheduleSheet(on){
 function cxLoadSubjects(){
   if(!FB.isAdmin) return;
   cxFillCtGrades();
+  cxMarkCtGrades();
   FB.db.collection("content").doc(cxCtGrade()).get().then(function(d){
     var v=(d.exists&&d.data())||{};
     FB.subjects={};
@@ -1742,8 +1797,31 @@ function cxCtGrade(){
 }
 function cxFillCtGrades(){
   var s=document.getElementById("ct-grade");
-  if(!s||s.options.length) return;
-  CX_CONFIG.grades.forEach(function(g){var o=document.createElement("option");o.value=g.id;o.textContent=g.name;s.appendChild(o);});
+  if(!s) return;
+  if(!s.options.length){
+    CX_CONFIG.grades.forEach(function(g){var o=document.createElement("option");o.value=g.id;o.textContent=g.name;s.appendChild(o);});
+  }
+  cxMarkCtGrades();
+}
+function cxMarkCtGrades(){
+  if(!FB.db) return;
+  FB.db.collection("content").get().then(function(snap){
+    var full={};
+    snap.forEach(function(d){
+      var v=d.data()||{};
+      var has=(v.subjects&&Object.keys(v.subjects).length)||(v.sheets&&Object.keys(v.sheets).length);
+      if(has) full[d.id]=1;
+    });
+    var s=document.getElementById("ct-grade");
+    if(!s) return;
+    var cur=s.value;
+    Array.prototype.forEach.call(s.options,function(o){
+      var g=CX_CONFIG.grades.filter(function(x){return x.id===o.value;})[0];
+      var base=g?g.name:o.value;
+      o.textContent=full[o.value]?base:(base+" — فاضي");
+    });
+    s.value=cur;
+  }).catch(function(){});
 }
 function cxEmptyContent(g){
   return {grade:g, meta:{title:"مراجعة ليلة الامتحان",grade:"",year:"",hijri:"",term:""},

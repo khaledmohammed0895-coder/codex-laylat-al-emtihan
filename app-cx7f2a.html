@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مراجعة ليلة الامتحان — الثاني الثانوي الأزهري أدبي ٢٠٢٦/٢٠٢٧</title>
+<title>مراجعة ليلة الامتحان</title>
 <style>
 :root{
   --ink:#0f1c26; --ink2:#33475a; --muted:#6b7f92; --line:#dde5ec;
@@ -331,6 +331,63 @@ body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
 .exam-score{font-size:44px;font-weight:800;text-align:center;color:var(--teal);line-height:1.2;margin-top:6px}
 .exam-of{font-size:22px;font-weight:700;color:var(--muted);margin:0 6px}
 .exam-pct{font-size:15px;text-align:center;color:var(--muted)}
+
+/* ===================== الشكل الجديد: كريمي + أخضر ===================== */
+:root{
+  --cx-bg:#f7f2e7; --cx-card:#ffffff; --cx-ink:#1f1c17; --cx-ink2:#5c574d;
+  --cx-muted:#8b8578; --cx-line:#ece5d6; --cx-green:#0e7a52; --cx-green-d:#0a5c3e;
+  --cx-green-l:#e6f3ec; --cx-r:18px;
+}
+body{background:var(--cx-bg)!important;color:var(--cx-ink)!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+main.wrap{padding-bottom:96px}
+.cx-hide{display:none!important}
+.top.cx-top{background:var(--cx-bg)!important;color:var(--cx-ink)!important;padding:10px 0 8px!important;border-bottom:1px solid var(--cx-line);position:sticky;top:0;z-index:60}
+.cx-topbar{max-width:720px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cx-title{font-size:19px;font-weight:800;color:var(--cx-ink)}
+.cx-books{font-size:18px}
+.cx-burger{background:none;border:0;padding:8px;display:flex;flex-direction:column;gap:5px;cursor:pointer}
+.cx-burger span{display:block;width:26px;height:3px;border-radius:3px;background:#2b2a26}
+.cx-menu{max-width:720px;margin:8px auto 0;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cx-menu.hidden{display:none}
+.cx-greet{font-size:26px;font-weight:800;margin:14px 2px 12px;text-align:right;color:var(--cx-ink);display:flex;align-items:center;gap:7px;justify-content:flex-start}
+.cx-hero{background:var(--cx-card);border:1px solid var(--cx-line);border-radius:var(--cx-r);padding:16px 16px 14px;box-shadow:0 1px 2px rgba(31,28,23,.04),0 10px 24px rgba(31,28,23,.05)}
+.cx-hero-top{font-size:13.5px;color:var(--cx-ink2);text-align:right;margin-bottom:6px}
+.cx-hero-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cx-days{font-size:34px;font-weight:800;color:var(--cx-green);line-height:1.2}
+.cx-pill{background:var(--cx-green-l);color:var(--cx-green-d);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.cx-bar{height:8px;border-radius:999px;background:#eef1ee;margin-top:12px;overflow:hidden}
+.cx-bar i{display:block;height:100%;border-radius:999px;background:var(--cx-green);transition:width .3s}
+.cx-tip{background:var(--cx-card);border:1px solid var(--cx-line);border-radius:var(--cx-r);padding:14px 16px;margin-top:12px;font-size:14px;color:var(--cx-ink2);text-align:right;box-shadow:0 1px 2px rgba(31,28,23,.04)}
+.cx-tip b{color:var(--cx-ink)}
+.cx-search{margin-top:12px}
+.cx-search .in{background:var(--cx-card)!important;border:1px solid var(--cx-line)!important;border-radius:var(--cx-r)!important;padding:14px 16px!important;font-size:14px;color:var(--cx-ink)!important;box-shadow:0 1px 2px rgba(31,28,23,.04)}
+.cx-sect-h{font-size:17px;font-weight:800;margin:20px 2px 10px;text-align:right;color:var(--cx-ink)}
+.cx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cx-card{background:var(--cx-card);border:1px solid var(--cx-line);border-radius:var(--cx-r);padding:16px 12px;text-align:center;box-shadow:0 1px 2px rgba(31,28,23,.04);cursor:pointer}
+.cx-card:active{transform:scale(.99)}
+.cx-card .nm{font-size:15px;font-weight:800;color:var(--cx-ink);line-height:1.5}
+.cx-card .dt{font-size:12px;color:var(--cx-muted);margin-top:6px}
+.credit,.foot{display:none!important}
+.cx-search{position:relative}
+.cx-search-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--cx-muted);display:flex}
+.cx-ic{vertical-align:-3px}
+.cx-foot{text-align:center;color:var(--cx-muted);font-size:12.5px;line-height:1.9;margin:22px 0 10px;direction:ltr}
+.cx-empty{background:var(--cx-card);border:1px solid var(--cx-line);border-radius:var(--cx-r);padding:26px 18px;text-align:center}
+.cx-empty.hidden{display:none}
+.cx-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--cx-line);display:flex;justify-content:space-around;padding:8px 6px 10px;z-index:80}
+.cx-nav-b{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;font-size:12px;color:var(--cx-muted);cursor:pointer;padding:2px 10px}
+.cx-nav-b .ic{font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;color:#9a948a}
+.cx-nav-b.on .ic{color:var(--cx-green)}
+.cx-nav-b.on{color:var(--cx-green);font-weight:800}
+.cx-nav-b.on .ic{filter:none;opacity:1}
+.cx-pane.hidden{display:none}
+#level-picker{display:none;margin:6px 0 10px}
+body.cx-levels #level-picker{display:block}
+.levels .lv{background:var(--cx-card);border:1px solid var(--cx-line);color:var(--cx-ink)}
+.levels .lv.on{background:var(--cx-green);border-color:var(--cx-green);color:#fff}
+@media(max-width:380px){.cx-greet{font-size:22px}.cx-days{font-size:29px}}
+
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -344,32 +401,30 @@ body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
 </head>
 <body>
 
-<header class="top">
-  <div class="wrap">
-    <div class="brandrow">
-      <div class="brand">
-        <div class="mark">م</div>
-        <div>
-          مراجعة ليلة الامتحان
-          <small>الصف الثاني الثانوي الأزهري · القسم الأدبي</small>
-        </div>
-      </div>
-      <div class="cxbox">
-        <span class="cx">CODE.X</span>
-        <span id="auth-who" class="auth-who"></span>
-        <button id="theme-btn" class="btn mini" onclick="cxToggleTheme()">ليلي</button>
-        <button id="settings-link" class="btn mini hidden" onclick="location.hash='#/settings'">الإعدادات</button>
-        <button id="admin-link" class="btn mini hidden" onclick="location.hash='#/admin'">لوحة التحكم</button>
-        <button id="auth-btn" class="btn mini" onclick="cxOpenAuth('signin')">دخول</button>
-      </div>
-    </div>
-    <h1>جدول امتحانات الفصل الدراسي الأول</h1>
-    <p class="sub">العام الدراسي ١٤٤٨ هـ / ٢٠٢٦ – ٢٠٢٧ م · تسع ليالٍ، ورقة مراجعة لكل مادة</p>
+<header class="top cx-top">
+  <div class="cx-topbar">
+    <button id="cx-menu" class="cx-burger" onclick="cxMenu()" aria-label="القائمة">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="cx-title"><span id="cx-title-tx">مذاكرة</span> <span class="cx-books">📚</span></div>
+  </div>
+  <div id="cx-menu-box" class="cx-menu hidden">
+    <button class="btn" onclick="cxGradeSwitch();cxMenuClose()">غيّر الصف</button>
+    <button class="btn" onclick="location.hash='#/settings';cxMenuClose()">الإعدادات</button>
+    <button class="btn" id="admin-link" onclick="location.hash='#/admin';cxMenuClose()">لوحة التحكم</button>
+    <button class="btn" id="theme-btn" onclick="cxToggleTheme()">ليلي / نهاري</button>
+    <button class="btn pri" id="auth-btn" onclick="cxOpenAuth('signin');cxMenuClose()">دخول</button>
+    <span id="auth-who" class="auth-who"></span>
+  </div>
+  <div class="cx-hide">
+    <div class="brand"><div><small></small></div></div>
+    <p class="sub">العام الدراسي ١٤٤٨ هـ / ٢٠٢٦ – ٢٠٢٧ م</p>
     <div class="chips">
       <div class="chip" id="chip-first">أول امتحان: —</div>
       <div class="chip" id="chip-ready">الورق بيتجهز</div>
       <div class="chip" id="countdown">…</div>
     </div>
+    <button id="settings-link" class="hidden" onclick="location.hash='#/settings'">الإعدادات</button>
   </div>
 </header>
 
@@ -377,12 +432,35 @@ body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
 
   <!-- ============ HOME ============ -->
   <section id="view-home">
+   <div class="cx-pane" data-pane="subjects">
     <div id="announce" class="announce hidden"></div>
-    <div class="search-box no-print">
-      <input id="search-input" class="in" type="search" placeholder="دوّر في كل الورق… (مثال: كفارة، صيغ المبالغة، آية ١٦٩)" oninput="cxSearch(this.value)">
+    <div id="level-picker" class="levels no-print"></div>
+    <div class="cx-greet" id="cx-greet"><span id="cx-greet-tx">أهلاً</span><svg class="cx-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></div>
+    <div class="cx-hero" id="cx-hero">
+      <div class="cx-hero-top" id="cx-first-line">أول امتحان: —</div>
+      <div class="cx-hero-main">
+        <div class="cx-days" id="cx-days">—</div>
+        <div class="cx-pill" id="cx-pct">إنجاز <span dir="ltr" style="unicode-bidi:isolate">0%</span></div>
+      </div>
+      <div class="cx-bar"><i id="cx-bar-fill" style="width:0%"></i></div>
+    </div>
+    <div class="cx-tip" id="cx-tip"><svg class="cx-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg> <b>نصيحة اليوم:</b> ذاكر 45 دقيقة وارتاح 10 دقائق.</div>
+    <div class="search-box no-print cx-search">
+      <span class="cx-search-ic"><svg class="cx-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+      <input id="search-input" class="in" type="search" placeholder="ابحث عن مادة..." oninput="cxSearch(this.value)">
       <div id="search-results"></div>
     </div>
-    <div id="level-picker" class="levels no-print"></div>
+    <div class="cx-sect-h">المواد (<span id="cx-count">0</span>)</div>
+    <div class="cx-grid" id="cx-grid"></div>
+    <div class="cx-empty hidden" id="cx-empty">
+      <div style="color:var(--cx-green);margin-bottom:8px;display:flex;justify-content:center"><svg class="cx-ic" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+      <div style="font-weight:800;margin-bottom:6px">محتوى الصف ده لسه بيتجهّز</div>
+      <div class="small" style="margin-bottom:12px">هنبلغك أول ما ينزل. تقدر تغيّر صفك من هنا.</div>
+      <button class="btn pri" onclick="cxGradeSwitch()">غيّر الصف</button>
+    </div>
+    <div class="cx-foot">تصميم&amp;تطوير eng.khaled Mohammed<br>CODE.X©2026</div>
+   </div>
+   <div class="cx-pane hidden" data-pane="exams">
     <div class="sect">
       <div class="sect-h">
         <h2>الجدول الرسمي</h2>
@@ -390,9 +468,18 @@ body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
       </div>
       <div class="days" id="days"></div>
     </div>
-
+   </div>
+   <div class="cx-pane hidden" data-pane="settings">
+    <div class="sect" style="margin-top:12px">
+      <div class="sect-h"><h2>الإعدادات</h2></div>
+      <div class="sheet" style="padding:16px 18px">
+        <p class="small" style="margin:0 0 12px">الحساب، الموبايل، الصف، الإشعارات، الوضع الليلي، الخط، النسخة، الخصوصية — كلها في صفحة الإعدادات.</p>
+        <button class="btn pri wide" onclick="location.hash='#/settings'">افتح الإعدادات</button>
+      </div>
+    </div>
+   </div>
+   <div class="cx-pane hidden" data-pane="plan">
     <div id="notes"></div>
-
     <div class="sect">
       <div class="sect-h"><h2>إزاي تستخدمه</h2></div>
       <div class="sheet" style="padding:18px 20px">
@@ -405,7 +492,15 @@ body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
         </ul>
       </div>
     </div>
+   </div>
   </section>
+
+  <nav class="cx-nav no-print">
+    <button class="cx-nav-b on" data-pane-b="subjects" onclick="cxPane('subjects')"><span class="ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg></span><span>المواد</span></button>
+    <button class="cx-nav-b" data-pane-b="exams" onclick="cxPane('exams')"><span class="ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span><span>الامتحانات</span></button>
+    <button class="cx-nav-b" data-pane-b="plan" onclick="cxPane('plan')"><span class="ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 7-7"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span>الخطة</span></button>
+    <button class="cx-nav-b" data-pane-b="settings" onclick="cxPane('settings')"><span class="ic"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>الإعدادات</span></button>
+  </nav>
 
   <!-- ============ DAY ============ -->
   <section id="view-day" class="hidden"></section>
@@ -3239,6 +3334,146 @@ setTimeout(function () { try { if (window.cxGuestHome) window.cxGuestHome(); } c
 document.addEventListener("DOMContentLoaded", function () {
   try { if (!window.CX_AUTHED) window.cxGuestHome(); } catch (e) {}
 });
+
+
+/* ===================== الشكل الجديد: رسم الشاشة ===================== */
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function nm(x){ return String(x==null?"":x); }
+  function gradeShort(){
+    try{
+      var g=(CX_CONFIG.grades||[]).filter(function(x){return x.id===CX_CONFIG.currentGrade;})[0];
+      if(!g) return "مراجعة ليلة الامتحان";
+      var n=g.name||"";
+      return "مذاكرة "+n;
+    }catch(e){ return "مذاكرة"; }
+  }
+  function userName(){
+    try{
+      if(window.__cxProfile && (__cxProfile.name||__cxProfile.firstName)) return __cxProfile.name||__cxProfile.firstName;
+      if(window.CX_FB && CX_FB.user){
+        if(CX_FB.user.displayName) return CX_FB.user.displayName.split(" ")[0];
+        if(CX_FB.user.email) return String(CX_FB.user.email).split("@")[0];
+      }
+    }catch(e){}
+    return "";
+  }
+  function subjectExamIndex(){
+    var idx={};
+    try{
+      ((window.CX_CONTENT&&CX_CONTENT.days)||[]).forEach(function(d){
+        (d.slots||[]).forEach(function(sl){
+          if(sl && sl.subject && !idx[sl.subject]) idx[sl.subject]={wd:d.wd,date:d.date,iso:d.iso};
+        });
+      });
+    }catch(e){}
+    return idx;
+  }
+  function paint(){
+    var t=$("cx-title-tx"); if(t) t.textContent=gradeShort();
+    var g=$("cx-greet");
+    if(g){ var u=userName(); var gtx=document.getElementById("cx-greet-tx");
+      if(gtx) gtx.textContent = u ? ("أهلاً "+u) : "أهلاً"; else g.textContent = u ? ("أهلاً "+u) : "أهلاً"; }
+
+    var days=[]; try{ days=(window.CX_CONTENT&&CX_CONTENT.days)||[]; }catch(e){}
+    var subs={}; try{ subs=(window.CX_CONTENT&&CX_CONTENT.subjects)||{}; }catch(e){}
+    var first=null; days.forEach(function(d){ if(!first && d.iso) first=d; });
+
+    var line=$("cx-first-line"), leftEl=$("cx-days");
+    if(line && leftEl){
+      if(first){
+        var sid=(first.slots&&first.slots[0]&&first.slots[0].subject)||"";
+        var sn=(subs[sid]&&subs[sid].name)||sid||"";
+        line.textContent="أول امتحان: "+(sn?sn+" — ":"")+nm(first.wd)+"، "+nm(first.date);
+        if(!sn) line.textContent="أول امتحان: "+nm(first.wd)+"، "+nm(first.date);
+        var diff=new Date(String(first.iso)+"T09:00:00")-new Date();
+        var dl=Math.ceil(diff/86400000);
+        leftEl.textContent = isNaN(dl) ? "—" : (dl>0 ? ("باقي "+dl+" يوم") : "بدأت الامتحانات");
+        var heroEl=$("cx-hero"); if(heroEl) heroEl.style.display="";
+      }else{
+        var heroEl2=$("cx-hero"); if(heroEl2) heroEl2.style.display="none";
+      }
+    }
+
+    /* إنجاز N% */
+    var pctEl=$("cx-pct"), fill=$("cx-bar-fill");
+    if(pctEl||fill){
+      var total=0, done=0;
+      try{
+        var sh=window.cxSheetsFor?window.cxSheetsFor(CX_CONFIG.currentGrade):{};
+        var keys=Object.keys(sh||{});
+        total=keys.length;
+        var pr=(CXStore&&CXStore.getProgress)?CXStore.getProgress():{};
+        keys.forEach(function(k){ if(pr[k]) done++; });
+      }catch(e){}
+      var pct= total? Math.round(done*100/total) : 0;
+      if(pctEl) pctEl.innerHTML='إنجاز <span dir="ltr" style="unicode-bidi:isolate">'+pct+'%</span>';
+      if(fill) fill.style.width=pct+"%";
+    }
+
+    /* شبكة المواد */
+    var grid=$("cx-grid"), cnt=$("cx-count"), empty=$("cx-empty");
+    if(grid){
+      var idx=subjectExamIndex();
+      var list=Object.keys(subs||{}).map(function(id){
+        var v=subs[id]||{};
+        var ex=idx[id]||null;
+        return {id:id,name:v.name||id,order:(typeof v.order==="number"?v.order:99),wd:ex?ex.wd:"",date:ex?ex.date:""};
+      });
+      list.sort(function(a,b){ return (a.order-b.order)||String(a.name).localeCompare(String(b.name),"ar"); });
+      grid.textContent="";
+      if(cnt) cnt.textContent=String(list.length);
+      if(!list.length){
+        grid.classList.add("hidden");
+        if(empty) empty.classList.remove("hidden");
+      }else{
+        grid.classList.remove("hidden");
+        if(empty) empty.classList.add("hidden");
+        list.forEach(function(x){
+          var c=document.createElement("div"); c.className="cx-card";
+          var n=document.createElement("div"); n.className="nm"; n.textContent=x.name;
+          var d=document.createElement("div"); d.className="dt"; d.textContent=(x.wd? (x.wd+"، "+x.date) : "الموعد لسه");
+          c.appendChild(n); c.appendChild(d);
+          c.addEventListener("click",function(){ try{ cxSearch(x.name); }catch(e){} });
+          grid.appendChild(c);
+        });
+      }
+    }
+  }
+
+  window.cxPaintNew = paint;
+  window.cxMenu = function(){ var b=$("cx-menu-box"); if(b) b.classList.toggle("hidden"); };
+  window.cxMenuClose = function(){ var b=$("cx-menu-box"); if(b) b.classList.add("hidden"); };
+  window.cxPane = function(name){
+    Array.prototype.forEach.call(document.querySelectorAll(".cx-pane"),function(p){
+      p.classList.toggle("hidden", p.getAttribute("data-pane")!==name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".cx-nav-b"),function(b){
+      b.classList.toggle("on", b.getAttribute("data-pane-b")===name);
+    });
+    window.__cxPane=name;
+    window.scrollTo(0,0);
+    paint();
+  };
+  window.cxGradeSwitch = function(){
+    document.body.classList.add("cx-levels");
+    cxPane("subjects");
+    var lp=$("level-picker");
+    if(lp && lp.scrollIntoView){ setTimeout(function(){ try{ lp.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} },60); }
+  };
+
+  /* أي تنقّل في التطبيق بيعيد الرسم */
+  try{
+    if(window.cxRoute){
+      var r=window.cxRoute;
+      window.cxRoute=function(){ var out=r.apply(null,arguments); setTimeout(paint,30); return out; };
+    }
+  }catch(e){}
+  window.addEventListener("hashchange",function(){ setTimeout(paint,60); });
+  document.addEventListener("DOMContentLoaded",paint);
+  setTimeout(paint,80); setTimeout(paint,600); setTimeout(paint,1600);
+  setInterval(paint, 5000);
+})();
 
 </script>
 <div id="cx-blocked-screen" class="hidden" dir="rtl">
