@@ -338,6 +338,13 @@ body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
   --cx-muted:#8b8578; --cx-line:#ece5d6; --cx-green:#0e7a52; --cx-green-d:#0a5c3e;
   --cx-green-l:#e6f3ec; --cx-r:18px;
 }
+/* ===== مراجعات مجدولة (بتتحدد من لوحة الإدارة) ===== */
+.rev-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--cx-line)}
+.rev-row:last-child{border-bottom:0}
+.rev-t{font-weight:800;font-size:14px;color:var(--cx-ink)}
+.rev-s{font-size:12px;color:var(--cx-muted);margin-top:3px;line-height:1.7}
+.rev-b{font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap;background:var(--cx-green-l);border:1px solid #cbe8da;color:var(--cx-green-d)}
+.rev-b.on{background:var(--cx-green);border-color:var(--cx-green);color:#fff}
 body{background:var(--cx-bg)!important;color:var(--cx-ink)!important}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 main.wrap{padding-bottom:96px}
@@ -403,6 +410,10 @@ main.wrap{padding-bottom:96px}
 .pi-ic.good{background:var(--cx-green-l);color:var(--cx-green-d)}
 .pi-h{font-weight:800;font-size:15.5px;margin:0 0 6px}
 .pi-p{font-size:13px;color:var(--cx-muted);line-height:1.9;margin:0 0 4px}
+.pi-code{display:flex;align-items:center;justify-content:center;margin:4px auto 10px;padding:12px 8px;border-radius:14px;background:#e9f6ef;border:1px solid #cbe8da;color:#0a5c3e;font-size:30px;font-weight:800;letter-spacing:9px;direction:ltr;font-family:"Segoe UI",Tahoma,Arial,sans-serif;user-select:all}
+.pi-code.hidden{display:none}
+.pi-code-in{text-align:center;font-size:22px;font-weight:800;letter-spacing:5px;direction:ltr;margin:0 0 6px}
+.pi-hint{font-size:11.5px;color:#7a8a86;margin:10px 0 0;line-height:1.8}
 .cx-toast{position:fixed;top:10px;left:12px;right:12px;z-index:9999;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--cx-line);border-radius:18px;padding:12px 14px;box-shadow:0 12px 34px rgba(31,28,23,.18);transform:translateY(-140%);transition:transform .34s cubic-bezier(.2,.9,.25,1),opacity .3s;opacity:0}
 .cx-toast.in{transform:translateY(0);opacity:1}
 .cx-toast .ct-ic{width:38px;height:38px;border-radius:12px;background:var(--cx-green-l);color:var(--cx-green-d);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
@@ -542,6 +553,13 @@ body.cx-levels #level-picker{display:block}
     <div class="cx-foot" id="cx-foot-brand">تصميم&amp;تطوير eng.khaled Mohammed<br>CODE.X©2026</div>
    </div>
    <div class="cx-pane hidden" data-pane="exams">
+    <div class="sect" id="cx-rev-sect" style="display:none">
+      <div class="sect-h">
+        <h2>مراجعات مجدولة</h2>
+        <span>بمواعيدها</span>
+      </div>
+      <div class="sheet" id="cx-reviews" style="padding:6px 16px"></div>
+    </div>
     <div class="sect">
       <div class="sect-h">
         <h2>الجدول الرسمي</h2>
@@ -693,9 +711,13 @@ body.cx-levels #level-picker{display:block}
               <div class="pi-ic good">
                 <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
               </div>
-              <div class="pi-h">رقمك اتوافق عليه</div>
-              <div class="pi-p">تقدر تدخل التطبيق دلوقتي.</div>
-              <button class="btn pri wide" style="margin-top:10px" onclick="cxPgEnter()">ادخل</button>
+              <div class="pi-h" id="pi-ok-h">تمت الموافقة</div>
+              <div class="pi-p" id="pi-ok-p">ده كودك — احفظه عندك، هتحتاجه في كل مرة تدخل.</div>
+              <div class="pi-code" id="pi-code-show" dir="ltr"></div>
+              <input id="pi-code" class="in pi-code-in" type="text" inputmode="numeric" maxlength="6" placeholder="اكتب الكود (٦ أرقام)" dir="ltr" autocomplete="one-time-code" onkeydown="if(event.key==='Enter'){cxPiCodeLogin();}">
+              <button class="btn pri wide" style="margin-top:8px" onclick="cxPiCodeLogin()">دخول</button>
+              <div id="pi-code-msg" class="auth-msg"></div>
+              <div class="pi-hint">مش فاكر الكود؟ كلّم صاحب التطبيق على <b dir="ltr" id="pi-ok-support"></b></div>
             </div>
           </div>
           <div id="pi-msg" class="auth-msg"></div>
@@ -796,6 +818,7 @@ var CX_CONTENT = {
   notes: [],
   sheets: {},
   announcement: null,
+  reviews: [],
   levels: {},
   gradeSheets: {}
 };
@@ -846,6 +869,7 @@ var CXStore = (function () {
       CX_CONTENT.notes = data.notes || [];
       CX_CONTENT.needsBook = data.needsBook || [];
       CX_CONTENT.announcement = data.announcement || null;
+      CX_CONTENT.reviews = data.reviews || [];
       CX_CONTENT.videos = data.videos || [];
       try { if (window.cxApplySeed) window.cxApplySeed(); } catch (e) {}
       if (!(data.videos || []).length && window.CX_SEED_SEC2 && (data.grade === "sec2" || grade === "sec2")) {
@@ -2113,7 +2137,12 @@ var CX_FB = {
         CXStore.mergeRemote({ progress: v.progress, notes: v.notes });
         if (v.grade && v.grade !== CX_CONFIG.currentGrade) { CXStore.setLevel(v.grade); }
         if (!v.grade) { window.__cxNeedsGrade = true; }
-        window.__cxNeedsPhone = !v.phone && !CX_FB.isAdmin;   /* الأدمن مش عليه بوابة الموبايل */
+        /* بوابة الموبايل: الطالب اللي دخل برقمه مش بيدخل غير بعد موافقة صاحب التطبيق + كوده */
+        var __anon = !!(CX_FB.user && CX_FB.user.isAnonymous);
+        var __pgs = (window.cxPgGateState ? window.cxPgGateState(v) : (v.phone ? "in" : "no-phone"));
+        if (CX_FB.isAdmin) { window.__cxNeedsPhone = false; window.__cxPgLocked = false; }
+        else if (__anon) { window.__cxNeedsPhone = (__pgs !== "in"); window.__cxPgLocked = (__pgs !== "in"); }
+        else { window.__cxNeedsPhone = !v.phone; window.__cxPgLocked = false; }
         if (window.cxRoute) window.cxRoute();
         if (window.__cxNeedsPhone) { if (window.cxNeedPhone) window.cxNeedPhone(); }
         else { if (window.cxPresStart) window.cxPresStart(); if (!v.grade && window.cxAskGrade) window.cxAskGrade(); }
@@ -2217,6 +2246,7 @@ var CX_FB = {
     if ((mode || "signin") === "signin" && window.cxPiShow) window.cxPiShow();
   };
   window.cxCloseAuth = function () {
+    if (window.__cxPgLocked) return;
     if (!window.CX_AUTHED) return;
     var m = document.getElementById("auth-modal");
     if (m) m.classList.add("hidden");
@@ -2784,6 +2814,7 @@ var CX_FB = {
   };
 
   window.cxSignOut = function () {
+    try { if (window.cxPgOnSignOut) window.cxPgOnSignOut(); } catch (e) {}
     try { if (window.cxLogLogout) window.cxLogLogout(); } catch (e) {}
     try { if (window.cxPresStop) window.cxPresStop(); } catch (e) {}
     try { var bs=document.getElementById("cx-blocked-screen"); if(bs) bs.classList.add("hidden"); } catch (e) {}
@@ -3885,7 +3916,7 @@ var CX_FB = {
     try { localStorage.setItem(progKey(), JSON.stringify(p)); } catch (e) {}
     try {
       if (window.CX_FB && CX_FB.user && CX_FB.db) {
-        var patch = {}; patch["videoProgress." + p.__last] = { watched: true, score: p[p.__last].score || 0, total: p[p.__last].total || 0 };
+        var patch = {}; patch["videoProgress." + p.__last] = { watched: true, score: p[p.__last].score || 0, total: p[p.__last].total || 0, done: !!p[p.__last].at, at: p[p.__last].at || 0 };
         CX_FB.db.collection("users").doc(CXF_FBuid()).set(patch, { merge: true }).catch(function () {});
       }
     } catch (e) {}
@@ -4044,10 +4075,16 @@ var CX_FB = {
   function show(id, on) { var e = $(id); if (e) e.classList.toggle("hidden", !on); }
 
   var K = "cx_pg_v1";
-  var PG = { phone: "", status: "idle", at: 0, name: "" };
+  var PG = { phone: "", status: "idle", at: 0, name: "", code: "", uid: "", seen: false, verified: false };
 
   function load() {
-    try { var raw = localStorage.getItem(K); if (raw) PG = JSON.parse(raw) || PG; } catch (e) {}
+    try {
+      var raw = localStorage.getItem(K);
+      if (raw) {
+        var o = JSON.parse(raw) || {};
+        Object.keys(PG).forEach(function (k) { if (o[k] !== undefined) PG[k] = o[k]; });
+      }
+    } catch (e) {}
   }
   function save() { try { localStorage.setItem(K, JSON.stringify(PG)); } catch (e) {} }
   load();
@@ -4064,7 +4101,7 @@ var CX_FB = {
     show("pi-step2", n === 2);
     show("pi-step3", n === 3);
     var t = $("pi-title"), s = $("pi-sub");
-    if (t) t.textContent = n === 3 ? "طلبك عند صاحب التطبيق" : "دخول برقم الموبايل";
+    if (t) t.textContent = n === 3 ? (PG.status === "approved" ? "تمت الموافقة" : "طلبك عند صاحب التطبيق") : "دخول برقم الموبايل";
     if (s) s.textContent = n === 1 ? "اكتب رقمك، والطلب بيروح لصاحب التطبيق يوافق عليه."
       : n === 2 ? "راجع الرقم قبل ما نبعت الطلب."
       : "";
@@ -4079,6 +4116,52 @@ var CX_FB = {
     if (ph) ph.textContent = PG.phone || "";
     var rp = $("pi-rej-phone");
     if (rp) rp.textContent = PG.phone || "";
+    if (PG.status === "approved") paintApproved();
+  }
+
+  function codeMsg(t, cls) {
+    var e = $("pi-code-msg");
+    if (e) { e.textContent = t || ""; e.className = "auth-msg " + (cls || ""); }
+  }
+
+  /* الموافقة: الكود بيتعرض مرة واحدة وقت الموافقة، وبعد كده بيسأل عليه كل دخول */
+  function paintApproved() {
+    var fresh = !PG.seen && !!PG.code;
+    var sh = $("pi-code-show");
+    if (sh) { sh.textContent = fresh ? PG.code : ""; sh.classList.toggle("hidden", !fresh); }
+    if (fresh) { PG.seen = true; save(); markSeen(); }
+    var h = $("pi-ok-h"), p = $("pi-ok-p");
+    if (h) h.textContent = fresh ? "احفظ كودك" : "الدخول بكودك";
+    if (p) p.textContent = fresh
+      ? "الكود ده ثابت ليك — هتحتاجه في كل مرة تدخل."
+      : "اكتب الكود اللي أخدته لما اتوافق على رقمك.";
+    var sp = $("pi-ok-support");
+    if (sp) sp.textContent = (window.CX_CONFIG && CX_CONFIG.support) || "";
+    var inp = $("pi-code");
+    if (inp) {
+      if (document.activeElement !== inp) inp.value = "";
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 150);
+    }
+    codeMsg("", "");
+  }
+
+  /* الكود بيتعرض مرة واحدة بس: بنعلّم عليه في السيرفر عشان مايتعرضش تاني على أي جهاز */
+  function markSeen() {
+    var uid = PG.uid || (window.CX_FB && CX_FB.user && CX_FB.user.uid) || "";
+    if (!uid || !CX_FB.db) return;
+    try {
+      CX_FB.db.collection("users").doc(uid).set({ phoneCodeSeen: true }, { merge: true }).catch(function () {});
+    } catch (e) {}
+    if (PG.phone) {
+      try {
+        CX_FB.db.collection("phoneLogins").doc(PG.phone).set({ seen: true }, { merge: true }).catch(function () {});
+      } catch (e) {}
+    }
+  }
+
+  function paintByState() {
+    if (PG.status === "approved" || PG.status === "pending" || PG.status === "rejected") { step(3); paintWait(); }
+    else { step(1); }
   }
 
   window.cxPiShow = function () {
@@ -4088,9 +4171,9 @@ var CX_FB = {
     if (p) p.classList.add("on");
     var ph = $("pi-phone");
     if (ph && !ph.value && PG.phone) ph.value = PG.phone;
-    if (PG.status === "pending" || PG.status === "rejected" || PG.status === "approved") { step(3); paintWait(); }
-    else step(1);
-    setTimeout(function () { try { ($("pi-phone") || $("pi-recheck")).focus(); } catch (e) {} }, 120);
+    paintByState();
+    setTimeout(function () { try { ($("pi-phone") || $("pi-code")).focus(); } catch (e) {} }, 120);
+    refreshFromDoc();
   };
   window.cxPiToEmail = function () {
     var f = $("auth-form"), p = $("auth-pi");
@@ -4099,6 +4182,78 @@ var CX_FB = {
     msg("", "");
   };
 
+  /* كود ٦ أرقام — بيتولّد مرة واحدة بس وبيتخزن مع الطالب */
+  function ensureCode(uid, v) {
+    var have = String((v && v.phoneCode) || "");
+    if (/^[0-9]{6}$/.test(have)) return Promise.resolve(have);
+    var code = String(Math.floor(100000 + Math.random() * 900000));
+    if (!CX_FB.db || !uid) return Promise.resolve(code);
+    var ref = CX_FB.db.collection("users").doc(uid);
+    return CX_FB.db.runTransaction(function (tx) {
+      return tx.get(ref).then(function (d) {
+        var cur = (d && d.exists && d.data()) || {};
+        var c = String(cur.phoneCode || "");
+        if (/^[0-9]{6}$/.test(c)) return c;
+        tx.set(ref, { phoneCode: code, phoneCodeAt: new Date() }, { merge: true });
+        return code;
+      });
+    }).catch(function () {
+      return ref.set({ phoneCode: code, phoneCodeAt: new Date() }, { merge: true })
+        .then(function () { return code; }).catch(function () { return code; });
+    });
+  }
+
+  /* فهرس الرقم: عشان الطالب يرجع يدخل بكوده حتى لو مسح بيانات المتصفح أو غيّر جهازه */
+  function indexWrite(phone, uid, code) {
+    if (!CX_FB.db || !phone || !code) return;
+    try {
+      CX_FB.db.collection("phoneLogins").doc(phone).set({
+        phone: phone, uid: uid || "", code: code, at: new Date()
+      }, { merge: true }).catch(function () {});
+    } catch (e) {}
+  }
+  function lookupPhone(v, cb) {
+    if (!CX_FB.db) { cb(null); return; }
+    var done = false;
+    var fin = function (x) { if (!done) { done = true; cb(x); } };
+    setTimeout(function () { fin(null); }, 2500);
+    try {
+      CX_FB.db.collection("phoneLogins").doc(v).get().then(function (d) {
+        if (!d || !d.exists) { fin(null); return; }
+        var x = d.data() || {};
+        var c = String(x.code || "");
+        if (!/^[0-9]{6}$/.test(c)) { fin(null); return; }
+        fin({ code: c, uid: String(x.uid || ""), seen: !!x.seen });
+      }).catch(function () { fin(null); });
+    } catch (e) { fin(null); }
+  }
+
+  function refreshFromDoc() {
+    var u = window.CX_FB && CX_FB.user;
+    if (!u || !CX_FB.db) return;
+    CX_FB.db.collection("users").doc(u.uid).get().then(function (d) {
+      var v = (d && d.exists && d.data()) || {};
+      var ph = String(v.phone || "");
+      if (!ph) return;
+      PG.phone = ph;
+      PG.uid = u.uid;
+      var st = String(v.phoneStatus || "");
+      if (st === "rejected") { PG.status = "rejected"; save(); paintByState(); return; }
+      if (st !== "approved") { PG.status = "pending"; save(); paintByState(); return; }
+      PG.status = "approved";
+      PG.seen = !!v.phoneCodeSeen;
+      var c = String(v.phoneCode || "");
+      if (/^[0-9]{6}$/.test(c)) { PG.code = c; save(); paintByState(); return; }
+      ensureCode(u.uid, v).then(function (code) {
+        PG.code = code;
+        PG.seen = false;
+        save();
+        paintByState();
+        indexWrite(PG.phone, u.uid, code);
+      });
+    }).catch(function () {});
+  }
+
   window.cxPiNext = function () {
     var v = window.cxPhoneClean(($("pi-phone") || {}).value || "");
     if (!window.cxPhoneOk(v)) { msg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015.", "err"); return; }
@@ -4106,11 +4261,29 @@ var CX_FB = {
       msg("الرقم ده مرفوض. مش هينفع تبعته تاني إلا لما صاحب التطبيق يشيل الرفض.", "err");
       return;
     }
+    if (PG.phone && PG.phone !== v) { PG.code = ""; PG.seen = false; PG.verified = false; PG.status = "idle"; }
     PG.phone = v;
     msg("", "");
     var s = $("pi-phone-show");
     if (s) s.textContent = v;
-    step(2);
+    /* رقم متوافق عليه على الجهاز ده: على طول لشاشة الكود */
+    if (PG.status === "approved" && PG.code) { save(); paintByState(); return; }
+    /* رقم مسجّل قبل كده: برضه شاشة الكود، من غير طلب جديد ولا موافقة جديدة */
+    msg("بنتأكد من الرقم…", "");
+    lookupPhone(v, function (hit) {
+      if (hit) {
+        PG.status = "approved";
+        PG.code = hit.code;
+        PG.seen = !!hit.seen;
+        PG.uid = hit.uid || PG.uid || "";
+        save();
+        msg("", "");
+        paintByState();
+        return;
+      }
+      msg("", "");
+      step(2);
+    });
   };
   window.cxPiEdit = function () { step(1); msg("", ""); };
 
@@ -4119,10 +4292,14 @@ var CX_FB = {
     window.__cxProfile.phone = PG.phone;
     window.__cxProfile.phoneVerified = false;
     window.__cxProfile.phoneApproved = true;
+    PG.verified = true;
+    save();
     window.CX_AUTHED = true;
     window.__cxNeedsPhone = false;
+    window.__cxPgLocked = false;
     var np = $("cx-need-phone"); if (np) np.classList.add("hidden");
     var m = $("auth-modal"); if (m) m.classList.add("hidden");
+    try { document.body.classList.remove("gated"); } catch (e) {}
     if (window.cxPresStart) { try { window.cxPresStart(); } catch (e) {} }
     if (window.cxRoute) window.cxRoute();
   }
@@ -4178,7 +4355,22 @@ var CX_FB = {
         CX_FB.db.collection("users").doc(u.uid).get().then(function (d) {
           var v = (d && d.exists && d.data()) || {};
           var st = String(v.phoneStatus || "");
-          if (st === "approved") { PG.status = "approved"; save(); enter(); return; }
+          if (st === "approved") {
+            if (v.phone) PG.phone = String(v.phone);
+            PG.status = "approved";
+            PG.uid = u.uid;
+            save();
+            PG.seen = !!v.phoneCodeSeen;
+            ensureCode(u.uid, v).then(function (code) {
+              PG.code = code;
+              save();
+              step(3);
+              paintWait();
+              msg("", "");
+              indexWrite(PG.phone, u.uid, code);
+            });
+            return;
+          }
           if (st === "rejected") { PG.status = "rejected"; save(); step(3); paintWait(); return; }
           finish();
         }).catch(finish);
@@ -4186,18 +4378,71 @@ var CX_FB = {
     } else { finish(); }
   };
 
+  /* الدخول بالكود */
+  window.cxPiCodeLogin = function () {
+    var inp = $("pi-code");
+    var raw = String((inp || {}).value || "");
+    raw = raw.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+    var v = raw.replace(/[^0-9]/g, "");
+    var exp = String(PG.code || "");
+    if (!/^[0-9]{6}$/.test(exp)) { codeMsg("الكود لسه مش متسجل — اضغط «تحقق تاني» الأول.", "err"); return; }
+    if (v.length !== 6) { codeMsg("اكتب الكود كامل — ٦ أرقام.", "err"); return; }
+    if (v !== exp) {
+      codeMsg("الكود غلط. راجع الكود وجرّب تاني.", "err");
+      if (inp) { inp.value = ""; try { inp.focus(); } catch (e) {} }
+      return;
+    }
+    codeMsg("", "");
+    finishLogin();
+  };
+
+  function finishLogin() {
+    var auth = window.CX_FB && CX_FB.auth;
+    var go = function (uid) {
+      PG.verified = true;
+      save();
+      window.__cxProfile = window.__cxProfile || {};
+      window.__cxProfile.phone = PG.phone;
+      window.__cxProfile.phoneApproved = true;
+      if (uid && CX_FB.db) {
+        var ref = CX_FB.db.collection("users").doc(uid);
+        var patch = { phone: PG.phone, phoneStatus: "approved", phoneLoginAt: new Date() };
+        ref.get().then(function (d) {
+          var v = (d && d.exists && d.data()) || {};
+          if (!v.phoneCode) patch.phoneCode = PG.code;
+          return ref.set(patch, { merge: true });
+        }).catch(function () { ref.set(patch, { merge: true }).catch(function () {}); });
+        indexWrite(PG.phone, uid, PG.code);
+      }
+      enter();
+    };
+    if (!auth || !auth.signInAnonymously) { go(""); return; }
+    if (window.CX_FB && CX_FB.user) { go(CX_FB.user.uid); return; }
+    codeMsg("بندخّلك…", "");
+    auth.signInAnonymously().then(function (c) {
+      go(c && c.user && c.user.uid);
+    }).catch(function (e) {
+      codeMsg("مش قادر أدخّلك — " + ((e && e.code) || "جرّب تاني") + ".", "err");
+    });
+  }
+
   window.cxPiChange = function () {
     PG.status = "idle"; save(); step(1); msg("", "");
   };
 
-  /* استرجاع: رقم اتوافق عليه بيدخل على طول */
-  window.cxPgRestore = function () {
-    if (PG.status !== "approved" || !PG.phone) return false;
-    enter();
-    var auth = window.CX_FB && CX_FB.auth;
-    if (auth && auth.signInAnonymously) { auth.signInAnonymously().catch(function () {}); }
-    return true;
+  /* حالة بوابة الموبايل: no-phone | pending | rejected | code | in */
+  window.cxPgGateState = function (v) {
+    var ph = String((v && v.phone) || ""), st = String((v && v.phoneStatus) || "");
+    if (!ph) return "no-phone";
+    if (st === "rejected") return "rejected";
+    if (st !== "approved") return "pending";
+    if (PG.verified && PG.phone === ph) return "in";
+    return "code";
   };
+
+  /* استرجاع: مفيش دخول لوحده — الكود هو الباب */
+  window.cxPgRestore = function () { return false; };
+  window.cxPgOnSignOut = function () { PG.verified = false; save(); };
 })();
 
 
@@ -4221,6 +4466,14 @@ function npMsg(t, cls) {
 window.cxNeedPhone = function () {
   if (window.CX_FB && CX_FB.isAdmin) { window.__cxNeedsPhone = false; return; }
   window.__cxNeedsPhone = true;
+  if (window.__cxPgLocked) {
+    /* مش شاشة «سجّل رقمك» — دي شاشة الموافقة والكود، وبتتفتح في نفس مودال الدخول */
+    var d0 = document.getElementById("cx-need-phone");
+    if (d0) d0.classList.add("hidden");
+    if (window.cxGate) { try { window.cxGate(true); } catch (e) {} }
+    if (window.cxPresStop) { try { window.cxPresStop(); } catch (e) {} }
+    return;
+  }
   var d = document.getElementById("cx-need-phone");
   if (!d) return;
   d.classList.remove("hidden");
@@ -4372,7 +4625,61 @@ document.addEventListener("DOMContentLoaded", function () {
     }catch(e){}
     return idx;
   }
+  function cxRevEsc(x){
+    return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function cxRevPlural(n,one,two,few,many){
+    n=Math.abs(n);
+    if(n===1) return one;
+    if(n===2) return two;
+    if(n>=3&&n<=10) return few;
+    return many||one;
+  }
+  function cxRevDur(n,one,two,few,many){
+    n=Math.abs(n);
+    if(n===1) return one;
+    if(n===2) return two;
+    return n+" "+cxRevPlural(n,one,two,few,many);
+  }
+  function cxRevLeft(ms){
+    if(ms<=0) return "دلوقتي";
+    var m=Math.round(ms/60000);
+    if(m<60) return "باقي "+cxRevDur(m,"دقيقة","دقيقتين","دقائق","دقيقة");
+    var h=Math.floor(m/60), mm=m%60;
+    if(h<24) return "باقي "+cxRevDur(h,"ساعة","ساعتين","ساعات","ساعة")+(mm?(" و"+mm+" د"):"");
+    var d=Math.floor(h/24), hh=h%24;
+    return "باقي "+cxRevDur(d,"يوم","يومين","أيام","يوم")+(hh?(" و"+hh+" ساعة"):"");
+  }
+  function paintReviews(){
+    var host=$("cx-reviews"), sect=$("cx-rev-sect");
+    if(!host||!sect) return;
+    var list=[], now=Date.now(), out=[];
+    try{ list=(window.CX_CONTENT&&CX_CONTENT.reviews)||[]; }catch(e){ list=[]; }
+    for(var i=0;i<list.length;i++){
+      var r=list[i]; if(!r) continue;
+      var at=+r.at||0; if(!at) continue;
+      if(at + 6*3600*1000 < now) continue;
+      out.push(r);
+    }
+    out.sort(function(a,b){ return (+a.at)-(+b.at); });
+    if(!out.length){ sect.style.display="none"; host.innerHTML=""; return; }
+    var subs={}; try{ subs=(window.CX_CONTENT&&CX_CONTENT.subjects)||{}; }catch(e){}
+    var h="";
+    out.forEach(function(r){
+      var at=+r.at, live=(now>=at), when="";
+      try{ when=new Date(at).toLocaleString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}); }
+      catch(e){ when=String(new Date(at)); }
+      var sn=(subs[r.subject]&&subs[r.subject].name)||r.subject||"";
+      h+='<div class="rev-row"><div class="rev-main">'+
+         '<div class="rev-t">'+cxRevEsc(r.title||"مراجعة")+'</div>'+
+         '<div class="rev-s">'+cxRevEsc(sn)+' · '+cxRevEsc(when)+'</div></div>'+
+         '<div class="rev-b'+(live?' on':'')+'">'+(live?"دلوقتي":cxRevLeft(at-now))+'</div></div>';
+    });
+    host.innerHTML=h;
+    sect.style.display="";
+  }
   function paint(){
+    try{ paintReviews(); }catch(e){}
     var t=$("cx-title-tx"); if(t) t.textContent=gradeShort();
     var g=$("cx-greet");
     if(g){ var u=userName(); var gtx=document.getElementById("cx-greet-tx");
