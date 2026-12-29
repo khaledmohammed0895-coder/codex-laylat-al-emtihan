@@ -1491,13 +1491,17 @@ var CX_FB = {
   var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
   var PENDING_KEY = "cx_pending_signup";
 
+  var __sdkCache = {};
   function inject(src) {
-    return new Promise(function (res, rej) {
+    if (__sdkCache[src]) return __sdkCache[src];
+    __sdkCache[src] = new Promise(function (res, rej) {
       var s = document.createElement("script");
       s.src = src; s.async = true;
-      s.onload = res; s.onerror = function () { rej(new Error("SDK_LOAD_FAILED")); };
+      s.onload = function () { res(true); };
+      s.onerror = function () { delete __sdkCache[src]; rej(new Error("SDK_LOAD_FAILED")); };
       document.head.appendChild(s);
     });
+    return __sdkCache[src];
   }
 
   function cfg() { return CX_CONFIG.firebase || null; }
@@ -1516,6 +1520,27 @@ var CX_FB = {
   window.cxGradeName = gradeName;
 
   /* ---------- تحميل الـSDK ---------- */
+  /* الـSDK ممكن يوصل بعد جهوزية الصفحة: بنستناه بدل ما نطلع خطأ JS */
+  function cxSdkOk() {
+    try { return !!(window.firebase && typeof firebase.auth === "function" && typeof firebase.firestore === "function"); }
+    catch (e) { return false; }
+  }
+  window.cxAuthReady = function (retry) {
+    if (CX_FB.ready && cxSdkOk()) return true;
+    try { authMsg("بنجهّز الاتصال…", ""); } catch (e) {}
+    var t0 = Date.now();
+    (function tick() {
+      if (CX_FB.ready && cxSdkOk()) { try { retry(); } catch (e) {} return; }
+      if (CX_FB.status !== "loading" && (Date.now() - (CX_FB.__lastInit || 0)) > 1200) {
+        CX_FB.__lastInit = Date.now();
+        try { window.cxInitFirebase(); } catch (e) {}
+      }
+      if (Date.now() - t0 > 3000) { try { authMsg("جاري التحميل… حاول تاني", "err"); } catch (e) {} return; }
+      setTimeout(tick, 200);
+    })();
+    return false;
+  };
+
   window.cxInitFirebase = function () {
     if (!cfg()) { CX_FB.status = "offline"; return Promise.resolve(false); }
     if (CX_FB.status === "loading") return Promise.resolve(false);
@@ -1526,7 +1551,16 @@ var CX_FB = {
       inject(SDK + "firebase-auth-compat.js"),
       inject(SDK + "firebase-firestore-compat.js")
     ]).then(function () {
-      if (!window.firebase) throw new Error("SDK_MISSING");
+      return new Promise(function (res) {
+        var t0 = Date.now();
+        (function tick() {
+          if (cxSdkOk()) return res(true);
+          if (Date.now() - t0 > 2500) return res(false);
+          setTimeout(tick, 150);
+        })();
+      });
+    }).then(function (okSdk) {
+      if (!okSdk || !cxSdkOk()) throw new Error("SDK_MISSING");
       if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(cfg());
       CX_FB.auth = firebase.auth();
       CX_FB.db = firebase.firestore();
@@ -1931,7 +1965,7 @@ var CX_FB = {
   }
 
   window.cxSubmitAuth = function () {
-    if (!CX_FB.ready) { authMsg("خدمة الدخول مش جاهزة — اتأكد إن النت شغال وإن Firebase مفعّل.", "err"); return; }
+    if (!window.cxAuthReady(function () { window.cxSubmitAuth(); })) return;
     var mEl = document.getElementById("auth-modal");
     var mode = (mEl && mEl.getAttribute("data-mode")) || "signin";
     var em = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
@@ -1982,7 +2016,7 @@ var CX_FB = {
   };
 
   window.cxForgotPass = function () {
-    if (!CX_FB.ready) { authMsg("خدمة الدخول مش جاهزة — اتأكد من النت.", "err"); return; }
+    if (!window.cxAuthReady(function () { window.cxForgotPass(); })) return;
     var em = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
     if (!em || em.indexOf("@") === -1) { authMsg("اكتب بريدك في خانة البريد الأول، وبعدها اضغط «نسيت كلمة السر؟».", "err"); return; }
     authMsg("بنبعت رسالة إعادة التعيين…", "");
@@ -1992,7 +2026,7 @@ var CX_FB = {
   };
 
   window.cxSendLink = function () {
-    if (!CX_FB.ready) { authMsg("خدمة الدخول مش جاهزة — اتأكد من النت.", "err"); return; }
+    if (!window.cxAuthReady(function () { window.cxSendLink(); })) return;
     var mEl = document.getElementById("auth-modal");
     var mode = (mEl && mEl.getAttribute("data-mode")) || "signin";
     var em = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
@@ -2239,7 +2273,7 @@ var CX_FB = {
   }
 
   window.cxGoogleSignIn = function () {
-    if (!CX_FB.ready) { authMsg("خدمة الدخول مش جاهزة — اتأكد من النت.", "err"); return; }
+    if (!window.cxAuthReady(function () { window.cxGoogleSignIn(); })) return;
     var provider = new firebase.auth.GoogleAuthProvider();
     authMsg("بنجهّز حساب جوجل…", "");
     CX_FB.auth.signInWithPopup(provider).then(function (res) {
