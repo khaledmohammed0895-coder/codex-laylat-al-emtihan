@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1602";
+  var BUILD="2026-12-29-1628";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -433,6 +433,7 @@ var CX_ACTIONS={block:"إيقاف حساب",unblock:"إرجاع حساب",edit_s
   add_admin:"إضافة أدمن",remove_admin:"حذف أدمن",
   suspend_admin:"إيقاف أدمن مؤقتًا",activate_admin:"تفعيل أدمن",admin_login:"دخول أدمن للوحة"};
 function cxRoleLabel(r){
+  r=String(r||"").trim();
   if(r==="owner") return "مالك";
   if(r==="editor") return "محرر";
   return "مالك (افتراضي)";
@@ -491,12 +492,12 @@ function cxSetAdminStatus(uid,username,status,role){
   if(FB.user && uid===FB.user.uid){ msg("ad-msg","مش هينفع توقف حساب المالك.","err"); return; }
   if(role===undefined){
     FB.db.collection("admins").doc(uid).get().then(function(d){
-      var r=((d.data()||{}).role)||"owner";
+      var r=(String(((d.data()||{}).role)||"").trim())||"owner";
       cxSetAdminStatus(uid,username,status,r);
     }).catch(function(e){ msg("ad-msg",friendly(e,"read"),"err"); });
     return;
   }
-  if((role||"owner")==="owner"){ msg("ad-msg","مش هينفع توقف حساب المالك.","err"); return; }
+  if((String(role||"").trim()||"owner")==="owner"){ msg("ad-msg","مش هينفع توقف حساب المالك.","err"); return; }
   var susp = status==="suspended";
   var q = susp
     ? ("توقف حساب الأدمن «"+(username||uid)+"» مؤقتًا؟ مش هيقدر يفتح اللوحة، وبياناته بتفضل زي ما هي.")
@@ -517,7 +518,7 @@ function checkAdmin(){
     if(d.exists && av.status==="suspended"){ cxAdminSuspended(); return; }
     FB.isAdmin=d.exists;
     FB.adminName = d.exists ? (av.username || "") : "";
-    FB.role = d.exists ? (av.role || "owner") : "";
+    FB.role = d.exists ? (String(av.role||"").trim() || "owner") : "";
     cxApplyRole();
     if(d.exists){ showApp(); } else { showLogin(); lgMsg("الحساب ده مش أدمن: مفيش وثيقة في مجموعة admins بالـuid بتاعه.","err"); FB.auth.signOut(); }
   }).catch(function(e){
@@ -1430,7 +1431,7 @@ function cxRenderAdmins(){
     thead.appendChild(htr); table.appendChild(thead);
     var tbody=document.createElement("tbody");
     rows.forEach(function(v){
-      var role = v.role || "owner";
+      var role = String(v.role||"").trim() || "owner";
       var susp = v.status==="suspended";
       var self = !!(FB.user && v.id===FB.user.uid);
       var tr=document.createElement("tr");
@@ -1475,7 +1476,7 @@ function cxRenderAdmins(){
 
 function cxRemoveAdmin(uid,username,role){
   if(FB.role!=="owner"){ msg("ad-msg","حذف الأدمن للمالك بس — أنت محرر.","err"); return; }
-  if(role==="owner"){ msg("ad-msg","مش هينفع تحذف حساب مالك من هنا.","err"); return; }
+  if(String(role||"").trim()==="owner"){ msg("ad-msg","مش هينفع تحذف حساب مالك من هنا.","err"); return; }
   if(FB.user && uid===FB.user.uid){ msg("ad-msg","مش هينفع تحذف حسابك أنت.","err"); return; }
   if(!confirm("تحذف حساب الأدمن «"+(username||uid)+"» نهائيًا من اللوحة؟\n\nهيتشال من مجموعة admins ومش هيقدر يفتح اللوحة.\nملحوظة: حساب الدخول نفسه (Firebase Auth) بيفضل موجود ومش بيتحذف من هنا.")) return;
   msg("ad-msg","بيحذف…");
@@ -1570,7 +1571,7 @@ setInterval(cxNetPaint,10000);
 
 /* ===================== حضور الأدمن (presence/{uid}) ===================== */
 var CX_HB_MS=60000, CX_STALE_MS=180000;
-var CX_P={started:false,timer:null,loginId:"",rows:[],stuRows:[],seeded:false,seen:{},unsub:null,lvTimer:null};
+var CX_P={started:false,timer:null,loginId:"",rows:[],stuRows:[],allRows:[],adminIds:{},admLoaded:false,admUnsub:null,seeded:false,seen:{},unsub:null,lvTimer:null};
 
 function cxClock(ms){
   if(!ms) return "—";
@@ -1591,6 +1592,7 @@ function cxPresenceStart(){
   },{merge:true}).then(cxNetOk).catch(function(e){ cxNetBad(e); });
   cxAudit("admin_login", name, CX_P.loginId);
   cxHeartbeatStart();
+  cxAdminsWatch();
   cxLiveStart();
 }
 function cxHeartbeatStart(){ cxHeartbeatStop(); if(CX_P.started) CX_P.timer=setInterval(cxHeartbeat,CX_HB_MS); }
@@ -1617,6 +1619,27 @@ function cxPresenceOffline(){
   }catch(e){ return Promise.resolve(); }
 }
 
+/* مين أدمن ومين طالب: بيتقرر من مجموعة admins نفسها، مش من أي حقل بيكتبه المستخدم */
+function cxAdminsWatch(){
+  if(CX_P.admUnsub||!FB.db) return;
+  try{
+    CX_P.admUnsub=FB.db.collection("admins").onSnapshot(function(snap){
+      var m={};
+      snap.forEach(function(d){ m[d.id]=1; });
+      CX_P.adminIds=m; CX_P.admLoaded=true;
+      cxPresSplit();
+    },function(){ CX_P.admLoaded=true; });
+  }catch(e){ CX_P.admLoaded=true; }
+}
+function cxPresSplit(){
+  if(!CX_P.admLoaded) return;
+  var rows=CX_P.allRows||[], admins=[], stus=[];
+  rows.forEach(function(r){ if(CX_P.adminIds[r.uid]) admins.push(r); else stus.push(r); });
+  CX_P.rows=admins; CX_P.stuRows=stus;
+  if(FB.tab==="students") cxRenderStuLive();
+  if(FB.tab==="live") cxRenderLive();
+}
+
 /* قايمة «متصل دلوقتي» + تنبيه دخول الأدمن (مالك بس) */
 function cxLiveStart(){
   if(CX_P.unsub||!FB.db) return;
@@ -1628,13 +1651,12 @@ function cxLiveStart(){
         var ls=v.lastSeen&&v.lastSeen.toDate?v.lastSeen.toDate().getTime():0;
         var la=v.loginAt&&v.loginAt.toDate?v.loginAt.toDate().getTime():0;
         rows.push({uid:d.id,kind:v.kind||"",name:v.name||v.email||d.id,email:v.email||"",
-                   role:v.role||"",grade:v.grade||"",doing:v.doing||"",sheetId:v.sheetId||"",sheetTitle:v.sheetTitle||"",
+                   role:String(v.role||"").trim(),grade:v.grade||"",doing:v.doing||"",sheetId:v.sheetId||"",sheetTitle:v.sheetTitle||"",
                    lastMs:ls,loginMs:la,loginId:v.loginId||""});
       });
-      var admins=[], stus=[];
-      rows.forEach(function(r){ if(r.kind==="student") stus.push(r); else admins.push(r); });
-      CX_P.rows=admins; CX_P.stuRows=stus;
-      if(FB.tab==="students") cxRenderStuLive();
+      CX_P.allRows=rows;
+      cxPresSplit();
+      var admins=CX_P.rows;
       cxNetOk();
       var me=FB.user?FB.user.uid:"", now=Date.now();
       if(!CX_P.seeded){
@@ -1741,7 +1763,7 @@ function cxRenderLive(){
   }).catch(function(){ return {}; });
   var admP=FB.db.collection("admins").get().then(function(snap){
     var list=[];
-    snap.forEach(function(d){ var v=d.data()||{}; list.push({uid:d.id,username:v.username||"",email:v.email||"",role:v.role||""}); });
+    snap.forEach(function(d){ var v=d.data()||{}; list.push({uid:d.id,username:v.username||"",email:v.email||"",role:String(v.role||"").trim()}); });
     return list;
   }).catch(function(){ return []; });
   Promise.all([auditP,admP]).then(function(r){ paint(r[0],r[1]); });
