@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-2350";
+  var BUILD="2026-12-29-2360";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -4147,8 +4147,16 @@ function cxPhSendCode(uid,phone){
       /* فهرس الرقم: عشان التطبيق يعرف الطالب من رقمه ويدخله بكوده من أي جهاز */
       if(ph){
         try{
-          FB.db.collection("phoneLogins").doc(ph).set({phone:ph,uid:uid,code:code,name:String(v.phoneName||v.name||""),at:cxTS(),seen:false},{merge:true})
-            .catch(function(){});
+          /* وثيقة الطلب بقت بمفتاح عشوائي (requestId) مش بالرقم — نلاقيها بالرقم ونكتب الكود جواها */
+          FB.db.collection("phoneLogins").where("phone","==",ph).limit(10).get().then(function(qs){
+            if(!qs || qs.empty) return;
+            var best=null, bestAt=0;
+            qs.forEach(function(d){
+              var x=d.data()||{}, t=(x.at&&x.at.toMillis)?x.at.toMillis():0;
+              if(!best || t>bestAt){ best=d; bestAt=t; }
+            });
+            if(best){ best.ref.set({code:code,uid:uid,name:String(v.phoneName||v.name||""),seen:false},{merge:true}).catch(function(){}); }
+          }).catch(function(){});
         }catch(e){}
       }
       (CX_PH.rows||[]).forEach(function(r){ if(r.uid===uid){ r.code=code; r.status="approved"; r.by=who; } });

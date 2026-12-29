@@ -4298,6 +4298,17 @@ var CX_FB = {
 
   var K = "cx_pg_v1";
   var PG = { phone: "", name: "", status: "idle", at: 0, code: "", uid: "", seen: false, verified: false, grade: "" };
+  PG.reqId = (function () {
+    try {
+      var k = "cx_req", v = localStorage.getItem(k);
+      if (v && /^[a-f0-9]{24}$/.test(v)) return v;
+      var a = new Uint8Array(12);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      v = Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      localStorage.setItem(k, v);
+      return v;
+    } catch (e) { return "r" + Date.now().toString(16) + Math.random().toString(16).slice(2, 12); }
+  })();
 
   function load() {
     try {
@@ -4421,7 +4432,9 @@ var CX_FB = {
           phoneAt: new Date(),
           phoneDevice: device(),
           sourceLabel: (window.cxSourceLabel ? window.cxSourceLabel(src) : "")
-        }, { merge: true }).catch(function (e) {
+        }, { merge: true }).then(function () {
+          indexWrite(PG.phone, uid, "");
+        }).catch(function (e) {
           msg("الطلب مش قادر يوصل للسيرفر — " + ((e && e.code) || "خطأ") + ". جرّب تاني.", "err");
         });
       }
@@ -4482,9 +4495,9 @@ var CX_FB = {
         }, function () {});
       } catch (e) {}
     }
-    if (PG.phone) {
+    if (PG.phone && PG.reqId) {
       try {
-        watch.phoneUnsub = CX_FB.db.collection("phoneLogins").doc(PG.phone).onSnapshot(function (d) {
+        watch.phoneUnsub = CX_FB.db.collection("phoneLogins").doc(PG.reqId).onSnapshot(function (d) {
           if (!d || !d.exists) return;
           var v = d.data() || {};
           if (!PG.name && v.name) PG.name = String(v.name);
@@ -4500,19 +4513,21 @@ var CX_FB = {
     var fin = function (x) { if (!done) { done = true; cb(x); } };
     setTimeout(function () { fin(null); }, 3000);
     try {
-      CX_FB.db.collection("phoneLogins").doc(v).get().then(function (d) {
+      CX_FB.db.collection("phoneLogins").doc(PG.reqId).get().then(function (d) {
         if (!d || !d.exists) { fin(null); return; }
         var x = d.data() || {};
+        var want = String(v || "").replace(/\D/g, ""), got = String(x.phone || "").replace(/\D/g, "");
+        if (want && got && want !== got) { fin(null); return; }
         fin({ code: String(x.code || ""), uid: String(x.uid || ""), name: String(x.name || "") });
       }).catch(function () { fin(null); });
     } catch (e) { fin(null); }
   }
 
   function indexWrite(phone, uid, code) {
-    if (!window.CX_FB || !CX_FB.db || !phone || !code) return;
+    if (!window.CX_FB || !CX_FB.db || !phone) return;
     try {
-      CX_FB.db.collection("phoneLogins").doc(phone).set({
-        phone: phone, uid: uid || "", code: code, name: PG.name || "", at: new Date()
+      CX_FB.db.collection("phoneLogins").doc(PG.reqId).set({
+        phone: phone, reqId: PG.reqId, uid: uid || "", code: code || "", name: PG.name || "", at: new Date()
       }, { merge: true }).catch(function () {});
     } catch (e) {}
   }
@@ -4610,7 +4625,6 @@ var CX_FB = {
         }).catch(function () {
           ref.set({ phone: PG.phone, phoneName: PG.name, phoneStatus: "approved" }, { merge: true }).catch(function () {});
         });
-        indexWrite(PG.phone, uid, PG.code);
       }
       stopWatch();
       showWelcome();
