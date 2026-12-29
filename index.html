@@ -309,14 +309,14 @@ body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
   .subj .go{font-size:11px}
   .subj .tm{font-size:11px}
 }
-#cx-need-phone{position:fixed;inset:0;z-index:9999;background:rgba(10,32,30,.74);display:flex;align-items:center;justify-content:center;padding:18px}
-#cx-need-phone.hidden{display:none}
-#cx-need-phone .np-card{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-#cx-need-phone .np-ico{font-size:34px;line-height:1}
-#cx-need-phone h3{margin:8px 0 6px;font-size:19px;color:#0d3b36}
-#cx-need-phone p{margin:0 0 14px;color:#5a6b68;font-size:13.5px;line-height:1.9}
-#cx-need-phone .in{margin:0 0 10px;text-align:center;font-size:17px;letter-spacing:1px}
-#cx-need-phone .btn{margin-top:2px}
+#cx-need-phone,#cx-blocked-screen{position:fixed;inset:0;z-index:9999;background:rgba(10,32,30,.74);display:flex;align-items:center;justify-content:center;padding:18px}
+#cx-need-phone.hidden,#cx-blocked-screen.hidden{display:none}
+#cx-need-phone .np-card,#cx-blocked-screen .np-card{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#cx-need-phone .np-ico,#cx-blocked-screen .np-ico{font-size:34px;line-height:1}
+#cx-need-phone h3,#cx-blocked-screen h3{margin:8px 0 6px;font-size:19px;color:#0d3b36}
+#cx-need-phone p,#cx-blocked-screen p{margin:0 0 14px;color:#5a6b68;font-size:13.5px;line-height:1.9}
+#cx-need-phone .in,#cx-blocked-screen .in{margin:0 0 10px;text-align:center;font-size:17px;letter-spacing:1px}
+#cx-need-phone .btn,#cx-blocked-screen .btn{margin-top:2px}
 .exam{max-width:760px;margin:0 auto}
 .exam-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .exam-kicker{font-size:12px;color:var(--teal);font-weight:700}
@@ -504,7 +504,7 @@ body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
     </div>
   </div>
 
-  <div class="credit"><span class="cr1">تصميم وتطوير — Eng.khaled mohamed</span><br><span class="cr2">CODE.X © ٢٠٢٦ – ٢٠٢٧</span></div>
+  <div class="credit"><span class="cr1">تصميم وتطوير — Eng.khaled mohamed</span><br><span class="cr2">CODE.X © 2026 – 2027</span></div>
 
   <div class="foot">
     <span id="support-line">الدعم</span><br>
@@ -1360,6 +1360,7 @@ window.cxSheetsFor = function (grade) {
       window.__cxBlocked = true;
       window.__cxContentState = "blocked";
       if (window.cxPurgeContent) window.cxPurgeContent();
+      try { if (window.cxBlockedScreen) window.cxBlockedScreen(); } catch (e) {}
       document.body.classList.remove("gated");
       document.body.classList.remove("sheet-view");
       viewHome.classList.remove("hidden");
@@ -1717,6 +1718,17 @@ var CX_FB = {
     if (si) si.value = "";
   };
 
+  window.markBlockedFor = function (uid) {
+    try { markBlocked(uid); } catch (e) {}
+    try { if (window.cxBlockedScreen) window.cxBlockedScreen(); } catch (e) {}
+  };
+  window.cxBlockedScreen = function () {
+    var d = document.getElementById("cx-blocked-screen");
+    if (!d) return;
+    d.classList.remove("hidden");
+    var n = document.getElementById("cx-blocked-num");
+    if (n) n.textContent = (CX_CONFIG.support || "").trim() || "—";
+  };
   function markBlocked(uid) {
     window.__cxBlockingNow = true;
     window.__cxBlocked = true;
@@ -1726,6 +1738,7 @@ var CX_FB = {
     if (window.cxPurgeContent) window.cxPurgeContent();
     if (window.cxRenderContentState) window.cxRenderContentState();
     if (window.cxRoute) window.cxRoute();
+    try { if (window.cxBlockedScreen) window.cxBlockedScreen(); } catch (e) {}
     /* مفيش تسجيل خروج تلقائي: الطالب هو اللي يضغط «خروج» */
   }
 
@@ -1964,6 +1977,63 @@ var CX_FB = {
     try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
   }
 
+  /* ===================== سجل محاولات الدخول ===================== */
+  function cxBrowserName(ua, platform) {
+    var b = "", o = "";
+    if (/Edg\//.test(ua)) b = "Edge";
+    else if (/OPR\//.test(ua)) b = "Opera";
+    else if (/Chrome\//.test(ua)) b = "Chrome";
+    else if (/Firefox\//.test(ua)) b = "Firefox";
+    else if (/Safari\//.test(ua)) b = "Safari";
+    if (/Android/.test(ua)) o = "Android";
+    else if (/iPhone|iPad|iPod/.test(ua)) o = "iOS";
+    else if (/Windows/.test(ua)) o = "Windows";
+    else if (/Mac OS X/.test(ua)) o = "macOS";
+    else if (/Linux/.test(ua)) o = "Linux";
+    var out = (b || "—") + (o ? (" · " + o) : "") + " · " + (platform || "—");
+    return out.slice(0, 120);
+  }
+  function cxAttemptEnv() {
+    var ua = "", platform = "", scr = "", lang = "";
+    try { ua = String(navigator.userAgent || "").slice(0, 300); } catch (e) {}
+    try { platform = String(navigator.platform || "").slice(0, 60); } catch (e) {}
+    try { scr = (screen.width + "x" + screen.height + "@" + (window.devicePixelRatio || 1)).slice(0, 32); } catch (e) {}
+    try { lang = String(navigator.language || "").slice(0, 24); } catch (e) {}
+    return { ua: ua, platform: cxBrowserName(ua, platform), screen: scr, lang: lang };
+  }
+  function cxGetIp(cb) {
+    var done = false;
+    var t = setTimeout(function () { if (!done) { done = true; cb(""); } }, 2000);
+    try {
+      fetch("https://api.ipify.org?format=json", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (done) return; done = true; clearTimeout(t); cb(String((j && j.ip) || "").slice(0, 64)); })
+        .catch(function () { if (done) return; done = true; clearTimeout(t); cb(""); });
+    } catch (e) { if (!done) { done = true; clearTimeout(t); cb(""); } }
+  }
+  /* بيكتب المحاولة في الخلفية: مابيعطّلش الدخول ولا بيغيّر نتيجته */
+  window.cxLogAttempt = function (o) {
+    try {
+      if (!CX_FB || !CX_FB.db) return;
+      var env = cxAttemptEnv();
+      var rec = {
+        email: String(o.email || "").trim().toLowerCase().slice(0, 160),
+        at: firebase.firestore.FieldValue.serverTimestamp(),
+        ok: (o.outcome === "ok"),
+        outcome: (o.outcome === "ok" || o.outcome === "suspended") ? o.outcome : "failed",
+        method: (o.method === "google") ? "google" : "password",
+        err: String(o.err || "").slice(0, 120),
+        pwLen: (typeof o.pwLen === "number" && o.pwLen >= 0) ? Math.min(Math.round(o.pwLen), 200) : 0,
+        ua: env.ua, platform: env.platform, screen: env.screen, lang: env.lang,
+        ip: "", app: "student"
+      };
+      cxGetIp(function (ip) {
+        rec.ip = ip || "";
+        try { CX_FB.db.collection("loginAttempts").add(rec).catch(function () {}); } catch (e) {}
+      });
+    } catch (e) {}
+  };
+
   window.cxSubmitAuth = function () {
     if (!window.cxAuthReady(function () { window.cxSubmitAuth(); })) return;
     var mEl = document.getElementById("auth-modal");
@@ -2010,9 +2080,22 @@ var CX_FB = {
     authMsg("بندخّل…", "");
     CX_FB.auth.signInWithEmailAndPassword(em, pw).then(function () {
       cxStampLogin(CX_FB.auth.currentUser);
+      /* الحساب الموقوف أهم من «نجحت»: بنقرا الحالة قبل أي تسجيل أو توجيه */
+      var cu = CX_FB.auth.currentUser;
+      var chk = (cu && CX_FB.db)
+        ? CX_FB.db.collection("users").doc(cu.uid).get().then(function (d) { return d.exists ? (d.data() || {}) : {}; }).catch(function () { return {}; })
+        : Promise.resolve({});
+      chk.then(function (v) {
+        var sus = v && v.blocked === true;
+        window.cxLogAttempt({ email: em, outcome: sus ? "suspended" : "ok", method: "password", err: "", pwLen: pw.length });
+        if (sus) { if (window.markBlockedFor) window.markBlockedFor(cu.uid); else if (window.cxBlockedScreen) window.cxBlockedScreen(); }
+      });
       authMsg("تم الدخول ✓", "ok");
       setTimeout(function () { if (window.CX_AUTHED) cxCloseAuth(); }, 400);
-    }).catch(function (e) { authMsg(friendly(e), "err"); });
+    }).catch(function (e) {
+      window.cxLogAttempt({ email: em, outcome: "failed", method: "password", err: (e && e.code) || "", pwLen: pw.length });
+      authMsg(friendly(e), "err");
+    });
   };
 
   window.cxForgotPass = function () {
@@ -2275,11 +2358,14 @@ var CX_FB = {
   window.cxGoogleSignIn = function () {
     if (!window.cxAuthReady(function () { window.cxGoogleSignIn(); })) return;
     var provider = new firebase.auth.GoogleAuthProvider();
+    var typed = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
     authMsg("بنجهّز حساب جوجل…", "");
     CX_FB.auth.signInWithPopup(provider).then(function (res) {
       authMsg("", "");
+      window.cxLogAttempt({ email: (res && res.user && res.user.email) || typed, outcome: "ok", method: "google", err: "", pwLen: 0 });
       return afterGoogle(res.user);
     }).catch(function (e) {
+      window.cxLogAttempt({ email: typed, outcome: "failed", method: "google", err: (e && e.code) || "", pwLen: 0 });
       var c = (e && e.code) || "";
       if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") { authMsg("", ""); return; }
       if (c === "auth/popup-blocked") {
@@ -2366,7 +2452,9 @@ var CX_FB = {
   };
 
   window.cxSignOut = function () {
+    try { if (window.cxLogLogout) window.cxLogLogout(); } catch (e) {}
     try { if (window.cxPresStop) window.cxPresStop(); } catch (e) {}
+    try { var bs=document.getElementById("cx-blocked-screen"); if(bs) bs.classList.add("hidden"); } catch (e) {}
     window.__cxBlockingNow = false;
     window.__cxBlocked = false;
     try { localStorage.removeItem("cx_blocked_uid"); } catch (e) {}
@@ -2639,7 +2727,7 @@ var CX_FB = {
           email: v.email || "", phone: v.phone || "",
           grade: v.grade || "", verified: !!v.verified,
           source: v.source || null, sourceLabel: v.sourceLabel || sourceLabel(v.source),
-          when: t ? t.toLocaleString("ar-EG") : ""
+          when: t ? t.toLocaleString("ar-EG-u-nu-latn") : ""
         });
       });
       out.sort(function (a, b) { return (b.when || "").localeCompare(a.when || ""); });
@@ -3095,6 +3183,18 @@ window.cxPresStart = function () {
   cxPresWrite(true);
   cxPresTimer();
 };
+window.cxLogLogout = function () {
+  try {
+    if (!CX_FB.db || !CX_FB.user) return;
+    var pr = window.__cxProfile || {};
+    CX_FB.db.collection("logouts").add({
+      uid: CX_FB.user.uid, kind: "student",
+      name: pr.name || CX_FB.user.displayName || "",
+      email: CX_FB.user.email || "",
+      at: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(function () {});
+  } catch (e) {}
+};
 window.cxPresStop = function () {
   if (!CX_PRES.on) return Promise.resolve();
   CX_PRES.on = false;
@@ -3119,6 +3219,15 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 </script>
+<div id="cx-blocked-screen" class="hidden" dir="rtl">
+  <div class="np-card">
+    <div class="np-ico"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#a11515" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg></div>
+    <h3>حسابك موقوف</h3>
+    <p>حسابك متوقف دلوقتي، فمش هتقدر تفتح الجدول ولا الورق. كلّم مستر خالد على الرقم ده واتفق معاه على إعادة التفعيل.</p>
+    <p id="cx-blocked-num" dir="ltr" style="font-size:18px;font-weight:700;margin:0 0 14px"></p>
+    <button class="btn" onclick="cxSignOut()">خروج</button>
+  </div>
+</div>
 <div id="cx-need-phone" class="hidden" dir="rtl">
   <div class="np-card">
     <div class="np-ico"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0d6e63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
