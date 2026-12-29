@@ -1797,10 +1797,16 @@ var CX_FB = {
         };
         window.__cxProfile = doc;
         return CX_FB.db.collection("users").doc(u.uid).set(doc, { merge: true })
-          .catch(function (e) { CX_FB.error = (e && e.code) || "USERS_WRITE_FAILED"; })
           .then(function () {
             authMsg("تم إنشاء الحساب ✓", "ok");
             setTimeout(function () { if (window.CX_AUTHED) cxCloseAuth(); }, 500);
+          })
+          .catch(function (e) {
+            CX_FB.error = (e && e.code) || "USERS_WRITE_FAILED";
+            /* الحساب اتعمل فعلاً، بس بياناته ما اتحفظتش — لازم الطالب يعرف */
+            authMsg("الحساب اتعمل، بس بياناتك ما اتحفظتش (" + ((e && e.code) || "خطأ") + "). متسجّلش خروج — اضغط «تأكيد البيانات» تحت.",
+              "err");
+            if (window.cxAskGrade) { try { window.cxAskGrade(); } catch (x) {} }
           });
       }).catch(function (e) { authMsg(friendly(e), "err"); });
       return;
@@ -1926,33 +1932,47 @@ var CX_FB = {
 
   /* ---------- ختم آخر دخول: أي طريقة دخول، وأي فشل في الكتابة ميتكلمش ---------- */
   function cxStampLogin(u) {
+    /* ممنوع يعمل المستند: لو المستند مش موجود بنسيب التسجيل يعمله بكل بياناته */
     try {
-      if (!u || !CX_FB.db) return;
-      CX_FB.db.collection("users").doc(u.uid)
-        .set({ lastLoginAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
-        .catch(function () {});
-    } catch (e) {}
+      if (!u || !CX_FB.db) return Promise.resolve(false);
+      var ref = CX_FB.db.collection("users").doc(u.uid);
+      return ref.get().then(function (d) {
+        if (!d.exists) return false;
+        return ref.set({ lastLoginAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+          .then(function () { return true; }).catch(function () { return false; });
+      }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
   }
   window.cxStampLogin = cxStampLogin;
 
   function finishSignup(u) {
-    cxStampLogin(u);
     if (!u || !CX_FB.db) return Promise.resolve(false);
     var p = readPending() || {};
     if (!p.email || String(p.email).toLowerCase() !== String(u.email || "").toLowerCase()) return Promise.resolve(false);
-    return CX_FB.db.collection("users").doc(u.uid).set({
-      email: u.email,
-      name: p.name || "",
-      phone: p.phone || "",
-      grade: p.grade || CX_CONFIG.currentGrade,
-      gradeName: gradeName(p.grade || CX_CONFIG.currentGrade),
-      verified: true,
-      notifications: true,
-      lang: "ar",
-      source: readSrc() || null,
-      sourceLabel: sourceLabel(readSrc()),
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true }).then(function () { clearPending(); return true; })
+    var ref = CX_FB.db.collection("users").doc(u.uid);
+    var g = p.grade || CX_CONFIG.currentGrade;
+    /* بنقرا الأول: الحقول المقفولة (email/name/verified/source/createdAt) بتتكتب مرة واحدة وقت الإنشاء بس */
+    return ref.get().then(function (d) {
+      if (!d.exists) {
+        return ref.set({
+          email: u.email,
+          name: p.name || "",
+          phone: p.phone || "",
+          grade: g, gradeName: gradeName(g),
+          verified: true, notifications: true, lang: "ar",
+          source: readSrc() || null,
+          sourceLabel: sourceLabel(readSrc()),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      }
+      return ref.set({
+        phone: p.phone || "",
+        grade: g, gradeName: gradeName(g),
+        notifications: true, lang: "ar",
+        lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    }).then(function () { clearPending(); return true; })
       .catch(function (e) { CX_FB.error = (e && e.code) || "USERS_WRITE_FAILED"; return false; });
   }
 
@@ -1967,8 +1987,10 @@ var CX_FB = {
     var ref = CX_FB.db.collection("users").doc(u.uid);
     return ref.get().then(function (d) {
       if (d.exists) {
+        /* الحقول المسموحة بس — email/name/verified مش بتتكتب على مستند موجود */
         return ref.set({ lastLoginAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
-          .catch(function () { return null; }).then(function () { return "existing"; });
+          .then(function () { return "existing"; })
+          .catch(function (e) { CX_FB.error = (e && e.code) || "USERS_WRITE_FAILED"; return "existing"; });
       }
       var g = CX_CONFIG.currentGrade;
       return ref.set({
@@ -2105,14 +2127,26 @@ var CX_FB = {
     window.cxPhoneConf.confirm(code).then(function (cred) {
       var u = cred.user;
       var g = (document.getElementById("auth-grade") || {}).value || CX_CONFIG.currentGrade;
-      return CX_FB.db.collection("users").doc(u.uid).set({
-        phone: u.phoneNumber, email: u.email || "", grade: g, gradeName: gradeName(g),
-        verified: true, notifications: true, lang: "ar",
-        source: readSrc() || null, sourceLabel: sourceLabel(readSrc()),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true }).catch(function () { return null; }).then(function () {
+      var pref = CX_FB.db.collection("users").doc(u.uid);
+      return pref.get().then(function (d) {
+        if (d.exists) {
+          /* مستند موجود: بنكتب الحقول المسموحة بس */
+          return pref.set({ phone: u.phoneNumber, grade: g, gradeName: gradeName(g),
+            notifications: true, lang: "ar",
+            lastLoginAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        }
+        return pref.set({
+          phone: u.phoneNumber, email: u.email || "", grade: g, gradeName: gradeName(g),
+          verified: true, notifications: true, lang: "ar",
+          source: readSrc() || null, sourceLabel: sourceLabel(readSrc()),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      }).then(function () {
         phoneMsg("تم الدخول ✓", "");
         setTimeout(cxCloseAuth, 700);
+      }).catch(function (e) {
+        phoneMsg("تم تأكيد الرقم، بس بياناتك ما اتحفظتش (" + ((e && e.code) || "خطأ") + "). جرّب تدخل بالإيميل أو كلّم الدعم.", "err");
       });
     }).catch(function (e) { phoneMsg(friendly(e), "err"); });
   };
