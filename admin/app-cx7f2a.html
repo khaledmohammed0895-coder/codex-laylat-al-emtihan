@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-2400";
+  var BUILD="2026-12-29-2410";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -336,6 +336,35 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:#e9f6ef;border:1px solid #cbe8da;color:#0a5c3e}
 .rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 #rp-numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+/* ===== برجر + دُرج الأقسام (شمال) ===== */
+.burger{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;width:38px;height:34px;padding:0 8px;
+  background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.34)!important;border-radius:10px;cursor:pointer}
+.burger span{display:block;height:2.5px;border-radius:2px;background:#fff}
+.burger:hover{background:rgba(255,255,255,.26)!important}
+#btn-out{display:none!important}
+#cx-drawer{position:fixed;inset:0;z-index:9998}
+#cx-drawer.hidden{display:none!important}
+.dr-bg{position:absolute;inset:0;background:rgba(10,26,20,.45)}
+.dr-panel{position:absolute;top:0;bottom:0;left:0;width:min(300px,86vw);background:var(--bg);border-right:1px solid var(--line);
+  box-shadow:0 0 40px rgba(0,0,0,.22);display:flex;flex-direction:column;padding:14px 12px 18px;overflow:auto;
+  animation:drIn .22s ease}
+@keyframes drIn{from{transform:translateX(-16px);opacity:.6}to{transform:translateX(0);opacity:1}}
+.dr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.dr-head b{font-size:13.5px;color:var(--ink)}
+.dr-x{background:#fff;border:1px solid var(--line);color:var(--ink2);border-radius:10px;width:30px;height:30px;font-size:15px;cursor:pointer;font-family:inherit;line-height:1}
+.dr-nav{display:flex;flex-direction:column;gap:4px}
+.dr-item{display:flex;align-items:center;gap:10px;width:100%;text-align:right;font-family:inherit;font-size:13.5px;
+  border:1px solid transparent;background:transparent;color:var(--ink2);border-radius:12px;padding:10px 11px;cursor:pointer;line-height:1.5}
+.dr-item:hover{background:#f6f1e5}
+.dr-item .n{flex:0 0 auto;width:24px;height:24px;border-radius:8px;background:#f1ebdd;color:#0a5c3e;display:grid;place-items:center;font-size:11.5px;font-weight:800}
+.dr-item .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-item.on{background:linear-gradient(135deg,#12885c 0%,#0e7a52 55%,#0a5c3e 100%);border-color:#0a5c3e;color:#fff;font-weight:800}
+.dr-item.on .n{background:rgba(255,255,255,.24);color:#fff}
+.dr-sep{height:1px;background:var(--line);margin:10px 4px}
+.dr-out{color:#a83232;font-weight:800;border-color:#f0c0c0;background:#fdf2f2}
+.dr-out .n{background:#fbe3e3;color:#a83232}
+.dr-out:hover{background:#fbe7e7}
+.dr-me{font-size:11.5px;color:var(--muted);padding:0 8px 8px;word-break:break-all}
 
 </style>
 </head>
@@ -364,6 +393,28 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 })();
 </script>
 <div class="toasts" id="cx-toasts"></div>
+<div id="cx-drawer" class="hidden">
+  <div class="dr-bg" onclick="cxMenuClose()"></div>
+  <aside class="dr-panel">
+    <div class="dr-head"><b>أقسام اللوحة</b><button type="button" class="dr-x" onclick="cxMenuClose()">✕</button></div>
+    <div class="dr-me" id="dr-me"></div>
+    <nav class="dr-nav">
+      <button type="button" class="dr-item" data-sec="codes" onclick="cxTab('codes');cxMenuClose()"><span class="n">١</span><span class="t">طلبات الأكواد</span></button>
+      <button type="button" class="dr-item" data-sec="admins" onclick="cxTab('admins');cxMenuClose()"><span class="n">٢</span><span class="t">إدارة الأدمنز</span></button>
+      <button type="button" class="dr-item" data-sec="online" onclick="cxTab('online');cxMenuClose()"><span class="n">٣</span><span class="t">المتصلون الآن</span></button>
+      <button type="button" class="dr-item" data-sec="paid" onclick="cxTab('paid');cxMenuClose()"><span class="n">٤</span><span class="t">المميزات المدفوعة</span></button>
+      <button type="button" class="dr-item" data-sec="broadcast" onclick="cxTab('broadcast');cxMenuClose()"><span class="n">٥</span><span class="t">الملفات والرسائل</span></button>
+      <button type="button" class="dr-item" data-sec="students" onclick="cxTab('students');cxMenuClose()"><span class="n">٦</span><span class="t">الطلبة</span></button>
+      <button type="button" class="dr-item" data-sec="content" onclick="cxTab('content');cxMenuClose()"><span class="n">٧</span><span class="t">المحتوى</span></button>
+      <button type="button" class="dr-item" data-sec="reports" onclick="cxTab('reports');cxMenuClose()"><span class="n">٨</span><span class="t">التقارير</span></button>
+      <button type="button" class="dr-item" data-sec="notifs" onclick="cxTab('notifs');cxMenuClose()"><span class="n">٩</span><span class="t">الإشعارات</span></button>
+      <button type="button" class="dr-item" data-sec="settings" onclick="cxTab('settings');cxMenuClose()"><span class="n">١٠</span><span class="t">النسخ والإعدادات</span></button>
+      <div class="dr-sep"></div>
+      <button type="button" class="dr-item dr-out" onclick="cxMenuClose();cxSignOut()"><span class="n">١١</span><span class="t">تسجيل الخروج</span></button>
+    </nav>
+  </aside>
+</div>
+
 
 <header class="top">
   <div class="wrap">
@@ -378,6 +429,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
         <button id="req-pill" class="btn hidden" onclick="cxTab('admins');cxSub('admins','requests')">طلبات <b id="req-pill-n">0</b></button>
         <button id="btn-notify" class="btn hidden" onclick="cxAskNotify()">تفعيل الإشعارات</button>
         <button id="btn-out" class="btn hidden" onclick="cxSignOut()">خروج</button>
+      <button id="cx-burger" class="btn burger hidden" type="button" onclick="cxMenuOpen()" aria-label="الأقسام"><span></span><span></span><span></span></button>
+      
       </div>
     </div>
   </div>
@@ -1341,6 +1394,7 @@ function showLogin(){
   document.getElementById("view-login").classList.remove("hidden");
   document.getElementById("view-app").classList.add("hidden");
   document.getElementById("btn-out").classList.add("hidden");
+  try{ document.getElementById("cx-burger").classList.add("hidden"); cxMenuClose(); }catch(e){}
 }
 /* ===== إدارة المستمعين: كل تغيير في جلسة الدخول بيقفلهم ويفتحهم من جديد ===== */
 var CX_RETRY={};
@@ -1372,6 +1426,7 @@ function showApp(){
   document.getElementById("view-login").classList.add("hidden");
   document.getElementById("view-app").classList.remove("hidden");
   document.getElementById("btn-out").classList.remove("hidden");
+  try{ document.getElementById("cx-burger").classList.remove("hidden"); }catch(e){}
   cxFillGrades(); cxUnseenSet(cxUnseen); cxNotifyState(); cxRegisterSW(); cxWatchStudents(); cxLoadSubjects(); cxRenderAdmins(); cxRequestsStart(); cxLogoutsStart();
   cxAttemptsStart();
   try{ cxFillFlGrades(); }catch(e){}
@@ -4489,11 +4544,37 @@ function cxTab(name){
   cxSecInit(name);
   if(name!=="online") cxLiveTimerStop();
   try{ if(window.scrollY>0) window.scrollTo(0,0); }catch(e){}
+  cxMenuSync(name);
   var nb=document.getElementById("nav-"+name);
   if(nb && nb.scrollIntoView){
     try{ nb.scrollIntoView({block:"nearest",inline:"center"}); }catch(e){}
   }
 }
+
+function cxMenuSync(name){
+  var d=document.getElementById("cx-drawer");
+  if(!d) return;
+  var items=d.querySelectorAll("[data-sec]");
+  for(var i=0;i<items.length;i++) items[i].classList.toggle("on", items[i].getAttribute("data-sec")===name);
+}
+function cxMenuOpen(){
+  var d=document.getElementById("cx-drawer");
+  if(!d) return;
+  var me=document.getElementById("dr-me");
+  if(me){
+    var who=(FB.adminName||(FB.user&&FB.user.email)||"");
+    me.textContent=who?("الحساب: "+who):"";
+  }
+  d.classList.remove("hidden");
+  cxMenuSync(FB.tab||"");
+  try{ document.body.style.overflow="hidden"; }catch(e){}
+}
+function cxMenuClose(){
+  var d=document.getElementById("cx-drawer");
+  if(d) d.classList.add("hidden");
+  try{ document.body.style.overflow=""; }catch(e){}
+}
+document.addEventListener("keydown",function(e){ if(e && e.key==="Escape") cxMenuClose(); });
 
 /* ===================== المميزات المدفوعة (users/{uid}.paid) ===================== */
 function cxPaidMap(st){
@@ -5103,6 +5184,7 @@ if(/preview=1/.test(location.search)){
   document.getElementById("view-login").classList.add("hidden");
   document.getElementById("view-app").classList.remove("hidden");
   try{ cxApplyRole(); }catch(e){}
+  try{ document.getElementById("cx-burger").classList.remove("hidden"); }catch(e){}
   try{ cxAdminsWatch(); }catch(e){}
   cxFillGrades(); cxRenderStudents();
   var b=document.createElement("div"); b.className="note";
