@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1858";
+  var BUILD="2026-12-29-1942";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -834,7 +834,14 @@ function init(){
       FB.auth=firebase.auth(); FB.db=firebase.firestore(); FB.ready=true;
       FB.auth.onAuthStateChanged(function(u){
         FB.user=u||null;
-        if(u){ checkAdmin(); } else { showLogin(); }
+        if(u){ checkAdmin(); return; }
+        /* خروج: نقفل كل المستمعين ونفضّي الصفوف — الدخول الجاي بيفتحهم من جديد */
+        try{ cxListenStop(); }catch(e){}
+        try{ if(typeof CX_AT!=="undefined"&&CX_AT){ CX_AT.rows=[]; CX_AT.seeded=false; CX_AT.err=""; } }catch(e){}
+        try{ if(typeof CX_REQ!=="undefined"&&CX_REQ){ CX_REQ.rows=[]; CX_REQ.seeded=false; } }catch(e){}
+        try{ if(typeof CX_LO!=="undefined"&&CX_LO){ CX_LO.rows=[]; CX_LO.seeded=false; } }catch(e){}
+        try{ if(typeof CX_P!=="undefined"&&CX_P){ CX_P.rows=[]; CX_P.stuRows=[]; CX_P.allRows=[]; CX_P.seeded=false; } }catch(e){}
+        showLogin();
       });
     }).catch(function(e){ FB.error="SDK"; showLogin(); if(!CX_WAIT.timer) lgMsg("النت بطيء — جرّب تاني","err"); })
       .then(function(r){ FB.__booting=false; return r; });
@@ -925,11 +932,39 @@ function showLogin(){
   document.getElementById("view-app").classList.add("hidden");
   document.getElementById("btn-out").classList.add("hidden");
 }
+/* ===== إدارة المستمعين: كل تغيير في جلسة الدخول بيقفلهم ويفتحهم من جديد ===== */
+var CX_RETRY={};
+function cxRetrySoon(key,fn,ms){
+  try{ if(CX_RETRY[key]) clearTimeout(CX_RETRY[key]); }catch(e){}
+  CX_RETRY[key]=setTimeout(function(){ CX_RETRY[key]=null; try{ fn(); }catch(e){} }, ms||4000);
+}
+function cxRetryClear(){
+  try{ Object.keys(CX_RETRY).forEach(function(k){ try{ clearTimeout(CX_RETRY[k]); }catch(e){} CX_RETRY[k]=null; }); }catch(e){}
+}
+function cxOff(o,k){
+  if(!o) return;
+  try{ if(typeof o[k]==="function") o[k](); }catch(e){}
+  try{ o[k]=null; }catch(e){}
+}
+/* يقفل loginAttempts + requests + logouts + presence + admins + users */
+function cxListenStop(){
+  cxRetryClear();
+  cxOff(FB,"unsub");
+  if(typeof CX_AT!=="undefined"&&CX_AT){ cxOff(CX_AT,"unsub"); CX_AT.seeded=false; CX_AT.err=""; }
+  if(typeof CX_REQ!=="undefined"&&CX_REQ){ cxOff(CX_REQ,"unsub"); CX_REQ.seeded=false; CX_REQ.seen={}; }
+  if(typeof CX_LO!=="undefined"&&CX_LO){ cxOff(CX_LO,"unsub"); CX_LO.seeded=false; CX_LO.seen={}; }
+  if(typeof CX_P!=="undefined"&&CX_P){ cxOff(CX_P,"unsub"); cxOff(CX_P,"admUnsub"); CX_P.seeded=false; CX_P.admLoaded=false; CX_P.admError=false; CX_P.adminIds={}; }
+}
+
 function showApp(){
+  cxListenStop();                 /* جلسة جديدة = مستمعين جدد، مهما كانت الجلسة اللي قبلها */
   document.getElementById("view-login").classList.add("hidden");
   document.getElementById("view-app").classList.remove("hidden");
   document.getElementById("btn-out").classList.remove("hidden");
   cxFillGrades(); cxUnseenSet(cxUnseen); cxNotifyState(); cxRegisterSW(); cxWatchStudents(); cxLoadSubjects(); cxRenderAdmins(); cxRequestsStart(); cxLogoutsStart();
+  cxAttemptsStart();
+  if(FB.tab==="attempts") cxRenderAttempts();
+  if(FB.tab==="security") cxRenderSecurity();
   cxNetPaint(); cxPresenceStart();
 }
 
@@ -1202,7 +1237,10 @@ function cxWatchStudents() {
     msg("st-msg", "");
     cxRenderStudents();
   }, function (e) {
+    FB.unsub = null;
+    var code = (e && (e.code || e.message)) || "";
     msg("st-msg", friendly(e, "read"), "err");
+    if (code.indexOf("permission-denied") === -1) cxRetrySoon("students", cxWatchStudents, 5000);
   });
 }
 
@@ -2027,7 +2065,8 @@ function cxStoreLogin(uid,id){
 function cxClearLogin(){ try{ sessionStorage.removeItem(CX_LOGIN_KEY); }catch(e){} }
 function cxTS(){ try{ return firebase.firestore.FieldValue.serverTimestamp(); }catch(e){ return new Date(); } }
 function cxPresenceStart(){
-  if(!FB.db||!FB.user||CX_P.started) return;
+  if(!FB.db||!FB.user) return;
+  if(CX_P.started){ cxAdminsWatch(); cxLiveStart(); return; }   /* نفس الجلسة: نضمن إن المستمعين شغالين */
   CX_P.started=true;
   var prev=cxStoredLogin();
   var fresh=!(prev && prev.uid===FB.user.uid);
@@ -2087,12 +2126,16 @@ function cxAdminsWatch(){
       snap.forEach(function(d){ m[d.id]=1; });
       CX_P.adminIds=m; CX_P.admLoaded=true; CX_P.admError=false;
       cxPresSplit();
-    },function(){
+    },function(e){
       /* فشل قراءة الفريق: مفيش تصنيف — ما ينفعش نحوّل الأدمن لطلبة */
+      CX_P.admUnsub=null;
       CX_P.admError=true; CX_P.admLoaded=false; CX_P.adminIds={};
       CX_P.rows=[]; CX_P.stuRows=[];
       if(FB.tab==="live") cxRenderLive();
       if(FB.tab==="students"){ cxRenderStuLive(); cxPaintOnline(); }
+      var code=(e&&(e.code||e.message))||"";
+      if(code.indexOf("permission-denied")!==-1) return;
+      cxRetrySoon("admins",cxAdminsWatch,5000);
     });
   }catch(e){ CX_P.admError=true; CX_P.admLoaded=false; }
 }
@@ -2154,8 +2197,8 @@ function cxLiveStart(){
         });
       }
       if(FB.tab==="live") cxRenderLive();
-    },function(e){ cxNetBad(e); });
-  }catch(e){ cxNetBad(e); }
+    },function(e){ CX_P.unsub=null; cxNetBad(e); cxRetrySoon("presence",cxLiveStart,5000); });
+  }catch(e){ CX_P.unsub=null; cxNetBad(e); cxRetrySoon("presence",cxLiveStart,5000); }
 }
 function cxStuDoing(r){
   var sh = r.sheetTitle || r.sheetId || "";
@@ -2316,21 +2359,44 @@ function cxRenderLive(){
 var CX_AT={rows:[],unsub:null,seeded:false};
 
 function cxAtBrowser(ua, platform){
-  ua=String(ua||""); var b="",o="";
+  ua=String(ua||""); platform=String(platform||"").trim();
+  var b="",o="",ver="",d="";
   if(/Edg\//.test(ua)) b="Edge";
-  else if(/OPR\//.test(ua)) b="Opera";
-  else if(/Chrome\//.test(ua)) b="Chrome";
-  else if(/Firefox\//.test(ua)) b="Firefox";
+  else if(/OPR\/|Opera/.test(ua)) b="Opera";
+  else if(/SamsungBrowser\//.test(ua)) b="Samsung Internet";
+  else if(/Chrome\/|CriOS\//.test(ua)) b="Chrome";
+  else if(/Firefox\/|FxiOS\//.test(ua)) b="Firefox";
   else if(/Safari\//.test(ua)) b="Safari";
-  if(/Android/.test(ua)) o="Android";
+  var m=ua.match(/Android\s+([\d.]+)/);
+  if(m){ o="Android"; ver=String(m[1]||""); }
   else if(/iPhone|iPad|iPod/.test(ua)) o="iOS";
   else if(/Windows/.test(ua)) o="Windows";
   else if(/Mac OS X/.test(ua)) o="macOS";
+  else if(/CrOS/.test(ua)) o="ChromeOS";
   else if(/Linux/.test(ua)) o="Linux";
-  return (b||"—")+(o?(" · "+o):"")+(platform?(" · "+platform):"");
+  /* موديل الجهاز من الـUA نفسه (أندرويد): الجزء اللي قبل Build/ أو اللي بعد نسخة الأندرويد */
+  if(o==="Android"){
+    var dm=ua.match(/Android[^;]*;\s*([^;()]+?)\s*(?:Build\/|\)|;)/);
+    if(dm) d=String(dm[1]||"").trim();
+    if(d&&/^(wv|K|Mobile|Tablet|Android)$/i.test(d)) d="";
+    if(d.length>28) d=d.slice(0,28);
+  }
+  /* اسم النظام من المتصفح: بس لما الـUA ما يقولش نظام، ومش بنلزق توكن مقطوع زي "Linux armv8l" */
+  if(!o&&platform){
+    if(/^Win/i.test(platform)) o="Windows";
+    else if(/^Mac/i.test(platform)) o="macOS";
+    else if(/^iPhone|^iPad|^iPod/i.test(platform)) o="iOS";
+    else if(/^Linux/i.test(platform)) o="Linux";
+    else if(/^Android/i.test(platform)) o="Android";
+  }
+  var parts=[b||"—"];
+  if(o) parts.push(ver?(o+" "+ver):o);
+  if(d) parts.push(d);
+  return parts.join(" · ");
 }
 function cxAttemptsStart(){
   if(CX_AT.unsub||!FB.db) return;
+  if(FB.role==="editor") return;                 /* المحرر مالوش قراءة على loginAttempts */
   var q=FB.db.collection("loginAttempts").orderBy("at","desc").limit(200);
   CX_AT.unsub=q.onSnapshot(function(snap){
     var rows=[];
@@ -2349,10 +2415,20 @@ function cxAttemptsStart(){
     });
     rows.sort(function(a,b){ return (b.ms||0)-(a.ms||0); });
     CX_AT.rows=rows.slice(0,200);
-    CX_AT.seeded=true;
+    CX_AT.seeded=true; CX_AT.err="";
+    msg("at-msg","");
     if(FB.tab==="attempts") cxRenderAttempts();
-  },function(){
-    msg("at-msg","مش قادر أتابع المحاولات — اتأكد من الصلاحيات.","err");
+  },function(e){
+    CX_AT.unsub=null;                       /* المستمع مات — لازم نقدر نفتحه تاني */
+    var code=(e&&(e.code||e.message))||"";
+    if(code.indexOf("permission-denied")!==-1){
+      CX_AT.err="denied";
+      msg("at-msg","مش قادر أتابع المحاولات — اتأكد من الصلاحيات.","err");
+    }else{
+      CX_AT.err="retry";
+      msg("at-msg","انقطع الاتصال بالمحاولات — بحاول أرجّعه دلوقتي…","");
+      cxRetrySoon("attempts",cxAttemptsStart,4000);
+    }
   });
 }
 function cxAttemptsFiltered(){
@@ -2419,11 +2495,11 @@ function cxRenderAttempts(){
     meta.appendChild(t1); meta.appendChild(t2); meta.appendChild(t3); meta.appendChild(t4);
     c.appendChild(meta);
     var dev=document.createElement("div"); dev.className="at-dev";
-    dev.textContent=(r.platform||cxAtBrowser(r.ua,""))+(r.screen?(" · "+r.screen):"");
+    dev.textContent=(cxAtBrowser(r.ua,r.platform)||"—")+(r.screen?(" · "+r.screen):"");
     c.appendChild(dev);
     var det=document.createElement("div"); det.className="at-detail";
     [["البريد", r.email||"—"],["النتيجة", chip.txt],["الكود", r.err||"—"],["طول كلمة السر", String(r.pwLen)],
-     ["الطريقة", r.method||"—"],["التطبيق", r.app||"—"],["الجهاز", r.platform||cxAtBrowser(r.ua,"")],
+     ["الطريقة", r.method||"—"],["التطبيق", r.app||"—"],["الجهاز", cxAtBrowser(r.ua,r.platform)||"—"],
      ["الشاشة", r.screen||"—"],["اللغة", r.lang||"—"],["الـIP", r.ip||"—"],
      ["UA", r.ua||"—"]].forEach(function(kv){
       var line=document.createElement("div");
@@ -2490,10 +2566,20 @@ function cxRequestsStart(){
         cxDeviceNotify("طلب جديد من "+who, what+" — "+(r.targetEmail||r.targetUid));
       });
     }
+    msg("rq-msg","");
     cxReqBadge();
     cxPaintReq();
     if(FB.tab==="requests") cxRenderRequests();
-  },function(){ msg("rq-msg","مش قادر أتابع الطلبات — اتأكد من الصلاحيات.","err"); });
+  },function(e){
+    CX_REQ.unsub=null;
+    var code=(e&&(e.code||e.message))||"";
+    if(code.indexOf("permission-denied")!==-1){
+      msg("rq-msg","مش قادر أتابع الطلبات — اتأكد من الصلاحيات.","err");
+    }else{
+      msg("rq-msg","انقطع الاتصال بالطلبات — بحاول أرجّعه دلوقتي…","");
+      cxRetrySoon("requests",cxRequestsStart,4000);
+    }
+  });
 }
 function cxQueueRequest(kind, st, note){
   var uid=st&&st.uid, mail=(st&&st.email)||"", nm=(st&&st.name)||"";
@@ -2637,8 +2723,18 @@ function cxLogoutsStart(){
       fresh.forEach(function(r){ CX_LO.seen[r.id]=1; });
       if(fresh.length) cxLoBanner(fresh);
     }
+    msg("lo-msg","");
     if(FB.tab==="logouts") cxRenderLogouts();
-  },function(){ msg("lo-msg","مش قادر أتابع الخروج — اتأكد من الصلاحيات.","err"); });
+  },function(e){
+    CX_LO.unsub=null;
+    var code=(e&&(e.code||e.message))||"";
+    if(code.indexOf("permission-denied")!==-1){
+      msg("lo-msg","مش قادر أتابع الخروج — اتأكد من الصلاحيات.","err");
+    }else{
+      msg("lo-msg","انقطع الاتصال بالخروج — بحاول أرجّعه دلوقتي…","");
+      cxRetrySoon("logouts",cxLogoutsStart,4000);
+    }
+  });
 }
 function cxLoBanner(fresh){
   var b=document.getElementById("lo-banner");
