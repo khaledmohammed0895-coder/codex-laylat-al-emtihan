@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1822";
+  var BUILD="2026-12-29-1826";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -278,25 +278,25 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 
 <main>
   <!-- ============ LOGIN ============ -->
+<style>
+.cx-logo{display:flex;justify-content:center;margin:2px 0 10px}
+.cx-logo svg{filter:drop-shadow(0 6px 14px rgba(13,110,99,.28))}
+.cx-welcome{direction:ltr;text-align:center;font-size:26px;font-weight:800;letter-spacing:-.3px;margin:0 0 14px;line-height:1.35;color:#0f1a19}
+.cx-shine{display:inline-block;font-weight:800;background:linear-gradient(100deg,#0a4f47 0%,#0d6e63 30%,#5fd3c0 47%,#0d6e63 64%,#0a4f47 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:cxShine 3.4s linear infinite}
+@keyframes cxShine{0%{background-position:150% 0}100%{background-position:-50% 0}}
+@media (max-width:420px){.cx-welcome{font-size:22px}.cx-logo svg{width:50px;height:50px}}
+@media (prefers-reduced-motion:reduce){.cx-shine{animation:none;background-position:0 0}}
+</style>
   <section id="view-login" class="login">
     <div class="card">
-      <h1>دخول الإدارة</h1>
-      <p class="small">باسم مستخدم وكلمة سر. الحساب بيتحوّل لحساب Firebase Auth حقيقي، ومش بيتحفظ في الملف.</p>
+      <div class="cx-logo"><svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><defs><linearGradient id="cxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d6e63"/><stop offset="1" stop-color="#0a4f47"/></linearGradient></defs><path d="M32 3 56 11v20c0 14-10 25-24 30C18 56 8 45 8 31V11z" fill="url(#cxg)"/><path d="M21 32l8 8 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h1 class="cx-welcome">Welcome to <span class="cx-shine">Admins panel</span></h1>
       <input id="lg-user" class="in" placeholder="اسم المستخدم" autocomplete="username" dir="ltr">
       <input id="lg-pass" class="in" type="password" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
       <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">دخول</button>
       <div id="lg-retry" class="hidden" style="margin-top:8px"><button class="btn wide" onclick="cxLoginResume()">جرّب تاني</button></div>
       <div id="lg-msg" class="msg"></div>
 
-      <details style="margin-top:14px">
-        <summary>أول مرة؟ إزاي تعمل حساب الأدمن الأول</summary>
-        <div class="small" style="margin-top:8px">
-          ١) Firebase Console → Authentication → Users → Add user، وحط البريد بالشكل ده: <code dir="ltr">اسم-المستخدم@admin.codex.app</code> وكلمة سر قوية.<br>
-          ٢) انسخ الـuid اللي ظهر، وبعدها في Firestore اعمل مجموعة <code>admins</code> وثيقة بنفس الـuid وجواها <code dir="ltr">role: "owner"</code>.<br>
-          ٣) ارجع هنا وادخل باسم المستخدم (اللي قبل @) وكلمة السر.<br>
-          ٤) بعد ما تدخل، تقدر تعمل حسابات أدمن تانية من تاب «الحسابات» جوه اللوحة.
-        </div>
-      </details>
     </div>
     <div class="credit"><span class="cr1">تصميم وتطوير — Eng.khaled mohamed</span><br><span class="cr2">CODE.X © 2026 – 2027</span></div>
   </section>
