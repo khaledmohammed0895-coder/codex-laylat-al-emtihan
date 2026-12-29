@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1515";
+  var BUILD="2026-12-29-1522";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -121,6 +121,20 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .tag{display:inline-block;font-size:11px;background:#e8f5f2;border:1px solid #cbe8e1;color:#0d6e63;border-radius:999px;padding:2px 9px}
 .login{max-width:420px;margin:40px auto}
 #st-table{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* ===== حالة الاتصال + متصل دلوقتي ===== */
+  .net{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap;font-weight:700}
+  .net i{width:8px;height:8px;border-radius:50%;background:#8be0a4;display:inline-block;box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+  .net-ok i{background:#4ade80}
+  .net-warn i{background:#fbbf24}
+  .net-off i{background:#f87171}
+  .livegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+  .livecard{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:#fff}
+  .livecard.on{border-color:#bfe3cd;background:#f3fbf6}
+  .lvname{font-weight:700;font-size:14px}
+  .lvrole{font-size:11px;color:var(--muted);margin-top:2px}
+  .lvstate{font-size:12px;margin-top:4px;color:var(--muted)}
+  .lvstate.on{color:#177a4a;font-weight:700}
+  .lvaudit{font-size:12px;color:var(--ink2);margin-top:5px;border-top:1px dashed var(--line);padding-top:5px}
 @media(max-width:560px){
   .wrap,main{padding-left:12px;padding-right:12px}
   .card{padding:14px}
@@ -146,6 +160,16 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   #st-table td:nth-child(3)::before{content:"الصف: ";color:var(--muted)}
   #st-table td:nth-child(6)::before{content:"التسجيل: ";color:var(--muted)}
   #st-table tr.row-blocked{background:var(--red-l)}
+  #ad-list table,#ad-list tbody{display:block;width:100%}
+  #ad-list thead{display:none}
+  #ad-list tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"name state" "mail mail" "role act";gap:3px 8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;background:#fff}
+  #ad-list td{display:block;border:0;padding:0;background:transparent!important;text-align:right;white-space:normal}
+  #ad-list td:nth-child(1){grid-area:name;font-weight:700;font-size:13px}
+  #ad-list td:nth-child(2){grid-area:mail;font-size:11.5px;color:var(--muted);word-break:break-all}
+  #ad-list td:nth-child(3){grid-area:role;font-size:11.5px;color:var(--ink2)}
+  #ad-list td:nth-child(4){grid-area:state;justify-self:start}
+  #ad-list td:nth-child(5){grid-area:act;justify-self:start}
+  #ad-list tr.row-blocked{background:var(--red-l)}
   #au-list table,#au-list tbody{display:block;width:100%}
   #au-list thead{display:none}
   #au-list tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"act time" "who who" "tgt tgt";gap:2px 8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;background:#fff}
@@ -185,6 +209,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
         <div>لوحة الإدارة<small>مراجعة ليلة الامتحان · الثاني الثانوي الأزهري</small></div>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
+        <span id="cx-net" class="net net-warn" title="حالة الاتصال"><i></i><span id="cx-net-txt">…</span></span>
         <span class="badge-admin">CODE.X</span>
         <button id="btn-notify" class="btn hidden" onclick="cxAskNotify()">تفعيل الإشعارات</button>
         <button id="btn-out" class="btn hidden" onclick="cxSignOut()">خروج</button>
@@ -224,6 +249,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
       <button id="tab-content" onclick="cxTab('content')">المحتوى</button>
       <button id="tab-admins" onclick="cxTab('admins')">الحسابات</button>
       <button id="tab-audit" class="hidden" onclick="cxTab('audit')">السجل</button>
+      <button id="tab-live" class="hidden" onclick="cxTab('live')">متصل دلوقتي</button>
     </div>
 
     <div id="pane-students">
@@ -331,6 +357,16 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
       </div>
     </div>
 
+    <div id="pane-live" class="hidden">
+      <div class="card">
+        <h2>متصل دلوقتي</h2>
+        <p class="small">مين فاتح اللوحة دلوقتي. كل أدمن بيسجّل نبضة كل دقيقة وهو فاتح الصفحة، واللي بقاله ٣ دقايق من غير نبضة بيتحسب مش متصل. آخر عملية جنب الاسم جايه من سجل العمليات.</p>
+        <div class="bar"><button class="btn" onclick="cxRenderLive()">تحديث</button></div>
+        <div id="lv-msg" class="msg"></div>
+        <div id="lv-list"></div>
+      </div>
+    </div>
+
     <div class="credit"><span class="cr1">تصميم وتطوير — Eng.khaled mohamed</span><br><span class="cr2">CODE.X © ٢٠٢٦ – ٢٠٢٧</span></div>
   </section>
 </main>
@@ -380,7 +416,8 @@ var CX_ACTIONS={block:"إيقاف حساب",unblock:"إرجاع حساب",edit_s
   save_sheet:"حفظ ورقة",delete_sheet:"حذف ورقة",restore_content:"استعادة نسخة محتوى",
   banner_send:"إرسال رسالة للطلبة",banner_stop:"إيقاف الرسالة",
   schedule_set:"جدولة فتح ورقة",schedule_clear:"إلغاء جدولة ورقة",
-  add_admin:"إضافة أدمن",remove_admin:"حذف أدمن"};
+  add_admin:"إضافة أدمن",remove_admin:"حذف أدمن",
+  suspend_admin:"إيقاف أدمن مؤقتًا",activate_admin:"تفعيل أدمن",admin_login:"دخول أدمن للوحة"};
 function cxRoleLabel(r){
   if(r==="owner") return "مالك";
   if(r==="editor") return "محرر";
@@ -390,6 +427,7 @@ function cxApplyRole(){
   var owner = FB.role!=="editor";
   var box=document.getElementById("ad-create-box"); if(box) box.classList.toggle("hidden",!owner);
   var tab=document.getElementById("tab-audit"); if(tab) tab.classList.toggle("hidden",!owner);
+  var lv=document.getElementById("tab-live"); if(lv) lv.classList.toggle("hidden",!owner);
   var note=document.getElementById("ad-note");
   if(note) note.textContent = owner ? "" : "أنت محرر: تقدر تشوف الحسابات بس، مش تقدر تضيف أو تحذف أدمن.";
 }
@@ -412,11 +450,60 @@ function init(){
     }).catch(function(e){ FB.error=(e&&e.message)||"SDK_ERROR"; showLogin(); lgMsg("مفيش اتصال بالشبكة أو الـSDK ماحمّلش. اتأكد من النت وجرّب تاني.","err"); });
 }
 
+function cxAdminSuspended(){
+  FB.isAdmin=false;
+  try{ if(FB.unsub){ FB.unsub(); FB.unsub=null; } }catch(e){}
+  var old=document.getElementById("cx-suspended");
+  if(old&&old.parentNode) old.parentNode.removeChild(old);
+  var d=document.createElement("div");
+  d.id="cx-suspended";
+  d.style.cssText="position:fixed;inset:0;z-index:9999;background:#f4f7f6;display:flex;align-items:center;justify-content:center;padding:24px;direction:rtl";
+  var c=document.createElement("div");
+  c.style.cssText="background:#fff;border:1px solid #e2e8e7;border-radius:16px;padding:26px 22px;max-width:420px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.06)";
+  var ico=document.createElement("div"); ico.textContent="🔒"; ico.style.cssText="font-size:34px;line-height:1;margin-bottom:10px";
+  var h=document.createElement("h2"); h.textContent="حسابك موقوف"; h.style.cssText="margin:0 0 8px;font-size:20px";
+  var p=document.createElement("p"); p.textContent="حسابك موقوف — كلّم صاحب التطبيق."; p.style.cssText="margin:0 0 16px;color:#3c4a48;font-size:14px";
+  var b=document.createElement("button"); b.className="btn"; b.textContent="خروج";
+  b.onclick=function(){ try{ if(FB.auth) FB.auth.signOut(); }catch(e){} location.reload(); };
+  c.appendChild(ico); c.appendChild(h); c.appendChild(p); c.appendChild(b); d.appendChild(c);
+  document.body.appendChild(d);
+  var app=document.getElementById("view-app"); if(app) app.classList.add("hidden");
+  var lg=document.getElementById("view-login"); if(lg) lg.classList.add("hidden");
+}
+
+function cxSetAdminStatus(uid,username,status,role){
+  if(FB.role!=="owner"){ msg("ad-msg","تغيير حالة الأدمن للمالك بس — أنت محرر.","err"); return; }
+  /* المالك مش بيتوقف أبدًا: لا نفسه ولا غيره */
+  if(FB.user && uid===FB.user.uid){ msg("ad-msg","مش هينفع توقف حساب المالك.","err"); return; }
+  if(role===undefined){
+    FB.db.collection("admins").doc(uid).get().then(function(d){
+      var r=((d.data()||{}).role)||"owner";
+      cxSetAdminStatus(uid,username,status,r);
+    }).catch(function(e){ msg("ad-msg",friendly(e,"read"),"err"); });
+    return;
+  }
+  if((role||"owner")==="owner"){ msg("ad-msg","مش هينفع توقف حساب المالك.","err"); return; }
+  var susp = status==="suspended";
+  var q = susp
+    ? ("توقف حساب الأدمن «"+(username||uid)+"» مؤقتًا؟ مش هيقدر يفتح اللوحة، وبياناته بتفضل زي ما هي.")
+    : ("ترجّع حساب الأدمن «"+(username||uid)+"»؟ هيقدر يفتح اللوحة تاني.");
+  if(!confirm(q)) return;
+  msg("ad-msg","بيحفظ…");
+  FB.db.collection("admins").doc(uid).update({status: susp?"suspended":"active"}).then(function(){
+    cxAudit(susp?"suspend_admin":"activate_admin", username||uid, susp?"suspended":"active");
+    msg("ad-msg", susp?"اتوقف مؤقتًا ✓ — مش هيقدر يفتح اللوحة.":"اتفعّل ✓","ok");
+    cxRenderAdmins();
+  }).catch(function(e){ msg("ad-msg",friendly(e,"write"),"err"); });
+}
+
 function checkAdmin(){
   if(!FB.user||!FB.db){ showLogin(); return; }
   FB.db.collection("admins").doc(FB.user.uid).get().then(function(d){
+    var av = d.exists ? (d.data()||{}) : {};
+    if(d.exists && av.status==="suspended"){ cxAdminSuspended(); return; }
     FB.isAdmin=d.exists;
-    FB.role = d.exists ? ((d.data()||{}).role || "owner") : "";
+    FB.adminName = d.exists ? (av.username || "") : "";
+    FB.role = d.exists ? (av.role || "owner") : "";
     cxApplyRole();
     if(d.exists){ showApp(); } else { showLogin(); lgMsg("الحساب ده مش أدمن: مفيش وثيقة في مجموعة admins بالـuid بتاعه.","err"); FB.auth.signOut(); }
   }).catch(function(e){
@@ -453,6 +540,7 @@ function showApp(){
   document.getElementById("view-app").classList.remove("hidden");
   document.getElementById("btn-out").classList.remove("hidden");
   cxFillGrades(); cxUnseenSet(cxUnseen); cxNotifyState(); cxRegisterSW(); cxWatchStudents(); cxLoadSubjects(); cxRenderAdmins();
+  cxNetPaint(); cxPresenceStart();
 }
 
 function cxLogin(){
@@ -474,7 +562,8 @@ function cxLogin(){
     .catch(function(e){ settled=true; clearTimeout(guard); btn.disabled=false; lgMsg(friendly(e),"err"); });
 }
 
-function cxSignOut(){ cxStopWatch(); if(FB.auth) FB.auth.signOut(); }
+function cxSignOut(){ cxStopWatch(); var out=function(){ if(FB.auth) FB.auth.signOut(); };
+  try{ cxPresenceOffline().then(out,out); }catch(e){ out(); } }
 
 
 /* ===================== إشعارات + متابعة مباشرة ===================== */
@@ -1309,10 +1398,10 @@ function cxRenderAdmins(){
       var empty=document.createElement("p"); empty.className="small";
       empty.textContent="مفيش قراءة للحسابات."; host.appendChild(empty); return;
     }
-    var owner = FB.role!=="editor";
+    var owner = FB.role==="owner";
     var table=document.createElement("table");
     var thead=document.createElement("thead"), htr=document.createElement("tr");
-    var cols = owner ? ["اسم المستخدم","البريد","الدور",""] : ["اسم المستخدم","البريد","الدور"];
+    var cols = owner ? ["اسم المستخدم","البريد","الدور","الحالة",""] : ["اسم المستخدم","البريد","الدور","الحالة"];
     cols.forEach(function(t){
       var th=document.createElement("th"); th.textContent=t; htr.appendChild(th);
     });
@@ -1320,20 +1409,35 @@ function cxRenderAdmins(){
     var tbody=document.createElement("tbody");
     rows.forEach(function(v){
       var role = v.role || "owner";
+      var susp = v.status==="suspended";
+      var self = !!(FB.user && v.id===FB.user.uid);
       var tr=document.createElement("tr");
+      if(susp) tr.className="row-blocked";
       var c1=document.createElement("td"); c1.className="term";
-      c1.textContent=(v.username||v.id||"—")+((FB.user&&v.id===FB.user.uid)?" (أنت)":"");
+      c1.textContent=(v.username||v.id||"—")+(self?" (أنت)":"");
       tr.appendChild(c1);
       var c2=document.createElement("td"); c2.dir="ltr"; c2.textContent=v.email||"—"; tr.appendChild(c2);
       var c3=document.createElement("td"); c3.textContent=cxRoleLabel(role); tr.appendChild(c3);
+      var c5=document.createElement("td");
+      var st=document.createElement("span");
+      st.className=susp?"b-blocked":"b-ok";
+      st.textContent=susp?"موقوف":"شغال";
+      c5.appendChild(st); tr.appendChild(c5);
       if(owner){
         var c4=document.createElement("td");
-        if(role==="owner" || (FB.user&&v.id===FB.user.uid)){
+        if(role==="owner" || self){
           c4.className="small"; c4.textContent="—";
         }else{
-          var b=document.createElement("button"); b.className="btn danger"; b.textContent="حذف";
-          b.addEventListener("click",function(){ cxRemoveAdmin(v.id, v.username||v.email||v.id, role); });
-          c4.appendChild(b);
+          var bs=document.createElement("button");
+          bs.className=susp?"btn okbtn":"btn";
+          bs.textContent=susp?"تفعيل":"إيقاف مؤقت";
+          bs.style.marginLeft="4px";
+          bs.addEventListener("click",function(){ cxSetAdminStatus(v.id, v.username||v.email||v.id, susp?"active":"suspended", role); });
+          c4.appendChild(bs);
+          var bd=document.createElement("button");
+          bd.className="btn danger"; bd.textContent="حذف";
+          bd.addEventListener("click",function(){ cxRemoveAdmin(v.id, v.username||v.email||v.id, role); });
+          c4.appendChild(bd);
         }
         tr.appendChild(c4);
       }
@@ -1351,7 +1455,7 @@ function cxRemoveAdmin(uid,username,role){
   if(FB.role!=="owner"){ msg("ad-msg","حذف الأدمن للمالك بس — أنت محرر.","err"); return; }
   if(role==="owner"){ msg("ad-msg","مش هينفع تحذف حساب مالك من هنا.","err"); return; }
   if(FB.user && uid===FB.user.uid){ msg("ad-msg","مش هينفع تحذف حسابك أنت.","err"); return; }
-  if(!confirm("تحذف حساب الأدمن «"+(username||uid)+"»؟ هيتشال من مجموعة admins ومش هيقدر يفتح اللوحة.")) return;
+  if(!confirm("تحذف حساب الأدمن «"+(username||uid)+"» نهائيًا من اللوحة؟\n\nهيتشال من مجموعة admins ومش هيقدر يفتح اللوحة.\nملحوظة: حساب الدخول نفسه (Firebase Auth) بيفضل موجود ومش بيتحذف من هنا.")) return;
   msg("ad-msg","بيحذف…");
   FB.db.collection("admins").doc(uid).delete().then(function(){
     cxAudit("remove_admin", username||uid, role||"");
@@ -1421,9 +1525,175 @@ function cxAuditName(a){
   return CX_ACTIONS[a] || (a||"—");
 }
 
+
+/* ===================== حالة الاتصال ===================== */
+var CX_NET={on:navigator.onLine!==false,ackAt:0,err:null};
+function cxNetPaint(){
+  var el=document.getElementById("cx-net"), tx=document.getElementById("cx-net-txt");
+  if(!el||!tx) return;
+  var st;
+  if(!CX_NET.on) st="off";
+  else if(CX_NET.err || !CX_NET.ackAt || (Date.now()-CX_NET.ackAt)>150000) st="warn";
+  else st="ok";
+  el.className="net net-"+st;
+  tx.textContent = st==="ok" ? "متصل" : (st==="warn" ? "بيحاول يتصل…" : "غير متصل");
+  el.title = st==="ok" ? "متصل بالسيرفر — آخر تأكيد " + cxClock(CX_NET.ackAt)
+    : (st==="warn" ? "بيحاول يتصل بالسيرفر…" : "مفيش نت على الجهاز");
+}
+function cxNetOk(){ CX_NET.ackAt=Date.now(); CX_NET.err=null; cxNetPaint(); }
+function cxNetBad(e){ CX_NET.err=e||new Error("net"); cxNetPaint(); }
+window.addEventListener("online",function(){ CX_NET.on=true; cxNetPaint(); if(CX_P.started) cxHeartbeat(); });
+window.addEventListener("offline",function(){ CX_NET.on=false; cxNetPaint(); });
+setInterval(cxNetPaint,10000);
+
+/* ===================== حضور الأدمن (presence/{uid}) ===================== */
+var CX_HB_MS=60000, CX_STALE_MS=180000;
+var CX_P={started:false,timer:null,loginId:"",rows:[],seeded:false,seen:{},unsub:null,lvTimer:null};
+
+function cxClock(ms){
+  if(!ms) return "—";
+  try{ return new Date(ms).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}); }catch(e){ return ""; }
+}
+function cxPresenceRef(){ return FB.db.collection("presence").doc(FB.user.uid); }
+function cxTS(){ try{ return firebase.firestore.FieldValue.serverTimestamp(); }catch(e){ return new Date(); } }
+function cxPresenceStart(){
+  if(!FB.db||!FB.user||CX_P.started) return;
+  CX_P.started=true;
+  CX_P.loginId=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+  var name=FB.adminName||FB.user.email||"";
+  cxPresenceRef().set({
+    uid:FB.user.uid, name:name, email:FB.user.email||"", role:FB.role||"",
+    state:"online", loginId:CX_P.loginId,
+    loginAt:cxTS(),
+    lastSeen:cxTS()
+  },{merge:true}).then(cxNetOk).catch(function(e){ cxNetBad(e); });
+  cxAudit("admin_login", name, CX_P.loginId);
+  cxHeartbeatStart();
+  if(FB.role!=="editor") cxLiveStart();
+}
+function cxHeartbeatStart(){ cxHeartbeatStop(); if(CX_P.started) CX_P.timer=setInterval(cxHeartbeat,CX_HB_MS); }
+function cxHeartbeatStop(){ if(CX_P.timer){ clearInterval(CX_P.timer); CX_P.timer=null; } }
+function cxHeartbeat(){
+  if(!CX_P.started||!FB.db||!FB.user) return;
+  if(document.visibilityState!=="visible") return;
+  cxPresenceRef().set({lastSeen:cxTS(),state:"online"},{merge:true})
+    .then(cxNetOk).catch(cxNetBad);
+}
+document.addEventListener("visibilitychange",function(){
+  if(!CX_P.started) return;
+  if(document.visibilityState==="visible"){ cxHeartbeat(); cxHeartbeatStart(); }
+  else cxHeartbeatStop();
+});
+function cxPresenceOffline(){
+  if(!CX_P.started||!FB.db||!FB.user) return Promise.resolve();
+  CX_P.started=false; cxHeartbeatStop();
+  if(CX_P.unsub){ try{ CX_P.unsub(); }catch(e){} CX_P.unsub=null; }
+  if(CX_P.lvTimer){ clearInterval(CX_P.lvTimer); CX_P.lvTimer=null; }
+  try{
+    return cxPresenceRef().set({state:"offline",lastSeen:cxTS()},{merge:true})
+      .catch(function(){});
+  }catch(e){ return Promise.resolve(); }
+}
+
+/* قايمة «متصل دلوقتي» + تنبيه دخول الأدمن (مالك بس) */
+function cxLiveStart(){
+  if(CX_P.unsub||!FB.db||FB.role==="editor") return;
+  try{
+    CX_P.unsub=FB.db.collection("presence").onSnapshot(function(snap){
+      var rows=[];
+      snap.forEach(function(d){
+        var v=d.data()||{};
+        var ls=v.lastSeen&&v.lastSeen.toDate?v.lastSeen.toDate().getTime():0;
+        var la=v.loginAt&&v.loginAt.toDate?v.loginAt.toDate().getTime():0;
+        rows.push({uid:d.id,name:v.name||v.email||d.id,email:v.email||"",role:v.role||"",
+                   lastMs:ls,loginMs:la,loginId:v.loginId||""});
+      });
+      CX_P.rows=rows;
+      cxNetOk();
+      var me=FB.user?FB.user.uid:"", now=Date.now();
+      if(!CX_P.seeded){
+        rows.forEach(function(r){ if(r.loginId) CX_P.seen[r.uid+"|"+r.loginId]=1; });
+        CX_P.seeded=true;
+      } else {
+        rows.forEach(function(r){
+          if(!r.loginId) return;
+          var key=r.uid+"|"+r.loginId;
+          if(CX_P.seen[key]) return;
+          CX_P.seen[key]=1;
+          if(r.uid===me) return;
+          if(!r.loginMs || (now-r.loginMs)>5*60000) return;
+          var who=r.name||r.email||"أدمن";
+          var hh=new Date(r.loginMs).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+          cxToast("أدمن فتح اللوحة", who+" — "+hh);
+          cxDeviceNotify("أدمن فتح اللوحة", who+" فتح اللوحة الساعة "+hh);
+        });
+      }
+      if(FB.tab==="live") cxRenderLive();
+    },function(e){ cxNetBad(e); });
+  }catch(e){ cxNetBad(e); }
+}
+function cxRenderLive(){
+  var host=document.getElementById("lv-list");
+  if(!host) return;
+  if(FB.role==="editor"){ host.textContent=""; return; }
+  var rows=(CX_P.rows||[]).slice();
+  var paint=function(by,admins){
+    (admins||[]).forEach(function(a){
+      var hit=false;
+      rows.forEach(function(r){ if(r.uid===a.uid) hit=true; });
+      if(!hit) rows.push({uid:a.uid,name:a.username||a.email||a.uid,email:a.email||"",role:a.role||"",lastMs:0,loginMs:0,loginId:""});
+    });
+    host.textContent="";
+    if(!rows.length){
+      var e=document.createElement("p"); e.className="small";
+      e.textContent="مفيش أدمن مسجّل حضور لسه — أول ما حد يفتح اللوحة هيظهر هنا.";
+      host.appendChild(e); msg("lv-msg",""); return;
+    }
+    rows.sort(function(a,b){ return (b.lastMs||0)-(a.lastMs||0); });
+    var now=Date.now(), me=FB.user?FB.user.uid:"", wrap=document.createElement("div"); wrap.className="livegrid";
+    rows.forEach(function(r){
+      var online = (r.uid===me && CX_P.started) ? true : !!(r.lastMs && (now-r.lastMs)<CX_STALE_MS);
+      var card=document.createElement("div"); card.className="livecard"+(online?" on":"");
+      var n=document.createElement("div"); n.className="lvname";
+      n.textContent=(r.name||r.email||r.uid)+(FB.user&&r.uid===FB.user.uid?" (أنت)":"");
+      var ro=document.createElement("div"); ro.className="lvrole"; ro.textContent=cxRoleLabel(r.role);
+      var st=document.createElement("div"); st.className="lvstate"+(online?" on":"");
+      st.textContent = online ? "دلوقتي على اللوحة"
+        : (r.lastMs ? ("آخر ظهور " + (((now-r.lastMs)<86400000) ? cxClock(r.lastMs) : cxFull(r.lastMs)))
+        : "لسه ما فتحش اللوحة");
+      var au=document.createElement("div"); au.className="lvaudit";
+      var a=by[r.uid];
+      au.textContent = a && a.action
+        ? ("آخر عملية: " + cxAuditName(a.action) + (a.target?(" · "+a.target):"") + (a.ms?("، "+cxClock(a.ms)):""))
+        : "آخر عملية: —";
+      card.appendChild(n); card.appendChild(ro); card.appendChild(st); card.appendChild(au);
+      wrap.appendChild(card);
+    });
+    host.appendChild(wrap);
+    msg("lv-msg","");
+  };
+  msg("lv-msg","بيقرأ…");
+  var auditP=FB.db.collection("audit").orderBy("at","desc").limit(100).get().then(function(snap){
+    var by={};
+    snap.forEach(function(d){
+      var v=d.data()||{};
+      if(!v.uid||by[v.uid]) return;
+      var t=v.at&&v.at.toDate?v.at.toDate().getTime():0;
+      by[v.uid]={action:v.action||"",target:v.target||"",ms:t};
+    });
+    return by;
+  }).catch(function(){ return {}; });
+  var admP=FB.db.collection("admins").get().then(function(snap){
+    var list=[];
+    snap.forEach(function(d){ var v=d.data()||{}; list.push({uid:d.id,username:v.username||"",email:v.email||"",role:v.role||""}); });
+    return list;
+  }).catch(function(){ return []; });
+  Promise.all([auditP,admP]).then(function(r){ paint(r[0],r[1]); });
+}
+
 function cxTab(name){
   FB.tab=name;
-  ["students","content","admins","audit"].forEach(function(k){
+  ["students","content","admins","audit","live"].forEach(function(k){
     document.getElementById("pane-"+k).classList.add("hidden");
     var b=document.getElementById("tab-"+k); if(b) b.classList.toggle("on",k===name);
   });
@@ -1432,6 +1702,11 @@ function cxTab(name){
   if(name==="content") cxLoadSubjects();
   if(name==="admins") cxRenderAdmins();
   if(name==="audit") cxRenderAudit();
+  if(name==="live"){
+    if(CX_P.lvTimer) clearInterval(CX_P.lvTimer);
+    cxRenderLive();
+    CX_P.lvTimer=setInterval(function(){ if(document.visibilityState==="visible"&&FB.tab==="live") cxRenderLive(); },30000);
+  } else if(CX_P.lvTimer){ clearInterval(CX_P.lvTimer); CX_P.lvTimer=null; }
 }
 
 /* ---------- تشغيل ---------- */
