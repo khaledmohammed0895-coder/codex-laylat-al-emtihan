@@ -459,6 +459,7 @@ body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
           <select id="auth-grade" class="sel" aria-label="الصف الدراسي"></select>
         </div>
         <button id="auth-submit" class="btn pri wide" onclick="cxSubmitAuth()">دخول</button>
+        <div id="auth-retry" class="hidden" style="margin-top:8px"><button class="btn wide" onclick="cxAuthResume()">جرّب تاني</button></div>
         <div id="auth-msg" class="auth-msg"></div>
         <div class="bar" style="justify-content:center;gap:8px;margin-top:4px;flex-wrap:wrap">
           <a class="small" style="cursor:pointer" onclick="cxForgotPass()">نسيت كلمة السر؟</a>
@@ -1526,19 +1527,40 @@ var CX_FB = {
     try { return !!(window.firebase && typeof firebase.auth === "function" && typeof firebase.firestore === "function"); }
     catch (e) { return false; }
   }
+  /* انتظار الـSDK: الضغطة والبيانات بيفضلوا محفوظين، وأول ما يجهز بنكمّل لوحدنا */
+  window.__cxWait = { timer: null, deadline: 0 };
+  function cxWaitStop() { if (window.__cxWait.timer) { clearInterval(window.__cxWait.timer); window.__cxWait.timer = null; } }
+  window.__cxWaitRetry = null;
+  function cxWaitFailed(retry) {
+    window.__cxWaitRetry = retry;
+    try { authMsg("النت بطيء — جرّب تاني", "err"); } catch (e) {}
+    var r = document.getElementById("auth-retry");
+    if (r) r.classList.remove("hidden");
+  }
+  window.cxAuthResume = function () {
+    var r = document.getElementById("auth-retry");
+    if (r) r.classList.add("hidden");
+    try { authMsg("", ""); } catch (e) {}
+    var f = window.__cxWaitRetry;
+    if (f) { try { f(); } catch (e) {} }
+  };
   window.cxAuthReady = function (retry) {
     if (CX_FB.ready && cxSdkOk()) return true;
-    try { authMsg("بنجهّز الاتصال…", ""); } catch (e) {}
-    var t0 = Date.now();
-    (function tick() {
-      if (CX_FB.ready && cxSdkOk()) { try { retry(); } catch (e) {} return; }
-      if (CX_FB.status !== "loading" && (Date.now() - (CX_FB.__lastInit || 0)) > 1200) {
+    cxWaitStop();
+    var r0 = document.getElementById("auth-retry"); if (r0) r0.classList.add("hidden");
+    window.__cxWait.deadline = Date.now() + 20000;
+    var tick = function () {
+      if (CX_FB.ready && cxSdkOk()) { cxWaitStop(); try { authMsg("", ""); } catch (e) {} try { retry(); } catch (e) {} return; }
+      if (CX_FB.status !== "loading" && (Date.now() - (CX_FB.__lastInit || 0)) > 1000) {
         CX_FB.__lastInit = Date.now();
         try { window.cxInitFirebase(); } catch (e) {}
       }
-      if (Date.now() - t0 > 3000) { try { authMsg("جاري التحميل… حاول تاني", "err"); } catch (e) {} return; }
-      setTimeout(tick, 200);
-    })();
+      var left = Math.max(0, Math.ceil((window.__cxWait.deadline - Date.now()) / 1000));
+      try { authMsg("بنجهّز الاتصال… (" + left + " ث)", ""); } catch (e) {}
+      if (left <= 0) { cxWaitStop(); cxWaitFailed(retry); }
+    };
+    tick();
+    window.__cxWait.timer = setInterval(tick, 1000);
     return false;
   };
 

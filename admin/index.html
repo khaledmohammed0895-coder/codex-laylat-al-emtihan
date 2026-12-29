@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1806";
+  var BUILD="2026-12-29-1820";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -285,6 +285,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
       <input id="lg-user" class="in" placeholder="اسم المستخدم" autocomplete="username" dir="ltr">
       <input id="lg-pass" class="in" type="password" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
       <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">دخول</button>
+      <div id="lg-retry" class="hidden" style="margin-top:8px"><button class="btn wide" onclick="cxLoginResume()">جرّب تاني</button></div>
       <div id="lg-msg" class="msg"></div>
 
       <details style="margin-top:14px">
@@ -584,17 +585,40 @@ document.addEventListener("click", function(){ try { if(cxAC && cxAC.state==="su
 
 /* الـSDK ممكن يوصل بعد جهوزية الصفحة: بنستناه بدل ما نطلع خطأ JS */
 function cxSdkOk(){ try{ return !!(window.firebase && typeof firebase.auth==="function" && typeof firebase.firestore==="function"); }catch(e){ return false; } }
-function cxBootRetry(retry, fail){
-  var t0=Date.now();
-  (function tick(){
-    if(FB.ready && cxSdkOk()){ try{ retry(); }catch(e){} return; }
-    if(!FB.ready && !FB.__booting && (Date.now()-(FB.__lastInit||0))>1200){
+/* انتظار الـSDK: بنحتفظ بالضغطة والبيانات، وأول ما يجهز بندخل لوحدنا */
+var CX_WAIT={timer:null,deadline:0,pending:null};
+function cxWaitStop(){ if(CX_WAIT.timer){ clearInterval(CX_WAIT.timer); CX_WAIT.timer=null; } }
+function cxWaitForSdk(onReady, onFail){
+  cxWaitStop();
+  var r0=document.getElementById("lg-retry"); if(r0) r0.classList.add("hidden");
+  CX_WAIT.deadline=Date.now()+20000;
+  var tick=function(){
+    if(FB.ready && cxSdkOk()){ cxWaitStop(); try{ lgMsg("",""); }catch(e){} onReady(); return; }
+    if(!FB.ready && !FB.__booting && (Date.now()-(FB.__lastInit||0))>1000){
       FB.__lastInit=Date.now();
       try{ init(); }catch(e){}
     }
-    if(Date.now()-t0>3000){ try{ fail(); }catch(e){} return; }
-    setTimeout(tick,200);
-  })();
+    var left=Math.max(0,Math.ceil((CX_WAIT.deadline-Date.now())/1000));
+    try{ lgMsg("بنجهّز الاتصال… ("+left+" ث)",""); }catch(e){}
+    if(left<=0){ cxWaitStop(); onFail(); }
+  };
+  tick();
+  CX_WAIT.timer=setInterval(tick,1000);
+}
+function cxLoginResume(){
+  var q=CX_WAIT.pending;
+  if(!q) return;
+  CX_WAIT.pending=null;
+  try{
+    document.getElementById("lg-user").value=q.u;
+    document.getElementById("lg-pass").value=q.p;
+  }catch(e){}
+  cxLogin();
+}
+function cxLoginFailed(){
+  try{ lgMsg("النت بطيء — جرّب تاني","err"); }catch(e){}
+  var r=document.getElementById("lg-retry");
+  if(r) r.classList.remove("hidden");
 }
 
 function init(){
@@ -619,7 +643,7 @@ function init(){
         FB.user=u||null;
         if(u){ checkAdmin(); } else { showLogin(); }
       });
-    }).catch(function(e){ FB.error="SDK"; showLogin(); lgMsg("جاري التحميل… حاول تاني","err"); })
+    }).catch(function(e){ FB.error="SDK"; showLogin(); if(!CX_WAIT.timer) lgMsg("النت بطيء — جرّب تاني","err"); })
       .then(function(r){ FB.__booting=false; return r; });
 }
 
@@ -761,9 +785,12 @@ function cxLogin(){
   var p=document.getElementById("lg-pass").value||"";
   if(!u||!p){lgMsg("اكتب اسم المستخدم وكلمة السر.","err");return;}
   if(!/^[a-z0-9._-]{3,}$/.test(u)){lgMsg("اسم المستخدم لازم حروف إنجليزية صغيرة أو أرقام (٣ حروف على الأقل).","err");return;}
+  var rr=document.getElementById("lg-retry"); if(rr) rr.classList.add("hidden");
   if(!FB.ready || !cxSdkOk()){
-    lgMsg("بنجهّز الاتصال…","");
-    cxBootRetry(function(){ lgMsg("",""); cxLogin(); }, function(){ lgMsg("جاري التحميل… حاول تاني","err"); });
+    /* الضغطة مش بتضيع: بنحتفظ بالبيانات وندخل لوحدنا أول ما الـSDK يجهز */
+    CX_WAIT.pending={u:u,p:p};
+    lgMsg("بنجهّز الاتصال… (٢٠ ث)","");
+    cxWaitForSdk(function(){ cxLoginResume(); }, function(){ cxLoginFailed(); });
     return;
   }
   var btn=document.getElementById("lg-btn"); btn.disabled=true; lgMsg("بيدخل…","");
