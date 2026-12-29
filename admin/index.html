@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1838";
+  var BUILD="2026-12-29-1840";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -338,7 +338,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
       <h1 class="cx-welcome">Welcome to <span class="cx-shine">Admins panel</span></h1>
       <input id="lg-user" class="in" placeholder="Username" autocomplete="username" dir="ltr">
       <input id="lg-pass" class="in" type="password" placeholder="Password" autocomplete="current-password" dir="ltr">
-      <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">دخول</button>
+      <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">Login 🔓</button>
       <div id="lg-retry" class="hidden" style="margin-top:8px"><button class="btn wide" onclick="cxLoginResume()">جرّب تاني</button></div>
       <div id="lg-msg" class="msg"></div>
 
@@ -838,7 +838,7 @@ function cxLogin(){
     cxWaitForSdk(function(){ cxLoginResume(); }, function(){ cxLoginFailed(); });
     return;
   }
-  var btn=document.getElementById("lg-btn"); btn.disabled=true; lgMsg("بيدخل…","");
+  var btn=document.getElementById("lg-btn"); btn.disabled=true; lgMsg("Signing in…","");
   var settled=false;
   var guard=setTimeout(function(){
     if(settled) return;
