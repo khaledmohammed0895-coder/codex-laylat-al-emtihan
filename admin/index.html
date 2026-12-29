@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1642";
+  var BUILD="2026-12-29-1646";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -1623,7 +1623,7 @@ setInterval(cxNetPaint,10000);
 
 /* ===================== حضور الأدمن (presence/{uid}) ===================== */
 var CX_HB_MS=60000, CX_STALE_MS=180000;
-var CX_P={started:false,timer:null,loginId:"",rows:[],stuRows:[],allRows:[],adminIds:{},admLoaded:false,admUnsub:null,seeded:false,seen:{},unsub:null,lvTimer:null};
+var CX_P={started:false,timer:null,loginId:"",rows:[],stuRows:[],allRows:[],adminIds:{},admLoaded:false,admError:false,admUnsub:null,seeded:false,seen:{},unsub:null,lvTimer:null};
 
 function cxClock(ms){
   if(!ms) return "—";
@@ -1690,15 +1690,33 @@ function cxAdminsWatch(){
     CX_P.admUnsub=FB.db.collection("admins").onSnapshot(function(snap){
       var m={};
       snap.forEach(function(d){ m[d.id]=1; });
-      CX_P.adminIds=m; CX_P.admLoaded=true;
+      CX_P.adminIds=m; CX_P.admLoaded=true; CX_P.admError=false;
       cxPresSplit();
-    },function(){ CX_P.admLoaded=true; });
-  }catch(e){ CX_P.admLoaded=true; }
+    },function(){
+      /* فشل قراءة الفريق: مفيش تصنيف — ما ينفعش نحوّل الأدمن لطلبة */
+      CX_P.admError=true; CX_P.admLoaded=false; CX_P.adminIds={};
+      CX_P.rows=[]; CX_P.stuRows=[];
+      if(FB.tab==="live") cxRenderLive();
+      if(FB.tab==="students"){ cxRenderStuLive(); cxPaintOnline(); }
+    });
+  }catch(e){ CX_P.admError=true; CX_P.admLoaded=false; }
+}
+function cxAdminsRetry(){
+  if(CX_P.admUnsub){ try{ CX_P.admUnsub(); }catch(e){} CX_P.admUnsub=null; }
+  CX_P.admError=false; CX_P.admLoaded=false;
+  cxAdminsWatch();
+  if(FB.tab==="live") cxRenderLive();
 }
 function cxPresSplit(){
-  if(!CX_P.admLoaded) return;
+  if(CX_P.admError||!CX_P.admLoaded) return;
   var rows=CX_P.allRows||[], admins=[], stus=[];
-  rows.forEach(function(r){ if(CX_P.adminIds[r.uid]) admins.push(r); else stus.push(r); });
+  rows.forEach(function(r){
+    /* الأساس: عضوية مجموعة admins هي اللي بتخلي الوثيقة أدمن */
+    if(CX_P.adminIds[r.uid]) admins.push(r);
+    /* وثيقة بتقول عن نفسها admin وuid مش في admins: مش أدمن ومش طالب — مش بتتعرض في أي قائمة */
+    else if(String(r.kind||"")==="admin") return;
+    else stus.push(r);
+  });
   CX_P.rows=admins; CX_P.stuRows=stus;
   if(FB.tab==="students"){ cxRenderStuLive(); cxPaintOnline(); }
   if(FB.tab==="live") cxRenderLive();
@@ -1752,6 +1770,11 @@ function cxStuDoing(r){
 }
 function cxPaintOnline(){
   var now=Date.now(), on={};
+  if(CX_P.admError){
+    var all=document.querySelectorAll("#st-table [data-online-for]");
+    for(var z=0;z<all.length;z++) all[z].classList.add("hidden");
+    return;
+  }
   (CX_P.stuRows||[]).forEach(function(r){ if(r.lastMs && (now-r.lastMs)<CX_STALE_MS) on[r.uid]=1; });
   var els=document.querySelectorAll("#st-table [data-online-for]");
   for(var i=0;i<els.length;i++){
@@ -1762,6 +1785,14 @@ function cxPaintOnline(){
 function cxRenderStuLive(){
   var host=document.getElementById("st-online");
   if(!host) return;
+  if(CX_P.admError){
+    host.textContent="";
+    var pe=document.createElement("p"); pe.className="small";
+    pe.textContent="تعذّر تحميل قائمة الفريق — مش بنعرض حالة الاتصال لحد دلوقتي.";
+    host.appendChild(pe);
+    var n0=document.getElementById("st-online-n"); if(n0) n0.textContent="—";
+    return;
+  }
   var now=Date.now();
   var rows=(CX_P.stuRows||[]).filter(function(r){ return r.lastMs && (now-r.lastMs)<CX_STALE_MS; });
   rows.sort(function(a,b){ return (b.lastMs||0)-(a.lastMs||0); });
@@ -1787,6 +1818,16 @@ function cxRenderLive(){
   var host=document.getElementById("lv-list");
   if(!host) return;
   if(FB.role==="editor"){ host.textContent=""; return; }
+  if(CX_P.admError){
+    host.textContent="";
+    var pe2=document.createElement("p"); pe2.className="small";
+    pe2.textContent="تعذّر تحميل قائمة الفريق، فمش قادرين نفصل الأدمن عن الطلبة دلوقتي.";
+    host.appendChild(pe2);
+    var rb=document.createElement("button"); rb.className="btn"; rb.textContent="جرّب تاني";
+    rb.onclick=function(){ cxAdminsRetry(); };
+    host.appendChild(rb);
+    msg("lv-msg",""); return;
+  }
   var rows=(CX_P.rows||[]).slice();
   var paint=function(by,admins){
     (admins||[]).forEach(function(a){
