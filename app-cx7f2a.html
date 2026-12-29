@@ -530,6 +530,15 @@ body.cx-levels #level-picker{display:block}
   border:1px solid #d3e8e5;color:#0a5c3e;font-size:17px;font-weight:800;letter-spacing:1px}
 .cx-welcome-h{font-size:20px;font-weight:800;color:#0f3b38;margin:2px 0 8px;line-height:1.6}
 .cx-welcome-p{font-size:14px;color:#4d6560;line-height:1.9}
+
+/* ===== Install app banner ===== */
+#cx-install-banner{position:relative;z-index:20;display:flex;align-items:center;gap:10px;max-width:920px;margin:10px auto 0;padding:10px 12px;border:1px solid #d9e3cb;border-radius:14px;background:linear-gradient(135deg,#fffdf5 0%,#f3f6e9 100%);color:#234d3a;box-shadow:0 4px 14px rgba(21,67,49,.08);font-size:14px;font-weight:700}
+#cx-install-banner[hidden]{display:none!important}
+#cx-install-banner .cx-install-action{flex:1;min-width:0;border:0;border-radius:10px;background:transparent;color:#234d3a;padding:5px 7px;font:inherit;font-size:14px;font-weight:800;text-align:right;cursor:pointer}
+#cx-install-banner .cx-install-action:hover{background:rgba(40,100,71,.08)}
+#cx-install-banner .cx-install-close{width:30px;height:30px;flex:0 0 30px;border:1px solid #d9e3cb;border-radius:9px;background:rgba(255,255,255,.72);color:#557260;font:inherit;font-size:19px;line-height:1;cursor:pointer}
+#cx-install-banner .cx-install-close:hover{background:#fff}
+@media(max-width:520px){#cx-install-banner{margin:8px 12px 0;padding:9px 10px;font-size:13px;gap:8px}#cx-install-banner .cx-install-action{padding:5px 7px;font-size:13px}}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -576,6 +585,10 @@ body.cx-levels #level-picker{display:block}
 })();
 </script>
 
+<div id="cx-install-banner" dir="rtl" role="region" aria-label="تثبيت التطبيق" hidden>
+  <button type="button" class="cx-install-action" id="cx-install-action">تثبيت التطبيق</button>
+  <button type="button" class="cx-install-close" id="cx-install-close" aria-label="إغلاق">×</button>
+</div>
 <header class="top cx-top">
   <div class="cx-topbar">
     <button id="cx-menu" class="cx-burger" onclick="cxMenu()" aria-label="القائمة">
@@ -4988,5 +5001,85 @@ document.addEventListener("DOMContentLoaded", function () {
     <button class="btn" onclick="cxSignOut()">خروج</button>
   </div>
 </div>
+<script>
+/* تثبيت التطبيق: يظهر فقط بعد الدخول، وفقط عند توفر طلب التثبيت الأصلي. */
+(function () {
+  "use strict";
+  var deferredInstallPrompt = null;
+  var dismissed = false;
+  var banner = document.getElementById("cx-install-banner");
+  if (!banner) return;
+  var installButton = document.getElementById("cx-install-action");
+  var closeButton = document.getElementById("cx-install-close");
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  }
+  function canShow() {
+    var auth = document.getElementById("auth-modal");
+    var splash = document.getElementById("cx-splash");
+    return !!(deferredInstallPrompt && !dismissed && window.CX_AUTHED === true &&
+      (!auth || auth.classList.contains("hidden")) &&
+      !document.body.classList.contains("gated") && !splash && !isStandalone());
+  }
+  function refreshBanner() { banner.hidden = !canShow(); }
+  function hideBanner() { banner.hidden = true; }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    dismissed = false;
+    refreshBanner();
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredInstallPrompt = null;
+    dismissed = true;
+    hideBanner();
+  });
+  if (installButton) installButton.addEventListener("click", function () {
+    var promptEvent = deferredInstallPrompt;
+    if (!promptEvent) { hideBanner(); return; }
+    deferredInstallPrompt = null;
+    dismissed = true;
+    hideBanner();
+    try {
+      promptEvent.prompt();
+      Promise.resolve(promptEvent.userChoice).then(function () { hideBanner(); }, function () { hideBanner(); });
+    } catch (e) { hideBanner(); }
+  });
+  if (closeButton) closeButton.addEventListener("click", function () {
+    dismissed = true;
+    hideBanner();
+  });
+
+  /* Keep visibility in sync with login, logout, splash removal and route gating. */
+  try {
+    var currentAuth = window.CX_AUTHED === true;
+    Object.defineProperty(window, "CX_AUTHED", {
+      configurable: true, enumerable: true,
+      get: function () { return currentAuth; },
+      set: function (value) { currentAuth = value === true; refreshBanner(); }
+    });
+  } catch (e) {}
+  if (window.MutationObserver) {
+    var observer = new MutationObserver(refreshBanner);
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"], childList: true });
+    var authNode = document.getElementById("auth-modal");
+    if (authNode) observer.observe(authNode, { attributes: true, attributeFilter: ["class"] });
+  }
+  if (window.matchMedia) {
+    var displayMode = window.matchMedia("(display-mode: standalone)");
+    if (displayMode.addEventListener) displayMode.addEventListener("change", refreshBanner);
+    else if (displayMode.addListener) displayMode.addListener(refreshBanner);
+  }
+  document.addEventListener("DOMContentLoaded", refreshBanner);
+  refreshBanner();
+})();
+</script>
 </body>
 </html>
