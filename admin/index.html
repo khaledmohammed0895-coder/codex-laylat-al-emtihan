@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1634";
+  var BUILD="2026-12-29-1642";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -136,6 +136,10 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   .sucard .gr{color:var(--muted);font-size:11.5px;margin-top:2px}
   .sucard .dg{color:#177a4a;margin-top:4px;font-weight:700;font-size:12px}
   .sucard .hb{color:var(--muted);font-size:11px;margin-top:3px}
+  .lv-sect{margin:16px 0 0;font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:8px}
+  .lv-sect span{background:var(--teal);color:#fff;border-radius:999px;padding:1px 8px;font-size:11.5px}
+  .ondot{display:inline-block;margin-right:6px;font-size:11px;color:#177a4a;font-weight:700}
+  .ondot.hidden{display:none}
   .livegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
   .livecard{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:#fff}
   .livecard.on{border-color:#bfe3cd;background:#f3fbf6}
@@ -279,6 +283,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
             <option value="ok">شغال</option>
             <option value="blocked">موقوف</option>
             <option value="nophone">ناقص موبايل</option>
+            <option value="online">متصلين دلوقتي</option>
           </select>
           <button class="btn" onclick="cxLoadStudents()">تحديث</button>
         </div>
@@ -856,6 +861,7 @@ function cxRenderStudents(){
   if(status==="blocked") list=list.filter(function(s){return s.blocked;});
   else if(status==="ok") list=list.filter(function(s){return !s.blocked;});
   else if(status==="nophone") list=list.filter(function(s){return !s.phone;});
+  else if(status==="online"){ var __on={}; (CX_P.stuRows||[]).forEach(function(r){ if(r.lastMs && (Date.now()-r.lastMs)<CX_STALE_MS) __on[r.uid]=1; }); list=list.filter(function(s){return __on[s.uid];}); }
   if(q) list=list.filter(function(s){
     return String(s.email||"").toLowerCase().indexOf(q)!==-1 || String(s.phone||"").toLowerCase().indexOf(q)!==-1;
   });
@@ -875,6 +881,7 @@ function cxRenderStudents(){
   }
   cxNumbers();
   document.getElementById("st-summary").innerHTML=sum;
+  setTimeout(cxPaintOnline,0);
   var host=document.getElementById("st-table");
   host.textContent="";
   if(!list.length){
@@ -901,7 +908,10 @@ function cxRenderStudents(){
     var badge=document.createElement("span");
     badge.className=st.blocked?"b-blocked":"b-ok";
     badge.textContent=st.blocked?"موقوف":"شغال";
-    c4.appendChild(badge); tr.appendChild(c4);
+    c4.appendChild(badge);
+    var ond=document.createElement("span"); ond.className="ondot hidden";
+    ond.setAttribute("data-online-for", st.uid); ond.textContent="● متصل";
+    c4.appendChild(ond); tr.appendChild(c4);
     var c5=document.createElement("td"); c5.className="small"; c5.textContent=st.sourceLabel||"—"; tr.appendChild(c5);
     var c6=document.createElement("td"); c6.className="small";
     c6.textContent=st.createdMs?cxFull(st.createdMs):"مش مسجل";
@@ -1620,11 +1630,23 @@ function cxClock(ms){
   try{ return new Date(ms).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}); }catch(e){ return ""; }
 }
 function cxPresenceRef(){ return FB.db.collection("presence").doc(FB.user.uid); }
+/* إعادة تحميل الصفحة مش تسجيل دخول: الـloginId بيفضل نفسه في نفس جلسة المتصفح */
+var CX_LOGIN_KEY="cx_admin_login";
+function cxStoredLogin(){
+  try{ var v=JSON.parse(sessionStorage.getItem(CX_LOGIN_KEY)||"null"); return (v&&v.id&&v.uid)?v:null; }catch(e){ return null; }
+}
+function cxStoreLogin(uid,id){
+  try{ sessionStorage.setItem(CX_LOGIN_KEY, JSON.stringify({uid:uid,id:id,at:Date.now()})); }catch(e){}
+}
+function cxClearLogin(){ try{ sessionStorage.removeItem(CX_LOGIN_KEY); }catch(e){} }
 function cxTS(){ try{ return firebase.firestore.FieldValue.serverTimestamp(); }catch(e){ return new Date(); } }
 function cxPresenceStart(){
   if(!FB.db||!FB.user||CX_P.started) return;
   CX_P.started=true;
-  CX_P.loginId=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+  var prev=cxStoredLogin();
+  var fresh=!(prev && prev.uid===FB.user.uid);
+  CX_P.loginId = fresh ? (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7)) : prev.id;
+  if(fresh) cxStoreLogin(FB.user.uid, CX_P.loginId);
   var name=FB.adminName||FB.user.email||"";
   cxPresenceRef().set({
     uid:FB.user.uid, kind:"admin", name:name, email:FB.user.email||"", role:FB.role||"",
@@ -1632,7 +1654,7 @@ function cxPresenceStart(){
     loginAt:cxTS(),
     lastSeen:cxTS()
   },{merge:true}).then(cxNetOk).catch(function(e){ cxNetBad(e); });
-  cxAudit("admin_login", name, CX_P.loginId);
+  if(fresh) cxAudit("admin_login", name, CX_P.loginId);
   cxHeartbeatStart();
   cxAdminsWatch();
   cxLiveStart();
@@ -1652,7 +1674,7 @@ document.addEventListener("visibilitychange",function(){
 });
 function cxPresenceOffline(){
   if(!CX_P.started||!FB.db||!FB.user) return Promise.resolve();
-  CX_P.started=false; cxHeartbeatStop();
+  CX_P.started=false; cxHeartbeatStop(); cxClearLogin();
   if(CX_P.unsub){ try{ CX_P.unsub(); }catch(e){} CX_P.unsub=null; }
   if(CX_P.lvTimer){ clearInterval(CX_P.lvTimer); CX_P.lvTimer=null; }
   try{
@@ -1678,7 +1700,7 @@ function cxPresSplit(){
   var rows=CX_P.allRows||[], admins=[], stus=[];
   rows.forEach(function(r){ if(CX_P.adminIds[r.uid]) admins.push(r); else stus.push(r); });
   CX_P.rows=admins; CX_P.stuRows=stus;
-  if(FB.tab==="students") cxRenderStuLive();
+  if(FB.tab==="students"){ cxRenderStuLive(); cxPaintOnline(); }
   if(FB.tab==="live") cxRenderLive();
 }
 
@@ -1728,6 +1750,15 @@ function cxStuDoing(r){
   if(r.doing==="sheet") return "فاتح ورقة" + (sh?(": "+sh):"");
   return "بيتصفح";
 }
+function cxPaintOnline(){
+  var now=Date.now(), on={};
+  (CX_P.stuRows||[]).forEach(function(r){ if(r.lastMs && (now-r.lastMs)<CX_STALE_MS) on[r.uid]=1; });
+  var els=document.querySelectorAll("#st-table [data-online-for]");
+  for(var i=0;i<els.length;i++){
+    var uid=els[i].getAttribute("data-online-for");
+    if(on[uid]) els[i].classList.remove("hidden"); else els[i].classList.add("hidden");
+  }
+}
 function cxRenderStuLive(){
   var host=document.getElementById("st-online");
   if(!host) return;
@@ -1764,9 +1795,10 @@ function cxRenderLive(){
       if(!hit) rows.push({uid:a.uid,name:a.username||a.email||a.uid,email:a.email||"",role:a.role||"",lastMs:0,loginMs:0,loginId:""});
     });
     host.textContent="";
-    if(!rows.length){
+    var stuRows=(CX_P.stuRows||[]).filter(function(r){ return r.lastMs && (Date.now()-r.lastMs)<CX_STALE_MS; });
+    if(!rows.length && !stuRows.length){
       var e=document.createElement("p"); e.className="small";
-      e.textContent="مفيش أدمن مسجّل حضور لسه — أول ما حد يفتح اللوحة هيظهر هنا.";
+      e.textContent="مفيش حد فاتح اللوحة أو التطبيق دلوقتي.";
       host.appendChild(e); msg("lv-msg",""); return;
     }
     rows.sort(function(a,b){ return (b.lastMs||0)-(a.lastMs||0); });
@@ -1789,7 +1821,27 @@ function cxRenderLive(){
       card.appendChild(n); card.appendChild(ro); card.appendChild(st); card.appendChild(au);
       wrap.appendChild(card);
     });
-    host.appendChild(wrap);
+    if(rows.length) host.appendChild(wrap);
+
+    stuRows.sort(function(a,b){ return (b.lastMs||0)-(a.lastMs||0); });
+    if(stuRows.length){
+      var hd=document.createElement("div"); hd.className="lv-sect";
+      hd.appendChild(document.createTextNode("الطلبة المتصلين دلوقتي"));
+      var cnt=document.createElement("span"); cnt.textContent=stuRows.length; hd.appendChild(cnt);
+      host.appendChild(hd);
+      var w2=document.createElement("div"); w2.className="livegrid";
+      stuRows.forEach(function(r){
+        var c2=document.createElement("div"); c2.className="livecard on";
+        var n2=document.createElement("div"); n2.className="lvname"; n2.textContent=r.name||r.email||r.uid;
+        var g2=document.createElement("div"); g2.className="lvrole"; g2.textContent=gradeName(r.grade);
+        var d2=document.createElement("div"); d2.className="lvstate on"; d2.textContent=cxStuDoing(r);
+        var b2=document.createElement("div"); b2.className="lvaudit";
+        b2.textContent="آخر نبضة " + cxAgo(new Date(r.lastMs));
+        c2.appendChild(n2); c2.appendChild(g2); c2.appendChild(d2); c2.appendChild(b2);
+        w2.appendChild(c2);
+      });
+      host.appendChild(w2);
+    }
     msg("lv-msg","");
   };
   msg("lv-msg","بيقرأ…");
