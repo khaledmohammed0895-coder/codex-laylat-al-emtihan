@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-2424";
+  var BUILD="2026-12-29-2425";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -417,6 +417,9 @@ body.login-view{
 .nvi.on,.nvi.on:hover{background:linear-gradient(135deg,#12885c 0%,#0e7a52 55%,#0a5c3e 100%)!important;
   border-color:#0a5c3e!important;color:#fff!important;font-weight:800}
 
+/* رقم النسخة تحت زر الدخول — يبان للمستخدم عشان يعرف هو على أي بناء */
+.lg-ver{text-align:center;font-size:11px;color:#93a49f;letter-spacing:.3px;margin-top:10px;direction:rtl;unicode-bidi:plaintext}
+
 </style>
 </head>
 <body>
@@ -722,6 +725,7 @@ select option{background:#fff;color:var(--ink)}
 
       <label class="lg-remember"><input type="checkbox" id="lg-remember" checked> <span>تذكر بيانات الدخول</span></label>
       <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">Login 🔓</button>
+      <div class="lg-ver" id="lg-ver"></div>
       <div id="lg-busy" class="cx-busy hidden"><span class="cx-spin"></span></div>
       <div id="lg-retry" class="hidden" style="margin-top:8px"><button class="btn wide" onclick="cxLoginResume()">جرّب تاني</button></div>
       <div id="lg-msg" class="msg"></div>
@@ -1473,6 +1477,7 @@ function cxListenStop(){
 }
 
 try{ document.body.classList.add("login-view"); }catch(e){}
+try{ var _lv=document.getElementById("lg-ver"); if(_lv && window.CX_BUILD){ _lv.textContent="النسخة "; var _sp=document.createElement("span"); _sp.dir="ltr"; _sp.textContent=window.CX_BUILD; _lv.appendChild(_sp); } }catch(e){}
 function showApp(){
   try{ window.__cxAppAt=performance.now(); }catch(e){}
   cxListenStop();                 /* جلسة جديدة = مستمعين جدد، مهما كانت الجلسة اللي قبلها */
