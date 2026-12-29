@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1955";
+  var BUILD="2026-12-29-2000";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -513,6 +513,7 @@ select option{background:#0c1030;color:#fff}
       <button id="tab-live" class="hidden" onclick="cxTab('live')">متصل دلوقتي</button>
       <button id="tab-attempts" class="hidden" onclick="cxTab('attempts')">محاولات الدخول</button>
       <button id="tab-requests" class="hidden" onclick="cxTab('requests')">الطلبات<span id="req-badge" class="newbadge hidden">0</span></button>
+      <button id="tab-phones" onclick="cxTab('phones')">طلبات الموبايل<span id="ph-badge" class="newbadge hidden">0</span></button>
       <button id="tab-logouts" class="hidden" onclick="cxTab('logouts')">الخروج</button>
       <button id="tab-security" class="hidden" onclick="cxTab('security')">الأمن</button>
     </div>
@@ -673,6 +674,24 @@ select option{background:#0c1030;color:#fff}
         </div>
         <div id="rq-msg" class="msg"></div>
         <div id="rq-list"></div>
+      </div>
+    </div>
+
+    <div id="pane-phones" class="hidden">
+      <div class="card">
+        <h2>طلبات دخول بالموبايل</h2>
+        <p class="small">الطالب بيكتب رقمه وبيستنى موافقتك. الرقم مش متأكد منه — إنت اللي بتقرر. الموافقة بتخليه يدخل من الموبايل من المرة الجاية، والرفض بيمنعه من الرقم ده لحد ما تشيل الرفض.</p>
+        <div class="bar">
+          <select id="ph-filter" style="max-width:180px" onchange="cxRenderPhones()">
+            <option value="pending">المستنية</option>
+            <option value="approved">المقبولة</option>
+            <option value="rejected">المرفوضة</option>
+            <option value="">الكل</option>
+          </select>
+          <button class="btn" onclick="cxRenderPhones()">تحديث</button>
+        </div>
+        <div id="ph-msg" class="msg"></div>
+        <div id="ph-list"></div>
       </div>
     </div>
 
@@ -3017,9 +3036,111 @@ function cxRenderSecurity(){
   host.appendChild(b);
 }
 
+/* ---------- طلبات الدخول بالموبايل ---------- */
+var CX_PH={rows:[],unsub:null};
+function cxPhonesStart(){
+  if(CX_PH.unsub||!FB.db) return;
+  CX_PH.unsub=FB.db.collection("users").onSnapshot(function(snap){
+    var rows=[];
+    snap.forEach(function(d){
+      var v=d.data()||{};
+      var st=String(v.phoneStatus||"");
+      if(!st) return;
+      var t=v.phoneAt&&v.phoneAt.toDate?v.phoneAt.toDate():null;
+      rows.push({uid:d.id,email:String(v.email||""),name:String(v.phoneName||v.name||""),
+        phone:String(v.phone||""),status:st,device:String(v.phoneDevice||""),
+        ms:t?t.getTime():0,by:String(v.phoneApprovedBy||"")});
+    });
+    rows.sort(function(a,b){ return (b.ms||0)-(a.ms||0); });
+    CX_PH.rows=rows;
+    var n=rows.filter(function(r){return r.status==="pending";}).length;
+    var b=document.getElementById("ph-badge");
+    if(b){ b.textContent=String(n); b.classList.toggle("hidden",!n); }
+    if(FB.tab==="phones") cxRenderPhones();
+  },function(e){
+    var m=document.getElementById("ph-msg"); if(m){ m.textContent="مش قادر أقرأ الطلبات — "+friendly(e,"read"); m.className="msg err"; }
+    CX_PH.unsub=null;
+  });
+}
+function cxRenderPhones(){
+  var host=document.getElementById("ph-list");
+  if(!host) return;
+  var f=(document.getElementById("ph-filter")||{}).value;
+  if(f===undefined) f="pending";
+  var pend=(CX_PH.rows||[]).filter(function(r){ return r.status==="pending"; }).length;
+  var bd=document.getElementById("ph-badge");
+  if(bd){ bd.textContent=String(pend); bd.classList.toggle("hidden",!pend); }
+  var rows=(CX_PH.rows||[]).filter(function(r){ return !f || r.status===f; });
+  host.textContent="";
+  if(!rows.length){
+    var p=document.createElement("p"); p.className="small";
+    p.textContent=(f==="pending")?"مفيش طلبات موبايل مستنية.":"مفيش طلبات في القسم ده.";
+    host.appendChild(p); return;
+  }
+  rows.forEach(function(r){
+    var c=document.createElement("div"); c.className="reqcard "+r.status;
+    var top=document.createElement("div"); top.className="req-top";
+    var k=document.createElement("div"); k.className="req-kind"; k.textContent="دخول بالموبايل";
+    var stt=document.createElement("span");
+    stt.className="atchip "+(r.status==="pending"?"sus":(r.status==="approved"?"ok":"bad"));
+    stt.textContent=(r.status==="pending")?"مستني":(r.status==="approved"?"متوافق عليه":"مرفوض");
+    top.appendChild(stt); top.appendChild(k); c.appendChild(top);
+
+    var num=document.createElement("div"); num.className="req-who";
+    num.setAttribute("dir","ltr"); num.style.fontWeight="800"; num.style.fontSize="17px";
+    num.textContent=r.phone||"—";
+    c.appendChild(num);
+
+    var who=document.createElement("div"); who.className="req-meta";
+    who.textContent="الاسم: "+(r.name||"—")+(r.email?(" · "+r.email):"");
+    c.appendChild(who);
+
+    var meta=document.createElement("div"); meta.className="req-meta";
+    meta.textContent="الجهاز: "+(r.device||"—")+" · "+(r.ms?cxFull(r.ms):"—");
+    c.appendChild(meta);
+
+    if(r.status!=="pending" && r.by){
+      var dm=document.createElement("div"); dm.className="req-meta";
+      dm.textContent=(r.status==="approved"?"اتوافق عليه بواسطة: ":"اترفض بواسطة: ")+r.by;
+      c.appendChild(dm);
+    }
+
+    var bar=document.createElement("div"); bar.className="bar"; bar.style.marginTop="8px";
+    if(r.status==="pending" && FB.role!=="editor"){
+      var ok=document.createElement("button"); ok.className="btn pri"; ok.textContent="موافقة";
+      ok.onclick=function(){ cxPhDecide(r.uid,"approved"); };
+      var no=document.createElement("button"); no.className="btn danger"; no.textContent="رفض";
+      no.onclick=function(){ cxPhDecide(r.uid,"rejected"); };
+      bar.appendChild(ok); bar.appendChild(no);
+    } else if(r.status==="pending"){
+      var w=document.createElement("div"); w.className="req-meta";
+      w.textContent="الموافقة والرفض للمالك بس.";
+      c.appendChild(w);
+    } else {
+      var cl=document.createElement("button"); cl.className="btn";
+      cl.textContent=(r.status==="rejected")?"شيل الرفض":"إلغاء الموافقة";
+      cl.onclick=function(){ cxPhDecide(r.uid,""); };
+      bar.appendChild(cl);
+    }
+    if(bar.childNodes.length) c.appendChild(bar);
+    host.appendChild(c);
+  });
+}
+function cxPhDecide(uid,status){
+  var m=document.getElementById("ph-msg");
+  if(FB.role==="editor"){ if(m){ m.textContent="الموافقة والرفض للمالك بس."; m.className="msg err"; } return; }
+  if(!FB.db||!uid) return;
+  if(m){ m.textContent=status==="approved"?"بيوافق…":status==="rejected"?"بيرفض…":"بيشيل الحالة…"; m.className="msg"; }
+  var patch={ phoneStatus:status||"", phoneApprovedBy:(FB.user&&FB.user.email)||"", phoneApprovedAt:cxTS() };
+  FB.db.collection("users").doc(uid).update(patch).then(function(){
+    cxAudit("phone_"+((status||"clear")), uid, status||"cleared");
+    if(m){ m.textContent=status==="approved"?"اتوافق عليه ✓":status==="rejected"?"اترفض ✓":"اتشالت الحالة ✓"; m.className="msg ok"; }
+    cxRenderPhones();
+  }).catch(function(e){ if(m){ m.textContent=friendly(e,"write"); m.className="msg err"; } });
+}
 function cxTab(name){
   FB.tab=name;
-  ["students","content","admins","audit","live","attempts","requests","logouts","security"].forEach(function(k){
+  ["students","content","admins","audit","live","attempts","requests","phones","logouts","security"].forEach(function(k){
     document.getElementById("pane-"+k).classList.add("hidden");
     var b=document.getElementById("tab-"+k); if(b) b.classList.toggle("on",k===name);
   });
@@ -3035,6 +3156,7 @@ function cxTab(name){
   } else if(CX_P.lvTimer){ clearInterval(CX_P.lvTimer); CX_P.lvTimer=null; }
   if(name==="attempts"){ cxAttemptsStart(); cxRenderAttempts(); }
   if(name==="requests"){ cxRequestsStart(); cxRenderRequests(); }
+  if(name==="phones"){ cxPhonesStart(); cxRenderPhones(); }
   if(name==="logouts"){ cxLogoutsStart(); cxRenderLogouts(); }
   if(name==="security"){ cxAttemptsStart(); cxRenderSecurity(); }
 }

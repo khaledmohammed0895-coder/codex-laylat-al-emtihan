@@ -370,6 +370,27 @@ main.wrap{padding-bottom:96px}
 .cx-card .dt{font-size:12px;color:var(--cx-muted);margin-top:6px}
 .credit,.foot{display:none!important}
 .wrap-pad{padding:0 2px 10px}
+.pi-state{text-align:center;padding:4px 2px 2px}
+.pi-ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:2px auto 10px}
+.pi-ic.wait{background:#fdf3dc;color:#9a6a12}
+.pi-ic.bad{background:#fde8e6;color:#a6342a}
+.pi-ic.good{background:var(--cx-green-l);color:var(--cx-green-d)}
+.pi-h{font-weight:800;font-size:15.5px;margin:0 0 6px}
+.pi-p{font-size:13px;color:var(--cx-muted);line-height:1.9;margin:0 0 4px}
+.pi-state{text-align:center;padding:4px 2px 2px}
+.pi-ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:2px auto 10px}
+.pi-ic.wait{background:#fdf3dc;color:#9a6a12}
+.pi-ic.bad{background:#fde8e6;color:#a6342a}
+.pi-ic.good{background:var(--cx-green-l);color:var(--cx-green-d)}
+.pi-h{font-weight:800;font-size:15.5px;margin:0 0 6px}
+.pi-p{font-size:13px;color:var(--cx-muted);line-height:1.9;margin:0 0 4px}
+.cx-toast{position:fixed;top:10px;left:12px;right:12px;z-index:9999;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--cx-line);border-radius:18px;padding:12px 14px;box-shadow:0 12px 34px rgba(31,28,23,.18);transform:translateY(-140%);transition:transform .34s cubic-bezier(.2,.9,.25,1),opacity .3s;opacity:0}
+.cx-toast.in{transform:translateY(0);opacity:1}
+.cx-toast .ct-ic{width:38px;height:38px;border-radius:12px;background:var(--cx-green-l);color:var(--cx-green-d);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cx-toast .ct-tx{min-width:0}
+.cx-toast .ct-h{font-size:12.5px;color:var(--cx-muted);font-weight:700}
+.cx-toast .ct-c{font-size:22px;font-weight:800;letter-spacing:5px;color:var(--cx-green-d);line-height:1.25}
+.cx-toast .ct-s{font-size:11.5px;color:var(--cx-muted)}
 #view-settings{padding:0 2px 14px}
 #view-settings .sheet{background:var(--cx-card);border:1px solid var(--cx-line);border-radius:20px;padding:16px 15px 18px;box-shadow:0 1px 2px rgba(31,28,23,.04),0 10px 24px rgba(31,28,23,.05)}
 #view-settings h2{font-size:20px;margin:0 0 2px;color:var(--cx-ink)}
@@ -605,6 +626,60 @@ body.cx-levels #level-picker{display:block}
         </div>
         <div class="phone-line hidden" id="phone-line">
           <a onclick="cxPhonePanel()">الدخول برقم الموبايل (كود SMS)</a>
+        </div>
+      </div>
+
+      <div id="auth-pi" class="verify-box">
+        <h3 id="pi-title">دخول برقم الموبايل</h3>
+        <p class="small" id="pi-sub" style="margin:0 0 10px">اكتب رقمك، وهنبعتلك رمز تحقق جوه التطبيق.</p>
+        <div id="pi-step1">
+          <input id="pi-phone" class="in" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel">
+          <button class="btn pri wide" style="margin-top:8px" onclick="cxPiNext()">التالي</button>
+        </div>
+        <div id="pi-step2" class="hidden">
+          <p style="font-weight:800;margin:6px 0 4px">هل أنت متأكد من رقم هاتفك؟</p>
+          <p dir="ltr" id="pi-phone-show" style="font-size:20px;font-weight:800;letter-spacing:1.5px;margin:0 0 12px;text-align:center"></p>
+          <div class="bar" style="justify-content:center;gap:10px">
+            <button class="btn pri" onclick="cxPiConfirm()">نعم</button>
+            <button class="btn" onclick="cxPiEdit()">تعديل</button>
+          </div>
+        </div>
+        <div id="pi-step3" class="hidden">
+          <div id="pi-wait" class="hidden">
+            <div class="pi-state">
+              <div class="pi-ic wait">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </div>
+              <div class="pi-h">طلبك مستني موافقة صاحب التطبيق</div>
+              <div class="pi-p">هنفعّلك بمجرد ما يوافق على الرقم <b dir="ltr" id="pi-wait-phone"></b>. ارجع افتح التطبيق بعد شوية.</div>
+              <button class="btn pri wide" style="margin-top:10px" onclick="cxPiRecheck()">تحقق تاني</button>
+              <button class="btn wide" style="margin-top:8px" onclick="cxPiChange()">غيّر الرقم</button>
+            </div>
+          </div>
+          <div id="pi-rej" class="hidden">
+            <div class="pi-state">
+              <div class="pi-ic bad">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+              </div>
+              <div class="pi-h">الرقم ده مرفوض</div>
+              <div class="pi-p">الرقم <b dir="ltr" id="pi-rej-phone"></b> مرفوض. مش هينفع ترجع تبعته تاني من هنا — كلّم صاحب التطبيق لو فيه مشكلة.</div>
+              <button class="btn wide" style="margin-top:10px" onclick="cxPiToEmail()">الدخول بالبريد</button>
+            </div>
+          </div>
+          <div id="pi-ok" class="hidden">
+            <div class="pi-state">
+              <div class="pi-ic good">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+              <div class="pi-h">رقمك اتوافق عليه</div>
+              <div class="pi-p">تقدر تدخل التطبيق دلوقتي.</div>
+              <button class="btn pri wide" style="margin-top:10px" onclick="cxPgEnter()">ادخل</button>
+            </div>
+          </div>
+          <div id="pi-msg" class="auth-msg"></div>
+        </div>
+        <div class="bar" style="justify-content:center;margin-top:10px">
+          <a class="small" style="cursor:pointer" onclick="cxPiToEmail()">الدخول بالبريد بدلًا من الموبايل</a>
         </div>
       </div>
 
@@ -1753,6 +1828,7 @@ var CX_FB = {
       CX_FB.auth.onAuthStateChanged(function (u) {
         CX_FB.user = u || null;
         window.CX_AUTHED = !!u;
+        if (!u && window.cxPgRestore && window.cxPgRestore()) { if (window.cxGate) window.cxGate(false); return; }
         if (window.cxGate) window.cxGate(!u);
         if (u) { finishSignup(u); }
         checkAdmin().then(function () {
@@ -2066,6 +2142,7 @@ var CX_FB = {
     m.classList.remove("hidden");
     fillGrades();
     cxAuthTab(mode || "signin");
+    if ((mode || "signin") === "signin" && window.cxPiShow) window.cxPiShow();
   };
   window.cxCloseAuth = function () {
     if (!window.CX_AUTHED) return;
@@ -3537,6 +3614,173 @@ var CX_FB = {
     h += '</div>';
     host.innerHTML = h;
     window.scrollTo(0, 0);
+  };
+})();
+
+
+/* ===================== دخول بالموبايل — بموافقة صاحب التطبيق ===================== */
+(function () {
+  "use strict";
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function $(id) { return document.getElementById(id); }
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  function msg(t, cls) { var e = $("pi-msg"); if (e) { e.textContent = t || ""; e.className = "auth-msg " + (cls || ""); } }
+  function show(id, on) { var e = $(id); if (e) e.classList.toggle("hidden", !on); }
+
+  var K = "cx_pg_v1";
+  var PG = { phone: "", status: "idle", at: 0, name: "" };
+
+  function load() {
+    try { var raw = localStorage.getItem(K); if (raw) PG = JSON.parse(raw) || PG; } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(K, JSON.stringify(PG)); } catch (e) {} }
+  load();
+
+  function device() {
+    var ua = String(navigator.userAgent || "");
+    var os = /Android/i.test(ua) ? "أندرويد" : /iPhone|iPad|iPod/i.test(ua) ? "آيفون" : /Windows/i.test(ua) ? "ويندوز" : /Mac/i.test(ua) ? "ماك" : "جهاز";
+    var br = /Chrome/i.test(ua) ? "كروم" : /Safari/i.test(ua) ? "سفاري" : /Firefox/i.test(ua) ? "فايرفوكس" : "متصفح";
+    return os + " · " + br;
+  }
+
+  function step(n) {
+    show("pi-step1", n === 1);
+    show("pi-step2", n === 2);
+    show("pi-step3", n === 3);
+    var t = $("pi-title"), s = $("pi-sub");
+    if (t) t.textContent = n === 3 ? "طلبك عند صاحب التطبيق" : "دخول برقم الموبايل";
+    if (s) s.textContent = n === 1 ? "اكتب رقمك، والطلب بيروح لصاحب التطبيق يوافق عليه."
+      : n === 2 ? "راجع الرقم قبل ما نبعت الطلب."
+      : "";
+  }
+
+  function paintWait() {
+    var w = $("pi-wait"), r = $("pi-rej"), ok = $("pi-ok");
+    if (w) w.classList.toggle("hidden", PG.status !== "pending");
+    if (r) r.classList.toggle("hidden", PG.status !== "rejected");
+    if (ok) ok.classList.toggle("hidden", PG.status !== "approved");
+    var ph = $("pi-wait-phone");
+    if (ph) ph.textContent = PG.phone || "";
+    var rp = $("pi-rej-phone");
+    if (rp) rp.textContent = PG.phone || "";
+  }
+
+  window.cxPiShow = function () {
+    var f = $("auth-form"), p = $("auth-pi");
+    if (f) f.style.display = "none";
+    ["auth-link", "auth-grade-panel", "auth-phone-panel"].forEach(function (id) { var e = $(id); if (e) e.classList.remove("on"); });
+    if (p) p.classList.add("on");
+    var ph = $("pi-phone");
+    if (ph && !ph.value && PG.phone) ph.value = PG.phone;
+    if (PG.status === "pending" || PG.status === "rejected" || PG.status === "approved") { step(3); paintWait(); }
+    else step(1);
+    setTimeout(function () { try { ($("pi-phone") || $("pi-recheck")).focus(); } catch (e) {} }, 120);
+  };
+  window.cxPiToEmail = function () {
+    var f = $("auth-form"), p = $("auth-pi");
+    if (p) p.classList.remove("on");
+    if (f) f.style.display = "";
+    msg("", "");
+  };
+
+  window.cxPiNext = function () {
+    var v = window.cxPhoneClean(($("pi-phone") || {}).value || "");
+    if (!window.cxPhoneOk(v)) { msg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015.", "err"); return; }
+    if (PG.status === "rejected" && PG.phone === v) {
+      msg("الرقم ده مرفوض. مش هينفع تبعته تاني إلا لما صاحب التطبيق يشيل الرفض.", "err");
+      return;
+    }
+    PG.phone = v;
+    msg("", "");
+    var s = $("pi-phone-show");
+    if (s) s.textContent = v;
+    step(2);
+  };
+  window.cxPiEdit = function () { step(1); msg("", ""); };
+
+  function enter() {
+    window.__cxProfile = window.__cxProfile || {};
+    window.__cxProfile.phone = PG.phone;
+    window.__cxProfile.phoneVerified = false;
+    window.__cxProfile.phoneApproved = true;
+    window.CX_AUTHED = true;
+    window.__cxNeedsPhone = false;
+    var np = $("cx-need-phone"); if (np) np.classList.add("hidden");
+    var m = $("auth-modal"); if (m) m.classList.add("hidden");
+    if (window.cxPresStart) { try { window.cxPresStart(); } catch (e) {} }
+    if (window.cxRoute) window.cxRoute();
+  }
+  window.cxPgEnter = enter;
+
+  function writeRequest() {
+    var auth = window.CX_FB && CX_FB.auth;
+    var done = function (uid) {
+      PG.status = "pending";
+      PG.at = Date.now();
+      save();
+      step(3);
+      paintWait();
+      msg("", "");
+      if (uid && CX_FB.db) {
+        CX_FB.db.collection("users").doc(uid).set({
+          phone: PG.phone, phoneStatus: "pending", phoneAt: new Date(),
+          phoneDevice: device(), phoneName: PG.name || ""
+        }, { merge: true }).catch(function (e) {
+          msg("الطلب مش قادر يوصل للسيرفر — " + ((e && e.code) || "خطأ") + ". جرّب تاني بعد شوية.", "err");
+        });
+      }
+    };
+    if (auth && auth.signInAnonymously) {
+      msg("بيبعت الطلب…", "");
+      auth.signInAnonymously().then(function (cred) {
+        var u = cred && cred.user;
+        done(u ? u.uid : "");
+      }).catch(function (e) {
+        var c = (e && e.code) || "";
+        if (c.indexOf("operation-not-allowed") !== -1 || c.indexOf("admin-restricted") !== -1) {
+          msg("الدخول بالموبايل لسه مش مفعّل من صاحب التطبيق. سجّل دخول بالبريد دلوقتي، أو جرّب تاني بعد شوية.", "err");
+        } else {
+          msg("مش قادر أبعت الطلب — " + (c || "جرّب تاني") + ".", "err");
+        }
+      });
+    } else {
+      msg("الدخول بالموبايل لسه مش مفعّل من صاحب التطبيق. سجّل دخول بالبريد دلوقتي.", "err");
+    }
+  }
+
+  window.cxPiConfirm = function () { writeRequest(); };
+
+  window.cxPiRecheck = function () {
+    if (!PG.phone) { step(1); return; }
+    msg("بيسأل…", "");
+    var auth = window.CX_FB && CX_FB.auth;
+    var finish = function () { paintWait(); step(3); msg("لسه مستني موافقة صاحب التطبيق.", ""); };
+    if (auth && auth.signInAnonymously) {
+      auth.signInAnonymously().then(function (cred) {
+        var u = cred && cred.user;
+        if (!u || !CX_FB.db) { finish(); return; }
+        CX_FB.db.collection("users").doc(u.uid).get().then(function (d) {
+          var v = (d && d.exists && d.data()) || {};
+          var st = String(v.phoneStatus || "");
+          if (st === "approved") { PG.status = "approved"; save(); enter(); return; }
+          if (st === "rejected") { PG.status = "rejected"; save(); step(3); paintWait(); return; }
+          finish();
+        }).catch(finish);
+      }).catch(finish);
+    } else { finish(); }
+  };
+
+  window.cxPiChange = function () {
+    PG.status = "idle"; save(); step(1); msg("", "");
+  };
+
+  /* استرجاع: رقم اتوافق عليه بيدخل على طول */
+  window.cxPgRestore = function () {
+    if (PG.status !== "approved" || !PG.phone) return false;
+    enter();
+    var auth = window.CX_FB && CX_FB.auth;
+    if (auth && auth.signInAnonymously) { auth.signInAnonymously().catch(function () {}); }
+    return true;
   };
 })();
 
