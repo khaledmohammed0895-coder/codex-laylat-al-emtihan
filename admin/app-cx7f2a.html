@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-2420";
+  var BUILD="2026-12-29-2421";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -308,13 +308,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 /* شاشة أضيق: الشريط يبقى أفقي فوق المحتوى */
 @media(max-width:900px){
   .shell{grid-template-columns:minmax(0,1fr);gap:10px}
-  .side{position:static;padding:9px 8px;border-radius:14px;min-width:0;overflow:hidden}
-  .side-h{display:none}
-  .nav{flex-direction:row;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:6px;padding-bottom:2px;max-width:100%}
-  .nav::-webkit-scrollbar{height:0}
-  .nvi{width:auto;flex:0 0 auto;border-color:#e7dfcd;background:#fff;font-size:12.5px;padding:7px 11px;gap:7px}
-  .nvi .t{white-space:nowrap;max-width:150px}
-  .nvi .n{width:19px;height:19px;font-size:10.5px}
+  /* التنقل على الموبايل بقى من قائمة البرجر — شريط الأقسام الأفقي اتشال */
+  .side{display:none!important}
   .sech h1{font-size:17px}
   .sech-d{font-size:12px}
 }
@@ -399,6 +394,23 @@ body.login-view{
   #view-login .cx-logo svg{width:48px;height:48px}
 }
 
+/* ===== الهيدر: البرجر أقصى الشمال، والبراند والشارة من غير تراكب ===== */
+.top .brandrow{justify-content:flex-start;flex-wrap:nowrap;gap:10px;min-width:0}
+.top .brand{min-width:0;flex:0 1 auto}
+.top .brand>div:not(.mark){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cx-burger{margin-inline-start:auto;flex:0 0 auto;order:9}
+@media(max-width:560px){
+  .top{padding:12px 0}
+  .top .brandrow{gap:7px}
+  .top .brand{font-size:14.5px;gap:7px}
+  .top .brand .mark svg{width:22px;height:22px}
+  .top .badge-admin{font-size:11px;padding:3px 8px}
+  #cx-net{padding:5px 7px;font-size:11px}
+  #cx-net-txt{display:none}
+  .top .btn{font-size:11.5px;padding:5px 8px}
+  #cx-burger{width:36px;height:32px;padding:0 7px}
+}
+
 </style>
 </head>
 <body>
@@ -462,9 +474,8 @@ body.login-view{
         <button id="req-pill" class="btn hidden" onclick="cxTab('admins');cxSub('admins','requests')">طلبات <b id="req-pill-n">0</b></button>
         <button id="btn-notify" class="btn hidden" onclick="cxAskNotify()">تفعيل الإشعارات</button>
         <button id="btn-out" class="btn hidden" onclick="cxSignOut()">خروج</button>
-      <button id="cx-burger" class="btn burger hidden" type="button" onclick="cxMenuOpen()" aria-label="الأقسام"><span></span><span></span><span></span></button>
-      
       </div>
+      <button id="cx-burger" class="btn burger hidden" type="button" onclick="cxMenuOpen()" aria-label="الأقسام"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
