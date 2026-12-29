@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مراجعة ليلة الامتحان — الثاني الثانوي الأزهري أدبي ٢٠٢٦/٢٠٢٧</title>
+<style>
+:root{
+  --ink:#0f1c26; --ink2:#33475a; --muted:#6b7f92; --line:#dde5ec;
+  --paper:#ffffff; --bg:#eef2f6; --card:#ffffff;
+  --teal:#0e6f6b; --teal-d:#0a4f4c; --teal-l:#e3f2f1;
+  --amber:#b4791b; --amber-l:#fdf3e0;
+  --red:#a83232; --red-l:#fbeaea;
+  --shadow:0 1px 2px rgba(15,28,38,.06),0 8px 24px rgba(15,28,38,.06);
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Amiri","Traditional Arabic",Arial,sans-serif;
+  font-size:16px; line-height:1.85; -webkit-text-size-adjust:100%;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 64px}
+
+/* ===== Header ===== */
+.top{
+  background:linear-gradient(135deg,#0a3f3d 0%,#0e6f6b 55%,#12807b 100%);
+  color:#fff; padding:22px 0 26px; position:relative; overflow:hidden;
+}
+.top:after{
+  content:""; position:absolute; inset-inline-start:-60px; top:-70px;
+  width:240px; height:240px; border-radius:50%;
+  background:rgba(255,255,255,.07);
+}
+.top .wrap{padding-bottom:0; position:relative; z-index:1}
+#view-admin .sheet h3.blk:first-of-type{margin-top:14px}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+.brand .mark{
+  width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);
+  display:grid;place-items:center;font-size:15px;border:1px solid rgba(255,255,255,.25)
+}
+.brand small{display:block;font-weight:400;font-size:11.5px;opacity:.8;line-height:1.4}
+.cx{font-size:11px;opacity:.75;letter-spacing:1px}
+h1{font-size:23px;margin:16px 0 4px;line-height:1.5;font-weight:700}
+.sub{font-size:13.5px;opacity:.88;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.chip{
+  font-size:11.5px;padding:4px 10px;border-radius:999px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)
+}
+
+/* ===== Sections ===== */
+.sect{margin-top:26px}
+.sect-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sect-h h2{font-size:16px;margin:0;font-weight:700}
+.sect-h span{font-size:12px;color:var(--muted)}
+
+/* ===== Day cards ===== */
+.days{display:grid;gap:12px}
+.day{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;transition:.16s;
+}
+.day.ready{border-color:#bfe0dc}
+.day-head{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;
+  border-bottom:1px solid transparent;
+}
+.day.open .day-head{border-bottom-color:var(--line)}
+.day-no{
+  flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:#f1f5f8;
+  display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--ink2)
+}
+.day.ready .day-no{background:var(--teal-l);color:var(--teal-d)}
+.day-t{flex:1;min-width:0}
+.day-t b{display:block;font-size:15px;font-weight:700}
+.day-t span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.badge{
+  font-size:11px;padding:3px 9px;border-radius:999px;white-space:nowrap;
+  background:#f1f5f8;color:var(--muted);border:1px solid var(--line)
+}
+.badge.on{background:var(--teal-l);color:var(--teal-d);border-color:#bfe0dc;font-weight:600}
+.caret{color:var(--muted);font-size:12px;transition:.16s}
+.day.open .caret{transform:rotate(180deg)}
+.day-body{display:none;padding:6px 16px 14px}
+.day.open .day-body{display:block}
+.subj{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;flex-wrap:wrap;
+  border:1px solid var(--line);border-radius:11px;background:#fbfcfd;
+}
+.subj.ready{background:#fff;border-color:#bfe0dc;cursor:pointer}
+.subj.ready:hover{background:var(--teal-l)}
+.subj .nm{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.subj .tm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.subj .go{font-size:12px;color:var(--teal);font-weight:700}
+.subj.pending{opacity:.72}
+.subj.pending .go{color:var(--muted);font-weight:400}
+
+/* ===== Sheet ===== */
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 22px 26px}
+.sheet-head{border-bottom:2px solid var(--teal);padding-bottom:12px;margin-bottom:6px}
+.sheet-kicker{font-size:11.5px;color:var(--teal);font-weight:700;letter-spacing:.4px}
+.sheet h2{margin:4px 0 2px;font-size:21px}
+.sheet .meta{font-size:12.5px;color:var(--muted)}
+/* compact header when a sheet is open */
+body.sheet-view .top{padding:14px 0 16px}
+body.sheet-view .top h1,body.sheet-view .top .sub,body.sheet-view .top .chips{display:none}
+.note{
+  text-align:right;
+  background:var(--amber-l);border:1px solid #f0dcb4;border-radius:11px;
+  padding:10px 13px;font-size:12.8px;color:#7a5410;margin:14px 0 4px;line-height:1.7
+}
+h3.blk{
+  font-size:15.5px;margin:24px 0 10px;padding-inline-start:11px;
+  border-inline-start:4px solid var(--teal);line-height:1.5
+}
+h3.blk .n{color:var(--teal);font-size:12px;display:block;font-weight:700;letter-spacing:.5px}
+ul.b{margin:0;padding-inline-start:20px}
+ul.b li{margin:5px 0;font-size:14.6px}
+ul.b li b{color:var(--teal-d)}
+.k{color:var(--teal-d);font-weight:700}
+table{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:13.8px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top;line-height:1.65}
+th{background:#f4f8fa;font-weight:700;font-size:13px;color:var(--ink2)}
+td.term{font-weight:700;color:var(--teal-d);white-space:nowrap;background:#fbfdfd}
+tr:nth-child(even) td{background:#fcfdfe}
+tr:nth-child(even) td.term{background:#f8fbfb}
+.qa{border:1px solid var(--line);border-radius:11px;margin:9px 0;overflow:hidden}
+.qa .q{background:#f4f8fa;padding:9px 12px;font-weight:700;font-size:14px}
+.qa .a{padding:9px 12px;font-size:14px;border-top:1px solid var(--line)}
+.qa .a p{margin:0 0 6px}
+.qa .a p:last-child{margin:0}
+.warn{border:1px solid #f0c8c8;background:var(--red-l);border-radius:11px;padding:11px 14px;font-size:13.8px}
+.warn ol{margin:0;padding-inline-start:20px}
+.warn li{margin:4px 0}
+.ar{font-family:"Traditional Arabic","Amiri","Noto Naskh Arabic",serif;font-size:18px;line-height:2}
+.tas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.tas span{background:#f4f8fa;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px}
+.small{font-size:12.5px;color:var(--muted)}
+
+/* ===== Buttons ===== */
+.bar{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 0}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);border-radius:10px;padding:9px 15px;
+  font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;
+}
+.btn:hover{background:#f7fafb}
+.btn.pri{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn.pri:hover{background:var(--teal-d)}
+.hidden{display:none!important}
+.foot{margin-top:34px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.9}
+
+
+/* ===== auth / admin ===== */
+.cxbox{display:flex;align-items:center;gap:8px}
+.auth-who{font-size:11px;opacity:.85;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.mini{padding:5px 11px;font-size:12px;border-radius:8px}
+.btn.mini.on{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.4)}
+.wide{width:100%;justify-content:center;margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(10,30,30,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal-card{background:#fff;border-radius:16px;padding:34px 20px 20px;width:100%;max-width:360px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal-x{position:absolute;top:6px;left:12px;border:0;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #d7dde2;border-radius:10px;padding:11px 10px;font-family:inherit;font-size:14.5px;font-weight:700;color:#20313a;cursor:pointer;box-shadow:0 1px 2px rgba(16,40,50,.06)}
+.gbtn:hover{background:#f7fafb}
+.gbtn:active{transform:translateY(1px)}
+.orsep{display:flex;align-items:center;gap:10px;margin:12px 0 10px;color:var(--muted);font-size:12px}
+.orsep::before,.orsep::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-tabs{display:flex;gap:6px;margin-bottom:4px}
+.auth-tabs button{flex:1;border:1px solid var(--line);background:#f6f9fa;border-radius:10px;padding:8px;font-family:inherit;font-size:13.5px;cursor:pointer;color:var(--ink2)}
+.auth-tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+.in{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;margin-top:8px;background:#fbfcfd}
+.in:focus{outline:2px solid #bfe0dc;background:#fff}
+.auth-msg{font-size:12.5px;margin-top:10px;min-height:16px;color:var(--muted);line-height:1.6}
+.auth-msg.err{color:var(--red)}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row2 input{flex:1 1 140px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:13.5px;background:#fbfcfd}
+.ta{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:12.5px;direction:ltr;text-align:left;background:#fbfcfd}
+.rules{margin-top:18px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfd}
+.rules summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink2)}
+.rules pre{overflow:auto;direction:ltr;text-align:left;font-size:11.5px;line-height:1.6;margin:10px 0 0}
+
+.preview-banner{background:var(--amber-l);border:1px solid #f0dcb4;color:#7a5410;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:12px}
+/* ===== Sign-up / verification ===== */
+.sel{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;margin-top:8px;background:#fbfcfd;color:var(--ink)}
+.signup-only{display:none}
+#auth-modal[data-mode="signup"] .signup-only{display:block}
+.verify-box{display:none;text-align:center;padding:4px 0}
+.verify-box.on{display:block}
+.verify-box .big{font-size:30px;line-height:1;margin-bottom:10px}
+.verify-box h3{margin:0 0 6px;font-size:17px}
+.chip-warn{background:var(--amber-l);border:1px solid #f0dcb4;color:#7a5410;border-radius:999px;padding:5px 11px;font-size:11.5px;cursor:pointer;font-family:inherit}
+.phone-line{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);text-align:center}
+.phone-line a{color:var(--teal);font-size:12.5px;cursor:pointer;text-decoration:underline}
+.off{opacity:.55}
+.sw{display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}
+.sw input{width:16px;height:16px;accent-color:#0d6e63}
+.btn.danger{color:#a3271f;border-color:#e7c3bf;background:#fdf3f2}
+
+/* ===== Signature credit ===== */
+.credit .cr1,.credit .cr2{display:inline-block}
+.credit .cr2{unicode-bidi:isolate}
+.credit{text-align:center;font-size:12px;line-height:1.9;color:var(--muted);margin:26px auto 6px;padding-top:14px;border-top:1px solid var(--line);direction:rtl;letter-spacing:.2px}
+/* ===== Search ===== */
+.search-box{max-width:760px;margin:0 auto 18px}
+.srch-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.srch-item{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit}
+.srch-item b{display:block;font-size:14px;margin-bottom:3px}
+.srch-item span{display:block;font-size:12.5px;color:var(--muted);line-height:1.7}
+/* ===== Progress ===== */
+.prog{max-width:760px;margin:0 auto 16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.prog-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.prog-bar{height:9px;background:#eef2f3;border-radius:999px;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:linear-gradient(90deg,#0d6e63,#14a08f);border-radius:999px;transition:width .3s}
+/* ===== Countdown + done ===== */
+.cd,.day-t span.cd,.day-t .cd{display:inline-block!important;width:auto;margin-top:4px;font-size:11.5px;color:#0d6e63;background:#e8f5f2;border:1px solid #cbe8e1;border-radius:999px;padding:2px 9px}
+.cd-big{font-size:13px;padding:6px 14px}
+.subj{position:relative}
+.subj.done .nm{text-decoration:line-through;opacity:.75}
+.mini-done{flex:0 0 auto;font-family:inherit;font-size:11px;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:8px;padding:3px 8px;cursor:pointer}
+.mini-done:hover{background:#eef6f4}
+.levels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:900px;margin:0 auto 18px}
+.levels button{font-family:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:8px 15px;cursor:pointer}
+.levels button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+body.dark .levels button{background:#1b2627;color:#dbe6e6;border-color:#2d3b3c}
+body.dark .levels button.on{background:var(--teal);color:#fff}
+body.gated main>section{display:none!important}
+body.gated #auth-modal{display:flex!important;align-items:center;justify-content:center}
+body.gated #auth-modal .modal-x{display:none}
+body.gated .cxbox{visibility:hidden}
+body.gated .top .chips{display:none!important}
+body.gated .top .sub{opacity:.5}
+.extra-note{margin:8px 12px 2px;padding:6px 10px;border-radius:8px;background:#fff8e8;border:1px dashed #eddcb6;color:#7a5410}
+/* ===== Notes ===== */
+.notes-box{margin-top:22px;border-top:1px dashed var(--line);padding-top:14px}
+.notes-ta{min-height:110px;font-family:inherit;font-size:14px;direction:rtl;text-align:right}
+/* ===== Quiz cards ===== */
+.quiz-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 22px;min-height:220px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;box-shadow:0 6px 24px rgba(13,110,99,.07);margin:12px auto;max-width:760px}
+.quiz-card.open{background:#f4fbf9;border-color:#bfe0dc}
+.quiz-tag{font-size:11.5px;letter-spacing:.5px;color:#0d6e63;font-weight:700;margin-bottom:10px}
+.quiz-body{font-size:16px;line-height:1.95;font-weight:600}
+.quiz-hint{margin-top:14px;font-size:11.5px;color:var(--muted)}
+.quiz-nav{justify-content:center;max-width:760px;margin:0 auto}
+.quiz-nav .btn[disabled]{opacity:.4;cursor:default}
+/* ===== Dark mode ===== */
+body.dark{--bg:#101617;--ink:#e8eeee;--ink2:#c7d2d2;--muted:#8fa1a1;--line:#263233;--red:#ff8a80;--amber-l:#2a2416}
+body.dark .top{background:#0b1112}
+body.dark .day,body.dark .sheet,body.dark .prog,body.dark .srch-item,body.dark .quiz-card{background:#161e1f;border-color:#263233}
+body.dark .quiz-card.open{background:#132523;border-color:#1f4a44}
+body.dark th{background:#1b2627}
+body.dark tr:nth-child(even) td{background:#182122}
+body.dark .mini-done,body.dark .btn{background:#1b2627;color:#dbe6e6;border-color:#2d3b3c}
+body.dark .in,body.dark .sel,body.dark .ta{background:#131b1c;color:#e8eeee;border-color:#2d3b3c}
+body.dark .cd{background:#14302c;border-color:#255049;color:#7fdcc9}
+body.dark .badge,body.dark .badge.on{background:#14302c;border-color:#255049;color:#7fdcc9}
+body.dark .prog-bar{background:#1d292a}
+body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
+/* ===== Print: a single sheet, clean ===== */
+@media (max-width:560px){
+  table{font-size:12.7px}
+  th,td{padding:6px 7px}
+  td.term{white-space:normal}
+}
+@media print{
+  @page{size:A4;margin:14mm 13mm}
+  body{background:#fff;font-size:12.2px;line-height:1.6}
+  .top,.days,.sect-h,.bar,.foot,.no-print{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .sheet{border:0;box-shadow:none;padding:0;border-radius:0}
+  .sheet-head{border-bottom:1.5px solid #000;margin-bottom:8px}
+  h3.blk{border-inline-start:3px solid #000;margin:14px 0 6px;font-size:13.5px;break-after:avoid-page;page-break-after:avoid;break-inside:avoid}
+  thead{display:table-header-group}
+  .qa,.warn,.note{break-inside:avoid-page;page-break-inside:avoid}
+  h3.blk .n{color:#555}
+  table{font-size:11.6px}
+  th,td{padding:4px 6px}
+  tr,table,.qa,.note,.warn,ul.b li{break-inside:avoid}
+  .qa .q{background:#eee}
+  .note{background:#fff;border:1px solid #999;color:#000}
+  .warn{background:#fff;border:1px solid #999}
+  td.term,tr:nth-child(even) td{background:#fff!important}
+  .k,.sheet-kicker{color:#000}
+  a{color:#000}
+  body.dark{background:#fff;color:#000}
+  body.dark .sheet,body.dark .quiz-card{background:#fff;border-color:#999}
+  .credit{display:block!important;color:#000;border-top:1px solid #000;font-size:10.5px;margin-top:12px;padding-top:6px}
+}
+@media(max-width:560px){
+  .top .wrap{padding-inline:14px}
+  .brandrow{flex-wrap:wrap;gap:8px}
+  .cxbox{flex-wrap:wrap;justify-content:flex-start;width:100%;gap:6px}
+  .auth-who{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .cxbox .btn.mini{padding:5px 10px;font-size:11.5px}
+  .subj .nm{font-size:13.5px}
+  .subj .go{font-size:11px}
+  .subj .tm{font-size:11px}
+}
+.exam{max-width:760px;margin:0 auto}
+.exam-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.exam-kicker{font-size:12px;color:var(--teal);font-weight:700}
+.exam-clock{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;color:var(--teal);
+  background:var(--teal-l);border:1px solid #bfe0dc;border-radius:12px;padding:4px 12px;min-width:84px;text-align:center}
+.exam-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.exam-prog{flex:1;height:8px;background:#e9efee;border-radius:99px;overflow:hidden}
+.exam-prog span{display:block;height:100%;background:var(--teal);transition:width .2s}
+.exam-q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px;font-size:16px;line-height:2;margin:6px 0 14px}
+.exam-actions{justify-content:center}
+.exam-actions .btn{min-width:130px;justify-content:center;font-size:14.5px;padding:11px 18px}
+.exam-score{font-size:44px;font-weight:800;text-align:center;color:var(--teal);line-height:1.2;margin-top:6px}
+.exam-of{font-size:22px;font-weight:700;color:var(--muted);margin:0 6px}
+.exam-pct{font-size:15px;text-align:center;color:var(--muted)}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<meta name="theme-color" content="#0d6e63">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ليلة الامتحان">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand">
+        <div class="mark">م</div>
+        <div>
+          مراجعة ليلة الامتحان
+          <small>الصف الثاني الثانوي الأزهري · القسم الأدبي</small>
+        </div>
+      </div>
+      <div class="cxbox">
+        <span class="cx">CODE.X</span>
+        <span id="auth-who" class="auth-who"></span>
+        <button id="theme-btn" class="btn mini" onclick="cxToggleTheme()">ليلي</button>
+        <button id="settings-link" class="btn mini hidden" onclick="location.hash='#/settings'">الإعدادات</button>
+        <button id="admin-link" class="btn mini hidden" onclick="location.hash='#/admin'">لوحة التحكم</button>
+        <button id="auth-btn" class="btn mini" onclick="cxOpenAuth('signin')">دخول</button>
+      </div>
+    </div>
+    <h1>جدول امتحانات الفصل الدراسي الأول</h1>
+    <p class="sub">العام الدراسي ١٤٤٨ هـ / ٢٠٢٦ – ٢٠٢٧ م · تسع ليالٍ، ورقة مراجعة لكل مادة</p>
+    <div class="chips">
+      <div class="chip" id="chip-first">أول امتحان: —</div>
+      <div class="chip" id="chip-ready">الورق بيتجهز</div>
+      <div class="chip" id="countdown">…</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home">
+    <div class="search-box no-print">
+      <input id="search-input" class="in" type="search" placeholder="دوّر في كل الورق… (مثال: كفارة، صيغ المبالغة، آية ١٦٩)" oninput="cxSearch(this.value)">
+      <div id="search-results"></div>
+    </div>
+    <div id="level-picker" class="levels no-print"></div>
+    <div class="sect">
+      <div class="sect-h">
+        <h2>الجدول الرسمي</h2>
+        <span>اضغط على اليوم تشوف مواده</span>
+      </div>
+      <div class="days" id="days"></div>
+    </div>
+
+    <div id="notes"></div>
+
+    <div class="sect">
+      <div class="sect-h"><h2>إزاي تستخدمه</h2></div>
+      <div class="sheet" style="padding:18px 20px">
+        <ul class="b">
+          <li><b>كل يوم امتحان له كارت.</b> جواه مواده بمواعيدها، وكل مادة ورقة مراجعة مستقلة.</li>
+          <li><b>الورقة مكتوبة لليلة الامتحان</b>، مش شرح من الأول: تعريفات، نقاط سريعة، أسئلة متوقعة بإجاباتها، وأخطاء بتتكرر.</li>
+          <li><b>تطبع أي ورقة لوحدها PDF</b>: افتح المادة، اضغط «اطبع الورقة»، واختار «حفظ كـ PDF».</li>
+          <li><b>الورق بيتراجع على كتابك.</b> كل ورقة فيها سطر تنبيه فوق؛ المنهج مظبوط على خطة الأزهر الرسمية، لكن التفاصيل الصغيرة والصفحات تراجعها من كتابك.</li>
+          <li><b>المواد الجاية بتتضاف يوم بيوم</b> قبل امتحانها. الكارت اللي عليه «جاهز» فيه ورقة مقروءة، والباقي لسه.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DAY ============ -->
+  <section id="view-day" class="hidden"></section>
+
+  <!-- ============ SHEET ============ -->
+  <section id="view-sheet" class="hidden">
+    <div class="bar no-print">
+      <button class="btn" onclick="go('#/')">→ كل الأيام</button>
+      <button class="btn" id="btn-day">اليوم</button>
+      <button class="btn" id="btn-done" onclick="">علّم إنك خلصت</button>
+      <button class="btn pri" onclick="window.print()">اطبع الورقة PDF</button>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="view-quiz" class="hidden"></section>
+
+  <!-- ============ EXAM (تجريبي بمؤقت) ============ -->
+  <section id="view-exam" class="hidden"></section>
+
+  <!-- ============ ADMIN ============ -->
+  <section id="view-admin" class="hidden"></section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="view-settings" class="hidden"></section>
+
+  <!-- ============ AUTH MODAL ============ -->
+  <div id="auth-modal" class="modal hidden" data-mode="signin">
+    <div class="modal-card">
+      <button class="modal-x" onclick="cxCloseAuth()" aria-label="إغلاق">×</button>
+
+      <div id="auth-form">
+        <button class="gbtn" onclick="cxGoogleSignIn()">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.6-5.9c-2 1.4-4.7 2.4-7.6 2.4-6.4 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          <span>الدخول بحساب جوجل</span>
+        </button>
+        <div class="orsep"><span>أو</span></div>
+        <div class="auth-tabs">
+          <button id="tab-signin" class="on" onclick="cxAuthTab('signin')">دخول</button>
+          <button id="tab-signup" onclick="cxAuthTab('signup')">حساب جديد</button>
+        </div>
+        <p class="small" style="margin:6px 0 12px" id="auth-hint">ادخل بالبريد وكلمة السر.</p>
+        <div class="signup-only">
+          <input id="auth-name" class="in" type="text" placeholder="الاسم" autocomplete="name">
+        </div>
+        <input id="auth-email" class="in" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+        <input id="auth-pass" class="in" type="password" placeholder="كلمة السر (٦ حروف على الأقل)" autocomplete="current-password">
+        <div class="signup-only">
+          <input id="auth-phone" class="in" type="tel" placeholder="رقم الموبايل (مطلوب)" autocomplete="tel" dir="ltr">
+          <select id="auth-grade" class="sel" aria-label="الصف الدراسي"></select>
+        </div>
+        <button id="auth-submit" class="btn pri wide" onclick="cxSubmitAuth()">دخول</button>
+        <div id="auth-msg" class="auth-msg"></div>
+        <div class="bar" style="justify-content:center;gap:8px;margin-top:4px;flex-wrap:wrap">
+          <a class="small" style="cursor:pointer" onclick="cxForgotPass()">نسيت كلمة السر؟</a>
+          <span class="small" style="opacity:.35">·</span>
+          <a class="small" style="cursor:pointer" onclick="cxSendLink()">الدخول بلينك على الإيميل</a>
+        </div>
+        <div class="phone-line hidden" id="phone-line">
+          <a onclick="cxPhonePanel()">الدخول برقم الموبايل (كود SMS)</a>
+        </div>
+      </div>
+
+      <div id="auth-link" class="verify-box">
+        <div class="big"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#0d6e63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 6.5l9 6 9-6"/></svg></div>
+        <h3>شوف إيميلك</h3>
+        <p class="small" id="link-text" style="margin:0 0 12px"></p>
+        <input id="link-email" class="in" type="email" placeholder="البريد اللي اتبعتله اللينك" autocomplete="email">
+        <input id="link-paste" class="in" type="url" placeholder="الصق اللينك هنا لو محتاج" dir="ltr">
+        <button class="btn pri wide" style="margin-top:10px" onclick="cxCompleteLink()">كمّل الدخول</button>
+        <div id="link-msg" class="auth-msg"></div>
+      </div>
+
+      <div id="auth-grade-panel" class="verify-box">
+        <h3>خطوة واحدة بس</h3>
+        <p class="small" style="margin:0 0 10px">اختار صفك عشان نظبط الجدول والورق على منهجك.</p>
+        <select id="g-grade" class="sel" aria-label="الصف الدراسي"></select>
+        <button class="btn pri wide" style="margin-top:10px" onclick="cxGoogleSaveGrade()">حفظ وكمّل</button>
+        <div id="g-msg" class="auth-msg"></div>
+      </div>
+
+      <div id="auth-phone-panel" class="verify-box">
+        <h3>دخول برقم الموبايل</h3>
+        <p class="small" style="margin:0 0 10px">هيوصلك كود SMS على الرقم.</p>
+        <input id="phone-num" class="in" type="tel" placeholder="+20 1xxxxxxxxx" dir="ltr">
+        <button class="btn pri wide" style="margin-top:8px" onclick="cxPhoneSend()">ابعت الكود</button>
+        <input id="phone-code" class="in" type="text" inputmode="numeric" placeholder="الكود (٦ أرقام)" dir="ltr">
+        <button class="btn wide" style="margin-top:8px" onclick="cxPhoneVerify()">تأكيد الكود</button>
+        <div id="recaptcha"></div>
+        <div id="phone-msg" class="auth-msg"></div>
+        <div class="bar" style="justify-content:center;margin-top:8px">
+          <button class="btn" onclick="cxAuthTab('signin')">رجوع</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="credit"><span class="cr1">تصميم وتطوير — Eng.khaled mohamed</span><br><span class="cr2">CODE.X © ٢٠٢٦ – ٢٠٢٧</span></div>
+
+  <div class="foot">
+    <span id="support-line">الدعم</span><br>
+    تطبيق واحد، بيتفتح في أي متصفح ومن غير تثبيت · الأوراق اللي فتحتها بتفضل محفوظة على جهازك<br>
+    المنهج والجدول على خطة قطاع المعاهد الأزهرية ٢٠٢٦/٢٠٢٧
+  </div>
+</main>
+
+<script>
+/* ============================================================
+   CX CORE — الإعدادات والصفوف والذاكرة (من غير أي محتوى)
+   ------------------------------------------------------------
+   المحتوى (الجدول + الأوراق + بنوك الأسئلة) مش هنا خالص.
+   بييجي من Firestore: content/{gradeId} بعد تسجيل الدخول،
+   وبيتخزن نسخة على الجهاز عشان يفتح من غير نت بعد كده.
+   ============================================================ */
+var CX_CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyBBgtLWO2CFQZYP1MSv2cPAKg0JqcpJzvE",
+    authDomain: "applications-9327a.firebaseapp.com",
+    projectId: "applications-9327a",
+    storageBucket: "applications-9327a.firebasestorage.app",
+    messagingSenderId: "29116189833",
+    appId: "1:29116189833:web:ba2773a54745ebe9b94a58",
+    measurementId: "G-TSV42C9Q7G"
+  },
+  adminEmails: [],
+  auth: { verifyEmail: true, phoneEnabled: false, recaptchaSiteKey: "" },
+  grades: [
+    { id: "prep1", name: "الأول الإعدادي" },
+    { id: "prep2", name: "الثاني الإعدادي" },
+    { id: "prep3", name: "الثالث الإعدادي" },
+    { id: "sec1",  name: "الأول الثانوي — بكالوريا" },
+    { id: "sec2",  name: "الثاني الثانوي" }
+  ],
+  currentGrade: "sec2",
+  support: "01096840495",
+  appName: "مراجعة ليلة الامتحان",
+  version: "1.4"
+};
+
+/* المحتوى: هيكل فاضي، بيتملي من Firestore */
+/* إشارة الإيقاف: بتُقرأ من الجهاز قبل أي رسم، عشان الطالب الموقوف يشوف شاشته حتى من غير نت */
+window.__cxBlocked = false;
+try { if (localStorage.getItem("cx_blocked_uid")) window.__cxBlocked = true; } catch (e) {}
+
+var CX_CONTENT = {
+  meta: { title: "مراجعة ليلة الامتحان", grade: "", year: "", hijri: "", term: "" },
+  subjects: {},
+  days: [],
+  notes: [],
+  sheets: {},
+  levels: {},
+  gradeSheets: {}
+};
+
+var CX_LEVELS = {
+  prep1: { id: "prep1", name: "الأول الإعدادي", short: "١ إعدادي" },
+  prep2: { id: "prep2", name: "الثاني الإعدادي", short: "٢ إعدادي" },
+  prep3: { id: "prep3", name: "الثالث الإعدادي (الشهادة الإعدادية)", short: "٣ إعدادي" },
+  sec1:  { id: "sec1",  name: "الأول الثانوي — بكالوريا", short: "١ ثانوي" },
+  sec2:  { id: "sec2",  name: "الثاني الثانوي (أدبي)", short: "٢ ثانوي أدبي" }
+};
+CX_CONTENT.levels = CX_LEVELS;
+
+var CXStore = (function () {
+  var KEY = "cx-study-v1";
+  var CKEY = "cx_content_v1_";
+  var mem = null;
+
+  function load() {
+    if (mem) return mem;
+    try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; }
+    catch (e) { mem = {}; }
+    return mem;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(mem || {})); } catch (e) {}
+  }
+  function sheetMap() {
+    var g = (CX_CONTENT.gradeSheets || {})[CX_CONFIG.currentGrade || "sec2"];
+    return g || {};
+  }
+  function readCache(grade) {
+    try {
+      var raw = localStorage.getItem(CKEY + grade);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function writeCache(grade, data) {
+    try { localStorage.setItem(CKEY + grade, JSON.stringify(data)); } catch (e) {}
+  }
+  function applyPayload(grade, data) {
+    if (!data) return false;
+    CX_CONTENT.gradeSheets[grade] = data.sheets || {};
+    if (grade === (CX_CONFIG.currentGrade || "sec2")) {
+      CX_CONTENT.meta = data.meta || CX_CONTENT.meta;
+      CX_CONTENT.subjects = data.subjects || {};
+      CX_CONTENT.days = data.days || [];
+      CX_CONTENT.notes = data.notes || [];
+      CX_CONTENT.needsBook = data.needsBook || [];
+    }
+    return true;
+  }
+
+  return {
+    mode: function () { return CX_CONFIG.firebase ? "firebase" : "local"; },
+    getLevels: function () { return CX_CONTENT.levels || {}; },
+    currentLevel: function () { return CX_CONFIG.currentGrade || "sec2"; },
+    setLevel: function (id) {
+      var lv = (CX_CONTENT.levels || {})[id];
+      if (!lv) return false;
+      CX_CONFIG.currentGrade = id;
+      var cached = readCache(id);
+      if (cached) { applyPayload(id, cached); }
+      else {
+        CX_CONTENT.meta = { title: "مراجعة ليلة الامتحان", grade: "", year: "", hijri: "", term: "" };
+        CX_CONTENT.subjects = {};
+        CX_CONTENT.days = [];
+        CX_CONTENT.notes = [];
+      }
+      try { localStorage.setItem("cx_level", id); } catch (e) {}
+      return true;
+    },
+    savedLevel: function () {
+      try { return localStorage.getItem("cx_level") || ""; } catch (e) { return ""; }
+    },
+    loadPayload: function (grade, data, fromCache) {
+      if (!data) return false;
+      if (!fromCache) writeCache(grade, data);
+      return applyPayload(grade, data);
+    },
+    cachedPayload: function (grade) { return readCache(grade); },
+    hasContent: function (grade) { return Object.keys(((CX_CONTENT.gradeSheets || {})[grade || CX_CONFIG.currentGrade]) || {}).length > 0; },
+    getMeta: function () { return CX_CONTENT.meta; },
+    getNotes: function () { return CX_CONTENT.notes || []; },
+    getSubjects: function () { return CX_CONTENT.subjects; },
+    getSubject: function (id) { return CX_CONTENT.subjects[id] || null; },
+    getDays: function () { return CX_CONTENT.days || []; },
+    getSheet: function (id) { return sheetMap()[id] || null; },
+    hasSheet: function (id) { return !!sheetMap()[id]; },
+    getProgress: function () { return load().progress || {}; },
+    setProgress: function (id, done) {
+      var s = load();
+      s.progress = s.progress || {};
+      s.progress[id] = !!done;
+      save();
+    },
+    getNote: function (id) { return (load().notes || {})[id] || ""; },
+    setNote: function (id, txt) {
+      var s = load();
+      s.notes = s.notes || {};
+      s.notes[id] = String(txt || "");
+      save();
+    },
+    allNotes: function () { return load().notes || {}; },
+    mergeRemote: function (remote) {
+      if (!remote) return;
+      var s = load();
+      if (remote.progress) s.progress = remote.progress;
+      if (remote.notes) s.notes = remote.notes;
+      save();
+    }
+  };
+})();
+/* ============================================================
+   محتوى الصفوف — بيتملي من Firestore وقت التشغيل
+   ============================================================ */
+CX_CONTENT.gradeSheets = CX_CONTENT.gradeSheets || {};
+CX_CONTENT.sheets = CX_CONTENT.gradeSheets[CX_CONFIG.currentGrade] || {};
+
+window.cxSheetsFor = function (grade) {
+  return (CX_CONTENT.gradeSheets || {})[grade || CX_CONFIG.currentGrade] || {};
+};
+/* ============================================================
+   الرسم والتنقّل — مفيش أي محتوى مكتوب هنا، كله من CXStore
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var elDays   = document.getElementById("days");
+  var viewHome = document.getElementById("view-home");
+  var viewDay  = document.getElementById("view-day");
+  var viewSheet= document.getElementById("view-sheet");
+  var viewAdmin= document.getElementById("view-admin");
+  var viewSettings = document.getElementById("view-settings");
+  var viewQuiz = document.getElementById("view-quiz");
+  var viewExam = document.getElementById("view-exam");
+  var elSheet  = document.getElementById("sheet");
+  var btnDay   = document.getElementById("btn-day");
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function rich(s) { return String(s); }
+
+  function ar(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩";
+    return String(n).replace(/[0-9]/g, function (x) { return d[+x]; });
+  }
+  function arPlural(n, f) {
+    if (n === 1) return f.one;
+    if (n === 2) return f.two;
+    if (n >= 3 && n <= 10) return ar(n) + " " + f.few;
+    return ar(n) + " " + f.many;
+  }
+  var W_DAY = { one: "يوم", two: "يومين", few: "أيام", many: "يومًا" };
+  var W_HOUR = { one: "ساعة", two: "ساعتين", few: "ساعات", many: "ساعة" };
+  var W_MIN = { one: "دقيقة", two: "دقيقتين", few: "دقايق", many: "دقيقة" };
+  var W_SHEET = { one: "ورقة", two: "ورقتين", few: "ورقات", many: "ورقة" };
+  function countWord(n) {
+    if (n === 1) return "مادة واحدة";
+    if (n === 2) return "مادتين";
+    return ar(n) + " مواد";
+  }
+  function subjectName(id) {
+    var s = CXStore.getSubject(id);
+    return s ? s.name : id;
+  }
+  function subjectTag(id) {
+    var s = CXStore.getSubject(id);
+    return s && s.tag ? s.tag : "";
+  }
+  function plain(s) {
+    return String(s || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  /* ---------- العدّاد ---------- */
+  function examTarget(iso) { return new Date(iso + "T09:00:00"); }
+  function countdownFor(iso) {
+    if (!iso) return "";
+    var diff = examTarget(iso) - new Date();
+    if (isNaN(diff)) return "";
+    if (diff <= 0) {
+      if (diff > -7200000) return "الامتحان شغال دلوقتي";
+      return "خلص";
+    }
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor((diff % 86400000) / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    if (d >= 2) return "باقي " + arPlural(d, W_DAY) + " و" + arPlural(h, W_HOUR);
+    if (d === 1) return "باقي يوم و" + arPlural(h, W_HOUR);
+    if (h >= 1) return "باقي " + arPlural(h, W_HOUR) + " و" + arPlural(m, W_MIN);
+    return "باقي " + arPlural(m, W_MIN);
+  }
+  function refreshCountdowns() {
+    var els = document.querySelectorAll("[data-iso]");
+    for (var i = 0; i < els.length; i++) {
+      els[i].textContent = countdownFor(els[i].getAttribute("data-iso"));
+    }
+  }
+
+  /* ---------- التقدّم ---------- */
+  function doneMap() { return CXStore.getProgress(); }
+  function totalSheets() {
+    var n = 0;
+    var subs = CXStore.getSubjects();
+    Object.keys(subs).forEach(function (id) { if (CXStore.hasSheet(id)) n++; });
+    return n;
+  }
+  function doneCount() {
+    var p = doneMap(), n = 0;
+    Object.keys(p).forEach(function (id) { if (p[id] && CXStore.hasSheet(id)) n++; });
+    return n;
+  }
+  window.cxToggleDone = function (id, ev) {
+    if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+    var p = doneMap();
+    CXStore.setProgress(id, !p[id]);
+    if (window.cxSyncLocalToRemote) window.cxSyncLocalToRemote();
+    route();
+  };
+
+  /* ---------- الوضع الليلي ---------- */
+  function applyTheme() {
+    var t = "light";
+    try { t = localStorage.getItem("cx_theme") || "light"; } catch (e) {}
+    if (/dark=1/.test(location.search)) t = "dark";
+    document.body.classList.toggle("dark", t === "dark");
+    var b = document.getElementById("theme-btn");
+    if (b) b.textContent = t === "dark" ? "نهاري" : "ليلي";
+  }
+  window.cxToggleTheme = function () {
+    var dark = !document.body.classList.contains("dark");
+    try { localStorage.setItem("cx_theme", dark ? "dark" : "light"); } catch (e) {}
+    applyTheme();
+  };
+
+  /* ---------- البحث ---------- */
+  function searchSheets(q) {
+    q = plain(q).toLowerCase();
+    if (!q || q.length < 2) return [];
+    var out = [];
+    var subs = CXStore.getSubjects();
+    Object.keys(subs).forEach(function (id) {
+      var sh = CXStore.getSheet(id);
+      if (!sh) return;
+      var parts = [sh.title, sh.meta, sh.note];
+      (sh.blocks || []).forEach(function (b) {
+        parts.push(b.h);
+        (b.items || []).forEach(function (it) { parts.push(typeof it === "string" ? it : (it.q + " " + it.a)); });
+        (b.rows || []).forEach(function (r) { parts.push(r.join(" ")); });
+        (b.head || []).forEach(function (c) { parts.push(c); });
+        if (b.foot) parts.push(b.foot);
+      });
+      var hay = plain(parts.join(" ")).toLowerCase();
+      var idx = hay.indexOf(q);
+      if (idx !== -1) {
+        var full = plain(parts.join(" "));
+        var start = Math.max(0, idx - 60);
+        if (start > 0) {
+          var sp = full.indexOf(" ", start);
+          if (sp !== -1 && sp < idx) start = sp + 1;
+        }
+        var end = Math.min(full.length, start + 160);
+        if (end < full.length) {
+          var sp2 = full.lastIndexOf(" ", end);
+          if (sp2 > start + 40) end = sp2;
+        }
+        out.push({
+          id: id, name: subs[id].name,
+          snip: (start > 0 ? "… " : "") + full.slice(start, end) + (end < full.length ? " …" : "")
+        });
+      }
+    });
+    return out;
+  }
+  window.cxSearch = function (v) {
+    var box = document.getElementById("search-results");
+    if (!box) return;
+    var res = searchSheets(v);
+    if (!v || v.trim().length < 2) { box.innerHTML = ""; return; }
+    if (!res.length) { box.innerHTML = '<p class="small">مفيش نتيجة في الورق الموجود. جرّب كلمة تانية.</p>'; return; }
+    var h = '<div class="srch-list">';
+    res.forEach(function (r) {
+      h += '<a class="srch-item" href="#/s/' + r.id + '"><b>' + esc(r.name) + '</b><span>' + esc(r.snip) + '…</span></a>';
+    });
+    h += '</div>';
+    box.innerHTML = h;
+  };
+
+  /* ---------- الرئيسية ---------- */
+  function renderLevels() {
+    var host = document.getElementById("level-picker");
+    if (!host) return;
+    var levels = CXStore.getLevels();
+    var cur = CXStore.currentLevel();
+    var order = ["prep1", "prep2", "prep3", "sec1", "sec2"];
+    var h = "";
+    order.forEach(function (id) {
+      var lv = levels[id];
+      if (!lv) return;
+      h += '<button class="' + (id === cur ? "on" : "") + '" onclick="cxSetLevel(\'' + id + '\')">' + esc(lv.name) + '</button>';
+    });
+    host.innerHTML = h;
+  }
+  window.cxSetLevel = function (id) {
+    if (!CXStore.setLevel(id)) return;
+    location.hash = "#/";
+    renderLevels();
+    renderHome();
+    refreshCountdowns();
+    countdown();
+    window.__cxContentState = CXStore.hasContent(id) ? "ok" : "loading";
+    if (!CXStore.hasContent(id) && window.cxLoadContent) {
+      window.cxLoadContent(id).then(function () { renderHome(); refreshCountdowns(); });
+    } else if (window.cxRenderContentState) {
+      window.cxRenderContentState();
+    }
+  };
+
+  function needsBook(id) {
+    var nb = (CX_CONTENT && CX_CONTENT.needsBook) || [];
+    return nb.indexOf(id) > -1;
+  }
+
+  function renderHome() {
+    renderLevels();
+    var bs = document.querySelector(".brand small");
+    /* حالات تحميل المحتوى من السحابة */
+    var blockedNow = !!(window.CX_FB && CX_FB.user) || !!window.__cxBlockingNow;
+    if (blockedNow && (window.__cxBlocked || (window.cxIsBlockedCached && window.cxIsBlockedCached()))) {
+      window.__cxBlocked = true;
+      window.__cxContentState = "blocked";
+      if (window.cxPurgeContent) window.cxPurgeContent();
+      var lv = document.getElementById("level-picker");
+      if (lv) lv.innerHTML = "";
+      var subB = document.querySelector(".sub");
+      if (subB) subB.textContent = "العام الدراسي ١٤٤٨ هـ / ٢٠٢٦ – ٢٠٢٧ م";
+      var bsB = document.querySelector(".brand small");
+      if (bsB) bsB.textContent = "";
+      var sr2 = document.getElementById("search-results");
+      if (sr2) sr2.innerHTML = "";
+      ["chip-first", "chip-ready", "countdown"].forEach(function (id) {
+        var c = document.getElementById(id);
+        if (c) c.textContent = "—";
+      });
+      elDays.innerHTML = '<div class="sheet" style="text-align:center;padding:34px 22px">' +
+        '<div style="font-size:34px;line-height:1;margin-bottom:10px">🔒</div>' +
+        '<h2 style="margin:0 0 8px">حسابك متوقف</h2>' +
+        '<p class="small" style="margin:0 auto 12px;max-width:520px">حسابك متوقف، كلّم مستر خالد.</p>' +
+        '<p style="margin:0;font-size:18px;font-weight:700" dir="ltr">' + esc(CX_CONFIG.support || "") + '</p></div>';
+      var nbz = document.getElementById("notes");
+      if (nbz) nbz.innerHTML = "";
+      return;
+    }
+
+    var readySheets = (window.cxSheetsFor ? Object.keys(window.cxSheetsFor(CX_CONFIG.currentGrade)) : []);
+    var cst = window.__cxContentState || "ok";
+    if (cst !== "ok" && cst !== "empty" && !readySheets.length) {
+      var cmsg = "", ctitle = "", cicon = "";
+      if (cst === "loading") { cicon = "⏳"; ctitle = "بنجهز أوراقك…"; cmsg = "بنتأكد من حسابك وبننزّل جدول صفك وورقه."; }
+      else if (cst === "error") { cicon = "📡"; ctitle = "مفيش نت"; cmsg = "مش قادرين ننزّل ورق صفك دلوقتي. اتأكد من الاتصال وجرّب تاني."; }
+      else { cicon = "🔒"; ctitle = "سجّل دخولك"; cmsg = "الورق بيتفتح بعد تسجيل الدخول."; }
+      var btn = (cst === "error") ? '<div class="bar" style="justify-content:center;margin-top:14px"><button class="btn pri" onclick="cxRetryContent()">جرّب تاني</button></div>' : "";
+      elDays.innerHTML = '<div class="sheet" style="text-align:center;padding:34px 22px">' +
+        '<div style="font-size:34px;line-height:1;margin-bottom:10px">' + cicon + '</div>' +
+        '<h2 style="margin:0 0 8px">' + ctitle + '</h2>' +
+        '<p class="small" style="margin:0 auto;max-width:520px">' + cmsg + '</p>' + btn + '</div>';
+      var nbx = document.getElementById("notes");
+      if (nbx) nbx.innerHTML = "";
+      return;
+    }
+
+    /* صف لسه من غير ورق: يظهر «قريباً» بدل جدول فاضي */
+    if (!readySheets.length) {
+      elDays.innerHTML = '<div class="sheet" style="text-align:center;padding:34px 22px">' +
+        '<div style="font-size:34px;line-height:1;margin-bottom:10px">⏳</div>' +
+        '<h2 style="margin:0 0 8px">' + esc(CXStore.getLevels()[CX_CONFIG.currentGrade] ? CXStore.getLevels()[CX_CONFIG.currentGrade].name : "") + ' — قريباً</h2>' +
+        '<p class="small" style="margin:0 auto;max-width:520px">ورق المراجعة وبنوك الأسئلة للصف ده لسه بيتجهزوا. جدول الامتحانات الرسمي محفوظ عندنا وبيظهر أول ما الورق ينزل. متقلقش، مش هيفوتك حاجة.</p>' +
+        '</div>';
+      if (bs && CX_CONTENT.meta && CX_CONTENT.meta.grade) bs.textContent = CX_CONTENT.meta.grade;
+      try { countdown(); refreshCountdowns(); } catch (e) {}
+      var nb0 = document.getElementById("notes");
+      if (nb0) {
+        var nt = CXStore.getNotes();
+        nb0.innerHTML = nt.length ? ('<div class="sect"><div class="sect-h"><h2>ملاحظات الجدول الرسمي</h2></div><div class="sheet" style="padding:14px 18px"><ul class="b">' + nt.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div></div>') : "";
+      }
+      return;
+    }
+    if (bs && CX_CONTENT.meta && CX_CONTENT.meta.grade) bs.textContent = CX_CONTENT.meta.grade;
+    var days = CXStore.getDays();
+    var html = "";
+    var total = totalSheets(), done = doneCount();
+    if (total) {
+      var pct = Math.round(done * 100 / total);
+      html += '<div class="prog no-print"><div class="prog-top"><b>تقدّمك</b>' +
+        '<span>خلصت ' + ar(done) + ' من ' + ar(total) + ' ورقة · باقي ' + arPlural(total - done, W_SHEET) + '</span></div>' +
+        '<div class="prog-bar"><i style="width:' + pct + '%"></i></div></div>';
+    }
+    days.forEach(function (d) {
+      var readyCount = d.slots.filter(function (s) { return CXStore.hasSheet(s.subject); }).length;
+      var isReady = readyCount > 0;
+      var open = location.hash === "#/d/" + d.n ? " open" : "";
+      var doneHere = d.slots.filter(function (s) { return doneMap()[s.subject]; }).length;
+
+      html += '<div class="day' + (isReady ? " ready" : "") + open + '" data-day="' + d.n + '">';
+      html += '  <div class="day-head" onclick="__toggleDay(' + d.n + ')">';
+      html += '    <div class="day-no">' + ar(d.n) + '</div>';
+      html += '    <div class="day-t"><b>' + esc(d.wd) + '، ' + esc(d.date) + '</b>';
+      html += '      <span>' + esc(CX_CONTENT.meta.hijri) + ' — ' + countWord(d.slots.length) + '</span>';
+      html += '      <span class="cd" data-iso="' + esc(d.iso || "") + '">' + countdownFor(d.iso) + '</span></div>';
+      html += '    <div class="badge' + (isReady ? " on" : "") + '">' + (isReady ? "ورق جاهز" : "قريباً") + '</div>';
+      html += '    <div class="caret">▾</div>';
+      html += '  </div>';
+      html += '  <div class="day-body">';
+      if (doneHere) html += '<div class="small" style="margin:0 12px 6px">خلصت ' + ar(doneHere) + ' من ' + ar(d.slots.length) + ' في اليوم ده</div>';
+      d.slots.forEach(function (s) {
+        var ready = CXStore.hasSheet(s.subject);
+        var isDone = !!doneMap()[s.subject];
+        var nbk = (!ready && needsBook(s.subject));
+        html += '<div class="subj ' + (ready ? "ready" : "pending") + (isDone ? " done" : "") + (nbk ? " needsbook" : "") + '"' +
+                (ready ? ' onclick="location.hash=\'#/s/' + s.subject + '\'"' : '') + '>';
+        html += '  <div class="nm">' + esc(subjectName(s.subject)) + '</div>';
+        html += '  <div class="tm">' + esc(s.time) + '</div>';
+        html += '  <div class="go">' + (ready ? (isDone ? "خلصتها ✓" : "افتح الورقة ←") : (nbk ? "الورقة دي محتاجة كتابك — ابعت صورة الفهرس" : "لسه")) + '</div>';
+        if (ready) html += '  <button class="mini-done no-print" onclick="cxToggleDone(\'' + s.subject + '\', event)">' + (isDone ? "رجّع" : "تم") + '</button>';
+        html += '</div>';
+        if (subjectTag(s.subject)) {
+          html += '<div class="small" style="margin:-4px 12px 2px">(' + esc(subjectTag(s.subject)) + ')</div>';
+        }
+      });
+      if (d.extra && d.extra.length) {
+        html += '  <div class="small extra-note">* للمعاهد النموذجية والخاصة: ' +
+          d.extra.map(function (x) { return esc(subjectName(x.subject)) + ' ' + esc(x.time); }).join(' · ') + '</div>';
+      }
+      html += '  </div>';
+      html += '</div>';
+    });
+    elDays.innerHTML = html;
+    try { countdown(); refreshCountdowns(); } catch (e) {}
+
+    var nb = document.getElementById("notes");
+    if (nb) {
+      var notes = CXStore.getNotes();
+      if (!notes.length) { nb.innerHTML = ""; }
+      else {
+        var nh = '<div class="sect"><div class="sect-h"><h2>ملاحظات الجدول الرسمي</h2></div><div class="sheet" style="padding:14px 18px"><ul class="b">';
+        notes.forEach(function (n) { nh += "<li>" + esc(n) + "</li>"; });
+        nh += "</ul></div></div>";
+        nb.innerHTML = nh;
+      }
+    }
+  }
+
+  window.cxRenderContentState = function () {
+    try { renderHome(); } catch (e) {}
+  };
+
+  window.__toggleDay = function (n) {
+    var next = (location.hash === "#/d/" + n) ? "#/" : "#/d/" + n;
+    location.hash = next;
+  };
+
+  /* ---------- صفحة اليوم ---------- */
+  function renderDay(n) {
+    var d = null;
+    CXStore.getDays().forEach(function (x) { if (x.n === n) d = x; });
+    if (!d) { location.hash = "#/"; return; }
+    var html = '<div class="sect"><div class="sect-h"><h2>' + esc(d.wd) + '، ' + esc(d.date) + '</h2>' +
+               '<span>' + esc(CX_CONTENT.meta.hijri) + '</span></div>' +
+               '<div class="bar no-print"><span class="cd cd-big" data-iso="' + esc(d.iso || "") + '">' + countdownFor(d.iso) + '</span></div>' +
+               '<div class="days"><div class="day ready open">' +
+               '<div class="day-body" style="display:block;padding-top:14px">';
+    d.slots.forEach(function (s) {
+      var ready = CXStore.hasSheet(s.subject);
+      var isDone = !!doneMap()[s.subject];
+      html += '<div class="subj ' + (ready ? "ready" : "pending") + (isDone ? " done" : "") + '"' +
+              (ready ? ' onclick="location.hash=\'#/s/' + s.subject + '\'"' : '') + '>' +
+              '<div class="nm">' + esc(subjectName(s.subject)) + '</div>' +
+              '<div class="tm">' + esc(s.time) + '</div>' +
+              '<div class="go">' + (ready ? (isDone ? "خلصتها ✓" : "افتح الورقة ←") : "لسه") + '</div>';
+      if (ready) html += '<button class="mini-done no-print" onclick="cxToggleDone(\'' + s.subject + '\', event)">' + (isDone ? "رجّع" : "تم") + '</button>';
+      html += '</div>';
+    });
+    if (d.extra && d.extra.length) {
+      html += '<p class="small extra-note">* للمعاهد النموذجية والخاصة فقط: ' +
+        d.extra.map(function (x) { return esc(subjectName(x.subject)) + ' ' + esc(x.time); }).join(' · ') + '</p>';
+    }
+    html += '</div></div></div></div><div class="bar"><button class="btn" onclick="location.hash=\'#/\'">→ كل الأيام</button></div>';
+    viewDay.innerHTML = html;
+  }
+
+  /* ---------- الورقة ---------- */
+  function blockHTML(b) {
+    var h = "";
+    h += '<h3 class="blk">' + (b.n ? '<span class="n">' + esc(b.n) + '</span>' : '') + esc(b.h) + '</h3>';
+    if (b.intro) h += '<p style="margin:0 0 8px;font-size:14.4px">' + rich(b.intro) + '</p>';
+
+    if (b.kind === "list") {
+      h += '<ul class="b">';
+      b.items.forEach(function (it) { h += '<li>' + rich(it) + '</li>'; });
+      h += '</ul>';
+    }
+    else if (b.kind === "defs") {
+      h += '<table><tbody>';
+      b.rows.forEach(function (r) {
+        h += '<tr><td class="term">' + rich(r[0]) + '</td><td>' + rich(r[1]) + '</td></tr>';
+      });
+      h += '</tbody></table>';
+      if (b.foot) h += '<p class="small" style="margin:8px 0 0">' + rich(b.foot) + '</p>';
+    }
+    else if (b.kind === "table") {
+      h += '<table><thead><tr>';
+      b.head.forEach(function (c) { h += '<th>' + rich(c) + '</th>'; });
+      h += '</tr></thead><tbody>';
+      b.rows.forEach(function (row) {
+        h += '<tr>';
+        row.forEach(function (c, i) { h += '<td' + (i === 0 ? ' class="term"' : '') + '>' + rich(c) + '</td>'; });
+        h += '</tr>';
+      });
+      h += '</tbody></table>';
+      if (b.foot) h += '<p class="small" style="margin:8px 0 0">' + rich(b.foot) + '</p>';
+    }
+    else if (b.kind === "qa") {
+      b.items.forEach(function (it) {
+        h += '<div class="qa"><div class="q">' + rich(it.q) + '</div><div class="a"><p>' + rich(it.a) + '</p></div></div>';
+      });
+    }
+    else if (b.kind === "warn") {
+      h += '<div class="warn"><ol>';
+      b.items.forEach(function (it) { h += '<li>' + rich(it) + '</li>'; });
+      h += '</ol></div>';
+    }
+    return h;
+  }
+
+  function qaCount(sh) {
+    var n = 0;
+    (sh.blocks || []).forEach(function (b) { if (b.kind === "qa") n += (b.items || []).length; });
+    return n;
+  }
+
+  function renderSheet(id) {
+    var sh = CXStore.getSheet(id);
+    if (!sh) { location.hash = "#/"; return; }
+    var isDone = !!doneMap()[id];
+    var h = "";
+    h += '<div class="sheet-head">';
+    h += '  <div class="sheet-kicker">' + esc(sh.kicker || "ورقة مراجعة") + '</div>';
+    h += '  <h2>' + esc(sh.title) + '</h2>';
+    h += '  <div class="meta">' + esc(sh.meta) + '</div>';
+    h += '</div>';
+    if (sh.note) h += '<div class="note">' + rich(sh.note) + '</div>';
+    sh.blocks.forEach(function (b) { h += blockHTML(b); });
+
+    var qn = qaCount(sh);
+    if (qn) {
+      var last = (window.cxLastScore ? window.cxLastScore(id) : null);
+      var lastTxt = last ? ('<span class="small" style="margin-inline-start:10px">آخر نتيجة: ' +
+        ar(last.score) + ' من ' + ar(last.total) + '</span>') : '';
+      h += '<div class="bar no-print" style="margin-top:16px">' +
+           '<button class="btn pri" onclick="location.hash=\'#/quiz/' + id + '\'">امتحن نفسك — ' + ar(qn) + ' كارت</button>' +
+           '<button class="btn" onclick="location.hash=\'#/exam/' + id + '\'">امتحان تجريبي بمؤقت</button>' +
+           lastTxt + '</div>';
+    }
+    h += '<div class="notes-box no-print">' +
+         '<h3 class="blk">ملاحظاتي على الورقة</h3>' +
+         '<textarea id="sheet-note" class="ta notes-ta" placeholder="اكتب هنا أي حاجة عايز تفتكرها… بتتحفظ لوحدها"></textarea>' +
+         '<div class="small" id="note-msg"></div></div>';
+
+    elSheet.innerHTML = h;
+
+    var ta = document.getElementById("sheet-note");
+    if (ta) {
+      ta.value = CXStore.getNote(id);
+      ta.oninput = function () {
+        CXStore.setNote(id, ta.value);
+        if (window.cxSyncLocalToRemote) window.cxSyncLocalToRemote();
+        var m = document.getElementById("note-msg");
+        if (m) { m.textContent = "اتحفظت"; }
+      };
+    }
+
+    var btnDone = document.getElementById("btn-done");
+    if (btnDone) {
+      btnDone.textContent = isDone ? "خلصتها ✓" : "علّم إنك خلصت";
+      btnDone.classList.toggle("pri", !isDone);
+      btnDone.onclick = function () { cxToggleDone(id); };
+    }
+    document.title = sh.title + " — مراجعة ليلة الامتحان";
+
+    btnDay.onclick = function () {
+      var dayNo = 1;
+      CXStore.getDays().forEach(function (d) {
+        d.slots.forEach(function (s) { if (s.subject === id) dayNo = d.n; });
+      });
+      location.hash = "#/d/" + dayNo;
+    };
+  }
+
+  /* ---------- كروت الامتحان ---------- */
+  var quizState = { id: null, cards: [], i: 0, open: false };
+
+  function renderQuiz(id) {
+    var sh = CXStore.getSheet(id);
+    if (!sh) { location.hash = "#/"; return; }
+    if (quizState.id !== id) {
+      var cards = [];
+      (sh.blocks || []).forEach(function (b) {
+        if (b.kind === "qa") (b.items || []).forEach(function (it) { cards.push({ q: it.q, a: it.a }); });
+      });
+      quizState = { id: id, cards: cards, i: 0, open: false };
+    }
+    if (!quizState.cards.length) {
+      viewQuiz.innerHTML = '<div class="sheet"><p class="small">الورقة دي مفيهاش أسئلة متوقعة لسه.</p>' +
+        '<div class="bar"><button class="btn" onclick="location.hash=\'#/s/' + id + '\'">→ رجوع للورقة</button></div></div>';
+      return;
+    }
+    var c = quizState.cards[quizState.i];
+    var h = "";
+    h += '<div class="bar no-print">';
+    h += '  <button class="btn" onclick="location.hash=\'#/s/' + id + '\'">→ الورقة</button>';
+    h += '  <span class="small">كارت ' + ar(quizState.i + 1) + ' من ' + ar(quizState.cards.length) + ' · ' + esc(sh.title) + '</span>';
+    h += '</div>';
+    h += '<div class="quiz-card' + (quizState.open ? " open" : "") + '" onclick="cxQuizFlip()">';
+    h += '  <div class="quiz-tag">' + (quizState.open ? "الإجابة" : "السؤال") + '</div>';
+    h += '  <div class="quiz-body">' + (quizState.open ? rich(c.a) : rich(c.q)) + '</div>';
+    h += '  <div class="quiz-hint no-print">' + (quizState.open ? "اضغط تشوف السؤال تاني" : "اضغط تشوف الإجابة") + '</div>';
+    h += '</div>';
+    h += '<div class="bar no-print quiz-nav">';
+    h += '  <button class="btn" onclick="cxQuizMove(-1)"' + (quizState.i === 0 ? " disabled" : "") + '>→ السابق</button>';
+    h += '  <button class="btn pri" onclick="cxQuizFlip()">' + (quizState.open ? "اقفل الإجابة" : "اكشف الإجابة") + '</button>';
+    h += '  <button class="btn" onclick="cxQuizMove(1)"' + (quizState.i >= quizState.cards.length - 1 ? " disabled" : "") + '>التالي ←</button>';
+    h += '</div>';
+    h += '<p class="small no-print" style="text-align:center">حاول تجاوب بصوت عالي قبل ما تكشف، ولو غلط ارجع للورقة.</p>';
+    viewQuiz.innerHTML = h;
+    document.title = "امتحن نفسك — " + sh.title;
+  }
+  window.cxQuizFlip = function () { quizState.open = !quizState.open; renderQuiz(quizState.id); };
+  window.cxQuizMove = function (d) {
+    var n = quizState.i + d;
+    if (n < 0 || n >= quizState.cards.length) return;
+    quizState.i = n; quizState.open = false; renderQuiz(quizState.id);
+  };
+
+  /* ---------- الراوتر ---------- */
+  function gateOn() {
+    document.body.classList.add("gated");
+    if (window.__cxBlocked) return;
+    var m = document.getElementById("auth-modal");
+    if (window.cxOpenAuth && m && m.classList.contains("hidden")) window.cxOpenAuth("signin");
+  }
+
+  /* البوابة: تتفتح بس لما يكون فيه جلسة مسجّلة، وتتقفل أول ما تخرج */
+  window.cxGate = function (locked) {
+    if (locked) { gateOn(); return; }
+    document.body.classList.remove("gated");
+    route();
+  };
+
+  function route() {
+    var hash = location.hash || "#/";
+    if (window.__cxBlocked || (window.cxIsBlockedCached && window.cxIsBlockedCached())) {
+      window.__cxBlocked = true;
+      window.__cxContentState = "blocked";
+      if (window.cxPurgeContent) window.cxPurgeContent();
+      document.body.classList.remove("gated");
+      document.body.classList.remove("sheet-view");
+      viewHome.classList.remove("hidden");
+      renderHome();
+      return;
+    }
+    if (window.cxRecheckProfile) { try { window.cxRecheckProfile(); } catch (e) {} }
+    if (!window.CX_AUTHED) { gateOn(); return; }
+    document.body.classList.remove("gated");
+    viewHome.classList.add("hidden");
+    viewDay.classList.add("hidden");
+    viewSheet.classList.add("hidden");
+    if (viewAdmin) viewAdmin.classList.add("hidden");
+    if (viewSettings) viewSettings.classList.add("hidden");
+    if (viewQuiz) viewQuiz.classList.add("hidden");
+    if (viewExam) viewExam.classList.add("hidden");
+    if (window.cxExamStop && hash.indexOf("#/exam/") !== 0) window.cxExamStop();
+
+    if (hash.indexOf("#/settings") === 0) {
+      document.body.classList.remove("sheet-view");
+      if (viewSettings) viewSettings.classList.remove("hidden");
+      if (window.renderSettings) window.renderSettings();
+      document.title = "الإعدادات — مراجعة ليلة الامتحان";
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (hash.indexOf("#/admin") === 0) {
+      document.body.classList.remove("sheet-view");
+      if (viewAdmin) viewAdmin.classList.remove("hidden");
+      if (window.renderAdmin) window.renderAdmin();
+      document.title = "لوحة التحكم — مراجعة ليلة الامتحان";
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (hash.indexOf("#/exam/") === 0) {
+      document.body.classList.add("sheet-view");
+      if (viewExam) viewExam.classList.remove("hidden");
+      if (window.cxExamRoute) window.cxExamRoute(decodeURIComponent(hash.slice(7)));
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (hash.indexOf("#/quiz/") === 0) {
+      document.body.classList.remove("sheet-view");
+      if (viewQuiz) viewQuiz.classList.remove("hidden");
+      renderQuiz(decodeURIComponent(hash.slice(7)));
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (hash.indexOf("#/s/") === 0) {
+      var id = decodeURIComponent(hash.slice(4));
+      renderSheet(id);
+      viewSheet.classList.remove("hidden");
+      document.body.classList.add("sheet-view");
+      window.scrollTo(0, 0);
+    } else if (hash.indexOf("#/d/") === 0) {
+      renderDay(parseInt(hash.slice(4), 10));
+      document.body.classList.remove("sheet-view");
+      viewDay.classList.remove("hidden");
+      document.title = "مراجعة ليلة الامتحان — الثاني الثانوي الأزهري أدبي";
+    } else {
+      document.body.classList.remove("sheet-view");
+      document.title = "مراجعة ليلة الامتحان — الثاني الثانوي الأزهري أدبي";
+      viewHome.classList.remove("hidden");
+    }
+    renderHome();
+  }
+
+  /* ---------- العدّاد العام ---------- */
+  function countdown() {
+    if (window.__cxBlocked || (window.cxIsBlockedCached && window.cxIsBlockedCached())) { return; }
+    var el = document.getElementById("countdown");
+    var cf = document.getElementById("chip-first");
+    var cr = document.getElementById("chip-ready");
+    var first = null;
+    CXStore.getDays().forEach(function (d) { if (!first && d.iso) first = d; });
+    if (cf) cf.textContent = first ? ("أول امتحان: " + first.wd + " " + first.date) : "أول امتحان: —";
+    var sub = document.querySelector(".sub");
+    if (sub) {
+      var dn = CXStore.getDays().length;
+      sub.textContent = "العام الدراسي ١٤٤٨ هـ / ٢٠٢٦ – ٢٠٢٧ م · " + ar(dn) + " أيام امتحان، ورقة مراجعة لكل مادة";
+    }
+    if (cr) {
+      var rm = (window.cxSheetsFor ? Object.keys(window.cxSheetsFor(CX_CONFIG.currentGrade)) : []);
+      cr.textContent = rm.length ? (ar(rm.length) + " ورقة جاهزة من " + ar((CXStore.getDays().reduce(function (n, d) { return n + d.slots.length; }, 0))) + " مادة") : "الورق بيتجهز";
+    }
+    if (!el) return;
+    if (!first) { el.textContent = "باقي على أول امتحان"; return; }
+    var diff = examTarget(first.iso) - new Date();
+    if (isNaN(diff)) { el.textContent = "باقي على أول امتحان"; return; }
+    if (diff <= 0) { el.textContent = "بدأت الامتحانات — ربنا معاك"; return; }
+    el.textContent = countdownFor(first.iso) + " على أول امتحان";
+  }
+
+  window.cxRoute = route;
+  window.addEventListener("hashchange", route);
+  window.addEventListener("beforeprint", function () { document.title = (document.title || "").replace(/\s*—\s*مراجعة ليلة الامتحان$/, ""); });
+
+  applyTheme();
+  var m = location.search.match(/level=([a-z0-9]+)/);
+  CXStore.setLevel((m && m[1]) || CXStore.savedLevel() || "sec2");
+  route();
+  countdown();
+  refreshCountdowns();
+  setInterval(function () { countdown(); refreshCountdowns(); }, 30000);
+})();
+/* ============================================================
+   CX FIREBASE — دخول باللينك (بدون كلمة سر) + Firestore + لوحة تحكم
+   ------------------------------------------------------------
+   التطبيق شغال من غير نت: لو الـSDK ما اتحمّلش، المحتوى بيتعرض من
+   البيانات المدمجة (CX_CONTENT) وكل حاجة زي ما هي.
+   ============================================================ */
+var CX_FB = {
+  ready: false,
+  auth: null,
+  db: null,
+  user: null,
+  isAdmin: false,
+  status: "idle",
+  error: "",
+  users: []
+};
+
+(function () {
+  "use strict";
+
+  var gradeFilter = "";
+  var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  var PENDING_KEY = "cx_pending_signup";
+
+  function inject(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement("script");
+      s.src = src; s.async = true;
+      s.onload = res; s.onerror = function () { rej(new Error("SDK_LOAD_FAILED")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function cfg() { return CX_CONFIG.firebase || null; }
+  function adminEmails() { return (CX_CONFIG.adminEmails || []).map(function (e) { return String(e).toLowerCase(); }); }
+  function supportNum() { return (CX_CONFIG.support || "").replace(/\s+/g, ""); }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  window.__cxEsc = esc;
+
+  function gradeName(id) {
+    var g = (CX_CONFIG.grades || []).filter(function (x) { return x.id === id; })[0];
+    return g ? g.name : (id || "—");
+  }
+  window.cxGradeName = gradeName;
+
+  /* ---------- تحميل الـSDK ---------- */
+  window.cxInitFirebase = function () {
+    if (!cfg()) { CX_FB.status = "offline"; return Promise.resolve(false); }
+    if (CX_FB.status === "loading") return Promise.resolve(false);
+    CX_FB.status = "loading";
+    updateAuthUI();
+    return Promise.all([
+      inject(SDK + "firebase-app-compat.js"),
+      inject(SDK + "firebase-auth-compat.js"),
+      inject(SDK + "firebase-firestore-compat.js")
+    ]).then(function () {
+      if (!window.firebase) throw new Error("SDK_MISSING");
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(cfg());
+      CX_FB.auth = firebase.auth();
+      CX_FB.db = firebase.firestore();
+      CX_FB.ready = true;
+      CX_FB.status = "ready";
+      CX_FB.auth.onAuthStateChanged(function (u) {
+        CX_FB.user = u || null;
+        window.CX_AUTHED = !!u;
+        if (window.cxGate) window.cxGate(!u);
+        if (u) { finishSignup(u); }
+        checkAdmin().then(function () {
+          updateAuthUI();
+          if (!u) {
+            if (!window.__cxBlockingNow) {
+              /* خروج عادي: الحجب يخص الحساب مش الجهاز */
+              window.__cxBlocked = false;
+              try { localStorage.removeItem("cx_blocked_uid"); } catch (e) {}
+              if (window.cxPurgeContent) window.cxPurgeContent();
+              window.__cxContentState = "signedout";
+            } else {
+              window.__cxContentState = "blocked";
+            }
+            if (window.cxRoute) window.cxRoute();
+            return;
+          }
+          window.__cxContentState = "loading";
+          if (window.cxRenderContentState) window.cxRenderContentState();
+          /* الحجب نهائي: بنشوف البروفايل الأول، ولو متوقف مفيش تحميل محتوى خالص */
+          Promise.resolve(cxProfileBlocked()).then(function (isBlocked) {
+            if (isBlocked) { markBlocked(CX_FB.user.uid); return false; }
+            return Promise.resolve(loadRemoteProgress()).then(function () {
+              return window.cxLoadContent(CX_CONFIG.currentGrade);
+            }).then(function () {
+              if (location.hash.indexOf("#/exam/") === 0) location.hash = "#/";
+              if (location.hash === "#/admin") renderAdmin();
+              if (location.hash === "#/settings") renderSettings();
+            });
+          });
+        });
+      });
+      setTimeout(function () { try { window.cxHandleIncomingLink(); } catch (e) {} }, 300);
+      if (!window.__cxBlockWatch) {
+        window.__cxBlockWatch = setInterval(function () {
+          try { if (window.cxRecheckProfile) window.cxRecheckProfile(); } catch (e) {}
+        }, 45000);
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && window.cxRecheckProfile) { try { window.cxRecheckProfile(); } catch (e) {} }
+        });
+        window.addEventListener("focus", function () {
+          if (window.cxRecheckProfile) { try { window.cxRecheckProfile(); } catch (e) {} }
+        });
+      }
+      setTimeout(function () { try { window.cxGoogleRedirectResult(); } catch (e) {} }, 400);
+      return true;
+    }).catch(function (e) {
+      CX_FB.status = "error";
+      CX_FB.error = (e && e.message) || "SDK_ERROR";
+      if (window.cxIsBlockedCached && window.cxIsBlockedCached()) {
+        window.__cxBlocked = true;
+        window.__cxContentState = "blocked";
+        if (window.cxRenderContentState) window.cxRenderContentState();
+        if (window.cxRoute) window.cxRoute();
+      }
+      updateAuthUI();
+      return false;
+    });
+  };
+
+  /* ---------- الأدوار ---------- */
+  function checkAdmin() {
+    CX_FB.isAdmin = false;
+    if (!CX_FB.user || !CX_FB.db) return Promise.resolve(false);
+    var mail = (CX_FB.user.email || "").toLowerCase();
+    if (adminEmails().indexOf(mail) !== -1) { CX_FB.isAdmin = true; return Promise.resolve(true); }
+    return CX_FB.db.collection("admins").doc(CX_FB.user.uid).get()
+      .then(function (d) { CX_FB.isAdmin = d.exists; return d.exists; })
+      .catch(function () { return false; });
+  }
+
+  /* ---------- مزامنة المحتوى من Firestore ---------- */
+  function readAll(name) {
+    return CX_FB.db.collection(name).get().then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) { var v = d.data() || {}; v.id = v.id || d.id; out.push(v); });
+      return out;
+    });
+  }
+
+  window.cxLoadContent = function (grade) {
+    if (window.__cxBlocked) {
+      window.__cxContentState = "blocked";
+      if (window.cxRenderContentState) window.cxRenderContentState();
+      return Promise.resolve(false);
+    }
+    grade = grade || CX_CONFIG.currentGrade || "sec2";
+    if (window.__cxBlocked || window.cxIsBlockedCached()) {
+      window.__cxContentState = "blocked";
+      if (window.cxRenderContentState) window.cxRenderContentState();
+      return Promise.resolve(false);
+    }
+    var cached = CXStore.cachedPayload(grade);
+    if (cached) { CXStore.loadPayload(grade, cached, true); }
+    window.__cxContentState = "loading";
+    if (window.cxRenderContentState) window.cxRenderContentState();
+    if (!CX_FB.ready || !CX_FB.db) {
+      window.__cxContentState = cached ? "ok" : "error";
+      window.__cxContentError = "OFFLINE";
+      if (window.cxRenderContentState) window.cxRenderContentState();
+      if (window.cxRoute) window.cxRoute();
+      return Promise.resolve(false);
+    }
+    return CX_FB.db.collection("content").doc(grade).get().then(function (d) {
+      if (!d.exists) {
+        window.__cxContentState = cached ? "ok" : "empty";
+      } else {
+        CXStore.loadPayload(grade, d.data());
+        window.__cxContentState = "ok";
+      }
+      if (window.cxRenderContentState) window.cxRenderContentState();
+      if (window.cxRoute) window.cxRoute();
+      return d.exists;
+    }).catch(function (e) {
+      window.__cxContentError = (e && e.code) || "FETCH_FAILED";
+      window.__cxContentState = cached ? "ok" : "error";
+      if (window.cxRenderContentState) window.cxRenderContentState();
+      if (window.cxRoute) window.cxRoute();
+      return false;
+    });
+  };
+  window.cxRetryContent = function () { window.cxLoadContent(CX_CONFIG.currentGrade); };
+
+  /* ---------- تقدّم الطالب وملاحظاته (محلي + Firestore) ---------- */
+  /* إزالة أي محتوى محفوظ أو معروض على الجهاز لما الحساب يتوقف */
+  window.cxPurgeContent = function () {
+    try {
+      var kill = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("cx_content_v1_") === 0) kill.push(k);
+      }
+      kill.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+    if (window.CX_CONTENT) {
+      CX_CONTENT.gradeSheets = {};
+      CX_CONTENT.days = [];
+      CX_CONTENT.subjects = {};
+      CX_CONTENT.notes = [];
+      CX_CONTENT.needsBook = [];
+      CX_CONTENT.meta = { title: "مراجعة ليلة الامتحان", grade: "", year: "", hijri: "", term: "" };
+    }
+    var sr = document.getElementById("search-results");
+    if (sr) sr.innerHTML = "";
+    var si = document.getElementById("search-input");
+    if (si) si.value = "";
+  };
+
+  function markBlocked(uid) {
+    window.__cxBlockingNow = true;
+    window.__cxBlocked = true;
+    window.__cxContentState = "blocked";
+    if (window.cxExamSignOut) window.cxExamSignOut();
+    try { localStorage.setItem("cx_blocked_uid", uid || ""); } catch (e) {}
+    if (window.cxPurgeContent) window.cxPurgeContent();
+    if (window.cxRenderContentState) window.cxRenderContentState();
+    if (window.cxRoute) window.cxRoute();
+    /* مفيش تسجيل خروج تلقائي: الطالب هو اللي يضغط «خروج» */
+  }
+
+  /* قراءة حالة الحجب من البروفايل قبل أي تحميل محتوى */
+  window.cxProfileBlocked = function () {
+    if (!CX_FB || !CX_FB.db || !CX_FB.user) return Promise.resolve(false);
+    return CX_FB.db.collection("users").doc(CX_FB.user.uid).get().then(function (d) {
+      var v = d.exists ? (d.data() || {}) : {};
+      return v.blocked === true;
+    }).catch(function () { return false; });
+  };
+  function cxProfileBlocked() { return window.cxProfileBlocked(); }
+
+  /* إعادة فحص حالة الحساب من السحابة — عند تغيير الصفحة وعلي مؤقت */
+  window.cxRecheckProfile = function () {
+    if (window.__cxBlocked) return Promise.resolve(true);
+    if (!CX_FB || !CX_FB.ready || !CX_FB.db || !CX_FB.user) return Promise.resolve(false);
+    return CX_FB.db.collection("users").doc(CX_FB.user.uid).get().then(function (d) {
+      var v = d.exists ? (d.data() || {}) : {};
+      if (v.blocked === true) { markBlocked(CX_FB.user.uid); return true; }
+      return false;
+    }).catch(function () { return false; });
+  };
+  function clearBlocked() {
+    window.__cxBlocked = false;
+    try { localStorage.removeItem("cx_blocked_uid"); } catch (e) {}
+  }
+  window.cxIsBlockedCached = function () {
+    try { return !!localStorage.getItem("cx_blocked_uid"); } catch (e) { return false; }
+  };
+  window.cxSupportNumber = function () { return (CX_CONFIG.support || ""); };
+
+  function loadRemoteProgress() {
+    if (!CX_FB.user || !CX_FB.db) return Promise.resolve(false);
+    return CX_FB.db.collection("users").doc(CX_FB.user.uid).get().then(function (d) {
+      if (d.exists) {
+        var v = d.data() || {};
+        window.__cxProfile = v;
+        if (v.blocked === true) { markBlocked(CX_FB.user.uid); return true; }
+        clearBlocked();
+        CXStore.mergeRemote({ progress: v.progress, notes: v.notes });
+        if (v.grade && v.grade !== CX_CONFIG.currentGrade) { CXStore.setLevel(v.grade); }
+        if (!v.grade) { window.__cxNeedsGrade = true; }
+        if (window.cxRoute) window.cxRoute();
+        if (!v.grade && window.cxAskGrade) window.cxAskGrade();
+      }
+      return true;
+    }).catch(function () { return false; });
+  }
+  window.cxSyncLocalToRemote = function () {
+    if (!CX_FB.user || !CX_FB.db) return;
+    CX_FB.db.collection("users").doc(CX_FB.user.uid).set({
+      progress: CXStore.getProgress(),
+      notes: CXStore.allNotes()
+    }, { merge: true }).catch(function () {});
+  };
+
+  /* ---------- مصدر التسجيل (referral) ---------- */
+  var SRC_KEY = "cx_src";
+
+  function readSrc() {
+    try { return JSON.parse(localStorage.getItem(SRC_KEY) || "null"); } catch (e) { return null; }
+  }
+
+  window.cxCaptureSource = function () {
+    var cur = readSrc();
+    if (cur) return cur;                    // أول لمسة هي اللي بتتحسب
+    var q = {};
+    location.search.replace(/^\?/, "").split("&").forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf("=");
+      var k = decodeURIComponent(i === -1 ? kv : kv.slice(0, i));
+      var v = i === -1 ? "" : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " "));
+      q[k] = v;
+    });
+    var src = {
+      ref: q.ref || q.r || "",
+      utm_source: q.utm_source || "",
+      utm_campaign: q.utm_campaign || "",
+      referrer: document.referrer || "",
+      landing: location.href.split("#")[0],
+      at: new Date().toISOString()
+    };
+    if (!src.ref && !src.utm_source && !src.utm_campaign && !src.referrer) return null;
+    try { localStorage.setItem(SRC_KEY, JSON.stringify(src)); } catch (e) {}
+    return src;
+  };
+
+  function sourceLabel(src) {
+    if (!src) return "مباشر / مش معروف";
+    var bits = [];
+    if (src.ref) bits.push("لينك: " + src.ref);
+    if (src.utm_source) bits.push(src.utm_source + (src.utm_campaign ? " / " + src.utm_campaign : ""));
+    if (src.referrer) {
+      var host = src.referrer.replace(/^https?:\/\//, "").split("/")[0];
+      if (host && host.indexOf("localhost") === -1) bits.push("من: " + host);
+    }
+    return bits.length ? bits.join(" · ") : "مباشر / مش معروف";
+  }
+  window.cxSourceLabel = sourceLabel;
+
+  /* ---------- واجهة الدخول ---------- */
+  function fillGrades() {
+    var s = document.getElementById("auth-grade");
+    if (!s || s.options.length) return;
+    (CX_CONFIG.grades || []).forEach(function (g) {
+      var o = document.createElement("option");
+      o.value = g.id; o.textContent = g.name;
+      if (g.id === CX_CONFIG.currentGrade) o.selected = true;
+      s.appendChild(o);
+    });
+  }
+
+  function updateAuthUI() {
+    var btn = document.getElementById("auth-btn");
+    var who = document.getElementById("auth-who");
+    var adm = document.getElementById("admin-link");
+    var set = document.getElementById("settings-link");
+    if (!btn) return;
+    if (CX_FB.user) {
+      btn.textContent = "خروج";
+      btn.onclick = cxSignOut;
+      if (who) who.textContent = CX_FB.user.email || CX_FB.user.phoneNumber || "";
+      if (adm) adm.classList.toggle("hidden", !CX_FB.isAdmin);
+      if (set) set.classList.remove("hidden");
+    } else {
+      btn.textContent = "دخول";
+      btn.onclick = function () { cxOpenAuth("signin"); };
+      if (who) who.textContent = "";
+      if (adm) adm.classList.add("hidden");
+      if (set) set.classList.add("hidden");
+    }
+  }
+
+  window.cxOpenAuth = function (mode) {
+    var m = document.getElementById("auth-modal");
+    if (!m) return;
+    m.classList.remove("hidden");
+    fillGrades();
+    cxAuthTab(mode || "signin");
+  };
+  window.cxCloseAuth = function () {
+    if (!window.CX_AUTHED) return;
+    var m = document.getElementById("auth-modal");
+    if (m) m.classList.add("hidden");
+    ["auth-msg", "link-msg", "phone-msg"].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e) { e.textContent = ""; e.className = "auth-msg"; }
+    });
+  };
+  window.cxAuthTab = function (mode) {
+    ["signin", "signup"].forEach(function (k) {
+      var t = document.getElementById("tab-" + k);
+      if (t) t.classList.toggle("on", k === mode);
+    });
+    var b = document.getElementById("auth-submit");
+    if (b) b.textContent = (mode === "signup") ? "إنشاء الحساب" : "دخول";
+    var hint = document.getElementById("auth-hint");
+    if (hint) hint.textContent = (mode === "signup") ? "اكتب اسمك وبريدك وكلمة السر والموبايل واختار صفك." : "ادخل بالبريد وكلمة السر.";
+    var pass = document.getElementById("auth-pass");
+    if (pass) { pass.setAttribute("autocomplete", (mode === "signup") ? "new-password" : "current-password"); }
+    var m = document.getElementById("auth-modal");
+    if (m) m.setAttribute("data-mode", mode);
+    var f = document.getElementById("auth-form");
+    if (f) f.style.display = "";
+    var l = document.getElementById("auth-link");
+    if (l) l.classList.remove("on");
+    var p = document.getElementById("auth-phone-panel");
+    if (p) p.classList.remove("on");
+    var gp = document.getElementById("auth-grade-panel");
+    if (gp) gp.classList.remove("on");
+    var pl = document.getElementById("phone-line");
+    if (pl) pl.classList.toggle("hidden", !(CX_CONFIG.auth && CX_CONFIG.auth.phoneEnabled));
+  };
+
+  function authMsg(text, kind) {
+    var e = document.getElementById("auth-msg");
+    if (!e) return;
+    e.textContent = text;
+    e.className = "auth-msg " + (kind || "");
+  }
+  function linkMsg(text, kind) {
+    var e = document.getElementById("link-msg");
+    if (!e) return;
+    e.textContent = text;
+    e.className = "auth-msg " + (kind || "");
+  }
+  function phoneMsg(text, kind) {
+    var e = document.getElementById("phone-msg");
+    if (!e) return;
+    e.textContent = text;
+    e.className = "auth-msg " + (kind || "");
+  }
+
+  function friendly(err) {
+    var c = (err && (err.code || err.message)) || "";
+    if (c.indexOf("auth/wrong-password") !== -1 || c.indexOf("auth/invalid-credential") !== -1 ||
+        c.indexOf("auth/invalid-login-credentials") !== -1 || c.indexOf("auth/user-not-found") !== -1) return "البريد أو كلمة السر غلط.";
+    if (c.indexOf("auth/email-already-in-use") !== -1) return "البريد ده متسجل قبل كده، سجل دخول.";
+    if (c.indexOf("auth/weak-password") !== -1) return "كلمة السر ٦ حروف على الأقل.";
+    if (c.indexOf("auth/invalid-email") !== -1) return "اكتب بريد صحيح.";
+    if (c.indexOf("auth/too-many-requests") !== -1) return "محاولات كتير، استنى شوية وجرب.";
+    if (c.indexOf("auth/network-request-failed") !== -1) return "مفيش نت.";
+    if (c.indexOf("auth/operation-not-allowed") !== -1 && c.indexOf("google") !== -1) return "الدخول بجوجل مش متفعّل، كلّم مستر خالد.";
+    if (c.indexOf("auth/operation-not-supported-in-this-environment") !== -1) return "الدخول بجوجل مش متفعّل، كلّم مستر خالد.";
+    if (c.indexOf("auth/unauthorized-domain") !== -1) return "الدومين مش مصرح بيه في فايربيز.";
+    if (c.indexOf("auth/argument-error") !== -1 || c.indexOf("auth/invalid-action-code") !== -1 || c.indexOf("auth/expired-action-code") !== -1) return "اللينك غلط أو انتهت صلاحيته، اطلب لينك جديد.";
+    if (c.indexOf("auth/operation-not-allowed") !== -1) return "الدخول بالبريد مش مفعّل في المشروع. فعّله من Authentication ← Sign-in method.";
+    if (c.indexOf("auth/unauthorized-continue-uri") !== -1) return "الدومين مش مصرّح بيه في Firebase. ضيفه في Authentication ← Settings ← Authorized domains.";
+    if (c.indexOf("auth/requires-recent-login") !== -1) return "العملية دي محتاجة دخول جديد. اخرج وادخل تاني وبعدين جرّب.";
+    if (c.indexOf("CONFIGURATION_NOT_FOUND") !== -1) return "خدمة الدخول مش مفعّلة في مشروع Firebase بعد. لازم تتفعّل من الـConsole.";
+    if (c.indexOf("permission-denied") !== -1) return "قواعد Firestore بتمنع العملية دي.";
+    return "حصل خطأ، جرب تاني. (" + c + ")";
+  }
+
+  /* ---------- اللينك: إرسال + إكمال ---------- */
+  function actionSettings() {
+    var hosted = /^https?:$/.test(location.protocol);
+    return {
+      url: hosted ? location.origin + location.pathname : ("https://" + cfg().authDomain + "/"),
+      handleCodeInApp: true
+    };
+  }
+
+  function savePending(obj) {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  function readPending() {
+    try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "null"); } catch (e) { return null; }
+  }
+  function clearPending() {
+    try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
+  }
+
+  window.cxSubmitAuth = function () {
+    if (!CX_FB.ready) { authMsg("خدمة الدخول مش جاهزة — اتأكد إن النت شغال وإن Firebase مفعّل.", "err"); return; }
+    var mEl = document.getElementById("auth-modal");
+    var mode = (mEl && mEl.getAttribute("data-mode")) || "signin";
+    var em = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
+    var pw = ((document.getElementById("auth-pass") || {}).value || "");
+    var nm = ((document.getElementById("auth-name") || {}).value || "").trim();
+    var phone = ((document.getElementById("auth-phone") || {}).value || "").trim();
+    var grade = (document.getElementById("auth-grade") || {}).value || CX_CONFIG.currentGrade;
+
+    if (!em || em.indexOf("@") === -1) { authMsg("اكتب بريد صحيح.", "err"); return; }
+    if (!pw || pw.length < 6) { authMsg("كلمة السر ٦ حروف على الأقل.", "err"); return; }
+
+    if (mode === "signup") {
+      if (nm.length < 2) { authMsg("اكتب اسمك.", "err"); return; }
+      if (!/^[0-9+\s-]{8,}$/.test(phone)) { authMsg("رقم الموبايل مطلوب (٨ أرقام على الأقل).", "err"); return; }
+      authMsg("بنعمل الحساب…", "");
+      CX_FB.auth.createUserWithEmailAndPassword(em, pw).then(function (cred) {
+        var u = cred.user;
+        var doc = {
+          email: em, name: nm, phone: phone,
+          grade: grade, gradeName: gradeName(grade),
+          verified: true, notifications: true, lang: "ar",
+          source: readSrc() || null, sourceLabel: sourceLabel(readSrc()),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        window.__cxProfile = doc;
+        return CX_FB.db.collection("users").doc(u.uid).set(doc, { merge: true })
+          .catch(function (e) { CX_FB.error = (e && e.code) || "USERS_WRITE_FAILED"; })
+          .then(function () {
+            authMsg("تم إنشاء الحساب ✓", "ok");
+            setTimeout(function () { if (window.CX_AUTHED) cxCloseAuth(); }, 500);
+          });
+      }).catch(function (e) { authMsg(friendly(e), "err"); });
+      return;
+    }
+
+    authMsg("بندخّل…", "");
+    CX_FB.auth.signInWithEmailAndPassword(em, pw).then(function () {
+      authMsg("تم الدخول ✓", "ok");
+      setTimeout(function () { if (window.CX_AUTHED) cxCloseAuth(); }, 400);
+    }).catch(function (e) { authMsg(friendly(e), "err"); });
+  };
+
+  window.cxForgotPass = function () {
+    if (!CX_FB.ready) { authMsg("خدمة الدخول مش جاهزة — اتأكد من النت.", "err"); return; }
+    var em = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
+    if (!em || em.indexOf("@") === -1) { authMsg("اكتب بريدك في خانة البريد الأول، وبعدها اضغط «نسيت كلمة السر؟».", "err"); return; }
+    authMsg("بنبعت رسالة إعادة التعيين…", "");
+    CX_FB.auth.sendPasswordResetEmail(em).then(function () {
+      authMsg("بعتنالك رسالة على " + em + " فيها لينك تغيير كلمة السر. بص في الـSpam كمان.", "ok");
+    }).catch(function (e) { authMsg(friendly(e), "err"); });
+  };
+
+  window.cxSendLink = function () {
+    if (!CX_FB.ready) { authMsg("خدمة الدخول مش جاهزة — اتأكد من النت.", "err"); return; }
+    var mEl = document.getElementById("auth-modal");
+    var mode = (mEl && mEl.getAttribute("data-mode")) || "signin";
+    var em = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
+    var phone = ((document.getElementById("auth-phone") || {}).value || "").trim();
+    var nm = ((document.getElementById("auth-name") || {}).value || "").trim();
+    var grade = (document.getElementById("auth-grade") || {}).value || CX_CONFIG.currentGrade;
+    if (!em || em.indexOf("@") === -1) { authMsg("اكتب بريد صحيح.", "err"); return; }
+    if (mode === "signup" && !/^[0-9+\s-]{8,}$/.test(phone)) { authMsg("رقم الموبايل مطلوب (٨ أرقام على الأقل).", "err"); return; }
+    savePending({ email: em, name: nm, phone: phone, grade: grade, mode: mode });
+    authMsg("بيبعت اللينك…", "");
+    CX_FB.auth.sendSignInLinkToEmail(em, actionSettings()).then(function () {
+      showLinkPanel(em);
+    }).catch(function (e) { authMsg(friendly(e), "err"); });
+  };
+
+  function showLinkPanel(email) {
+    var f = document.getElementById("auth-form");
+    if (f) f.style.display = "none";
+    /* سطر الحالة يقول نفس اللي البانل بيقوله، بدل «بيبعت اللينك…» المعلّقة */
+    authMsg(email ? ("بعتنا لينك دخول على " + email) : "بعتنا لينك الدخول", "ok");
+    var l = document.getElementById("auth-link");
+    if (l) l.classList.add("on");
+    var t = document.getElementById("link-text");
+    if (t) t.innerHTML = (email ? ("بعتنا لينك دخول على <b>" + esc(email) + "</b>. ") : "") +
+      "افتح الإيميل واضغط اللينك وهتدخل على طول.<br>" +
+      "<span class=\"small\">لو اللينك فتح صفحة بيضا (لأن التطبيق مفتوح من ملف على جهازك)، انسخ اللينك من الإيميل والصقه في الخانة اللي تحت.</span>";
+    var pi = document.getElementById("link-paste");
+    if (pi) pi.value = "";
+    var ei = document.getElementById("link-email");
+    if (ei && email) ei.value = email;
+  }
+  window.cxShowLinkPanel = function () { showLinkPanel((readPending() || {}).email || ""); };
+
+  function slowGuard(ms, fn) {
+    var done = false;
+    var t = setTimeout(function () { if (!done) fn(); }, ms);
+    return { settle: function () { done = true; try { clearTimeout(t); } catch (e) {} } };
+  }
+
+  function looksLikeLink(v) {
+    return !!(v && (v.indexOf("oobCode=") !== -1 || (v.indexOf("apiKey=") !== -1 && v.indexOf("mode=signIn") !== -1)));
+  }
+
+  window.cxCompleteLink = function () {
+    var pending = readPending() || {};
+    var raw = ((document.getElementById("link-paste") || {}).value || "").trim();
+    var em = (pending.email || ((document.getElementById("link-email") || {}).value || "")).trim().toLowerCase();
+    if (!raw && (location.search || "").indexOf("oobCode=") !== -1) { raw = location.href; }
+    if (!raw) { linkMsg("الصق اللينك من الإيميل الأول.", "err"); return; }
+    if (!looksLikeLink(raw)) { linkMsg("اللينك غلط أو انتهت صلاحيته، اطلب لينك جديد.", "err"); return; }
+    if (!em) { linkMsg("اكتب نفس البريد اللي اتبعتله اللينك.", "err"); return; }
+    if (!CX_FB.ready) { linkMsg("مفيش نت — اتأكد من الاتصال.", "err"); return; }
+    linkMsg("بنتأكد من اللينك…", "");
+    var g1 = slowGuard(12000, function () { linkMsg("النت بطيء — جرّب تاني، أو اطلب لينك جديد.", "err"); });
+    CX_FB.auth.signInWithEmailLink(em, raw).then(function (cred) {
+      g1.settle();
+      linkMsg("تم الدخول ✓", "ok");
+      try { if ((location.search || "").indexOf("oobCode=") !== -1) history.replaceState(null, "", location.pathname + (location.hash || "")); } catch (e) {}
+      return finishSignup(cred.user).then(function () {
+        setTimeout(function () { if (window.CX_AUTHED) cxCloseAuth(); }, 600);
+      });
+    }).catch(function (e) { g1.settle(); linkMsg(friendly(e), "err"); });
+  };
+
+  /* ---------- التقاط اللينك لما الصفحة تفتح بـoobCode ---------- */
+  window.cxHandleIncomingLink = function () {
+    var q = null;
+    try { q = new URLSearchParams(location.search || ""); } catch (e) { q = null; }
+    if (!q) return false;
+    var code = q.get("oobCode");
+    if (!code) return false;
+    var pending = readPending() || {};
+    var em = (pending.email || q.get("email") || "").trim().toLowerCase();
+    if (!CX_FB.ready) { cxOpenAuth("signin"); showLinkPanel(em); authMsg("مفيش اتصال بالنت — جرّب تاني بعد ما الشبكة ترجع.", "err"); return true; }
+    cxOpenAuth("signin");
+    linkMsg("بنتأكد من اللينك…", "");
+    if (!em) {
+      showLinkPanel("");
+      linkMsg("اكتب البريد اللي اتبعتله اللينك في خانة البريد اللي تحت.", "err");
+      return true;
+    }
+    var g2 = slowGuard(12000, function () { linkMsg("النت بطيء — جرّب تاني، أو اطلب لينك جديد.", "err"); });
+    CX_FB.auth.signInWithEmailLink(em, location.href).then(function (cred) {
+      g2.settle();
+      linkMsg("تم الدخول ✓", "ok");
+      try { history.replaceState(null, "", location.pathname + (location.hash || "")); } catch (e) {}
+      return finishSignup(cred.user).then(function () {
+        setTimeout(function () { if (window.CX_AUTHED) cxCloseAuth(); }, 500);
+      });
+    }).catch(function (e) {
+      g2.settle();
+      try { history.replaceState(null, "", location.pathname + (location.hash || "")); } catch (e2) {}
+      showLinkPanel(em);
+      linkMsg(friendly(e), "err");
+    });
+    return true;
+  };
+
+  function finishSignup(u) {
+    if (!u || !CX_FB.db) return Promise.resolve(false);
+    var p = readPending() || {};
+    if (!p.email || String(p.email).toLowerCase() !== String(u.email || "").toLowerCase()) return Promise.resolve(false);
+    return CX_FB.db.collection("users").doc(u.uid).set({
+      email: u.email,
+      name: p.name || "",
+      phone: p.phone || "",
+      grade: p.grade || CX_CONFIG.currentGrade,
+      gradeName: gradeName(p.grade || CX_CONFIG.currentGrade),
+      verified: true,
+      notifications: true,
+      lang: "ar",
+      source: readSrc() || null,
+      sourceLabel: sourceLabel(readSrc()),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).then(function () { clearPending(); return true; })
+      .catch(function (e) { CX_FB.error = (e && e.code) || "USERS_WRITE_FAILED"; return false; });
+  }
+
+  /* ---------- الدخول بجوجل (الطريق الأساسي) ---------- */
+  function gMsg(text, kind) {
+    var e = document.getElementById("g-msg");
+    if (e) { e.textContent = text || ""; e.className = "auth-msg " + (kind || ""); }
+  }
+
+  function ensureGoogleProfile(u) {
+    if (!u || !CX_FB.db) return Promise.resolve("nodoc");
+    var ref = CX_FB.db.collection("users").doc(u.uid);
+    return ref.get().then(function (d) {
+      if (d.exists) {
+        return ref.set({ lastLoginAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+          .catch(function () { return null; }).then(function () { return "existing"; });
+      }
+      var g = CX_CONFIG.currentGrade;
+      return ref.set({
+        email: u.email || "",
+        name: u.displayName || "",
+        phone: "",
+        grade: g, gradeName: gradeName(g),
+        verified: true, notifications: true, lang: "ar",
+        provider: "google",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).then(function () { return "new"; });
+    }).catch(function (e) { CX_FB.error = (e && e.code) || "USERS_READ_FAILED"; return "error"; });
+  }
+
+  function showGradePanel() {
+    var f = document.getElementById("auth-form");
+    if (f) f.style.display = "none";
+    var l = document.getElementById("auth-link");
+    if (l) l.classList.remove("on");
+    var p = document.getElementById("auth-grade-panel");
+    if (p) p.classList.add("on");
+    var s = document.getElementById("g-grade");
+    if (s && !s.options.length) {
+      (CX_CONFIG.grades || []).forEach(function (g) {
+        var o = document.createElement("option");
+        o.value = g.id; o.textContent = g.name;
+        if (g.id === CX_CONFIG.currentGrade) o.selected = true;
+        s.appendChild(o);
+      });
+    }
+    gMsg("", "");
+  }
+  window.cxShowGradePanel = showGradePanel;
+
+  window.cxAskGrade = function () {
+    if (!CX_FB.user) return;
+    cxOpenAuth("signin");
+    showGradePanel();
+  };
+
+  window.cxGoogleSaveGrade = function () {
+    var u = CX_FB.user;
+    var sel = document.getElementById("g-grade");
+    var g = (sel && sel.value) || CX_CONFIG.currentGrade;
+    if (!u) { gMsg("سجّل دخول جوجل الأول.", "err"); return; }
+    if (!CX_FB.db) { gMsg("مفيش اتصال — جرّب تاني.", "err"); return; }
+    gMsg("بنحفظ…", "");
+    CX_FB.db.collection("users").doc(u.uid).set({ grade: g, gradeName: gradeName(g) }, { merge: true })
+      .then(function () {
+        CXStore.setLevel(g);
+        if (window.cxLoadContent) { window.cxLoadContent(g); }
+        window.__cxNeedsGrade = false;
+        var p = document.getElementById("auth-grade-panel");
+        if (p) p.classList.remove("on");
+        cxCloseAuth();
+        if (window.cxRoute) window.cxRoute();
+      })
+      .catch(function (e) { gMsg(friendly(e), "err"); });
+  };
+
+  function afterGoogle(u) {
+    return ensureGoogleProfile(u).then(function (state) {
+      if (state === "new") { showGradePanel(); return; }
+      cxCloseAuth();
+    });
+  }
+
+  window.cxGoogleSignIn = function () {
+    if (!CX_FB.ready) { authMsg("خدمة الدخول مش جاهزة — اتأكد من النت.", "err"); return; }
+    var provider = new firebase.auth.GoogleAuthProvider();
+    authMsg("بنجهّز حساب جوجل…", "");
+    CX_FB.auth.signInWithPopup(provider).then(function (res) {
+      authMsg("", "");
+      return afterGoogle(res.user);
+    }).catch(function (e) {
+      var c = (e && e.code) || "";
+      if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") { authMsg("", ""); return; }
+      if (c === "auth/popup-blocked") {
+        authMsg("المتصفح منع النافذة، بنحوّلك لصفحة جوجل…", "");
+        CX_FB.auth.signInWithRedirect(provider).catch(function (e2) { authMsg(friendly(e2), "err"); });
+        return;
+      }
+      if (c === "auth/operation-not-allowed") { authMsg("الدخول بجوجل مش متفعّل، كلّم مستر خالد.", "err"); return; }
+      authMsg(friendly(e), "err");
+    });
+  };
+
+  /* نتيجة التحويل (لو النافذة اتمنعت) */
+  window.cxGoogleRedirectResult = function () {
+    if (!CX_FB.ready) return Promise.resolve(false);
+    return CX_FB.auth.getRedirectResult().then(function (res) {
+      if (res && res.user) return afterGoogle(res.user).then(function () { return true; });
+      return false;
+    }).catch(function (e) {
+      var c = (e && e.code) || "";
+      var silent = (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" ||
+                    c === "auth/operation-not-allowed" || c === "auth/operation-not-supported-in-this-environment" ||
+                    c === "auth/unauthorized-domain");
+      if (!silent) { cxOpenAuth("signin"); authMsg(friendly(e), "err"); }
+      return false;
+    });
+  };
+
+  /* ---------- دخول بالموبايل (متوقف لحد ما phoneEnabled = true) ---------- */
+  window.cxPhonePanel = function () {
+    var f = document.getElementById("auth-form");
+    if (f) f.style.display = "none";
+    var p = document.getElementById("auth-phone-panel");
+    if (p) p.classList.add("on");
+  };
+  window.cxPhoneSend = function () {
+    if (!(CX_CONFIG.auth && CX_CONFIG.auth.phoneEnabled)) {
+      phoneMsg("دخول الموبايل متوقف: محتاج خطة Blaze + كارت دفع + تفعيل Phone في الكونسول. الخطوات في لوحة التحكم.", "err");
+      return;
+    }
+    var num = ((document.getElementById("phone-num") || {}).value || "").replace(/\s+/g, "");
+    if (num.charAt(0) === "0") num = "+20" + num.slice(1);
+    if (!num) { phoneMsg("اكتب رقم الموبايل بصيغة دولية، مثال +201096840495", "err"); return; }
+    phoneMsg("بيبعت الكود…", "");
+    try {
+      if (!window.cxRecaptcha) window.cxRecaptcha = new firebase.auth.RecaptchaVerifier("recaptcha", { size: "invisible" }, CX_FB.auth);
+      CX_FB.auth.signInWithPhoneNumber(num, window.cxRecaptcha).then(function (conf) {
+        window.cxPhoneConf = conf;
+        phoneMsg("وصلك كود على " + num + " — اكتبه تحت.", "");
+      }).catch(function (e) { phoneMsg(friendly(e), "err"); });
+    } catch (e) { phoneMsg("reCAPTCHA مش متظبط: " + ((e && e.message) || e), "err"); }
+  };
+  window.cxPhoneVerify = function () {
+    if (!window.cxPhoneConf) { phoneMsg("ابعت الكود الأول.", "err"); return; }
+    var code = ((document.getElementById("phone-code") || {}).value || "").trim();
+    if (!code) { phoneMsg("اكتب الكود.", "err"); return; }
+    phoneMsg("بنتأكد…", "");
+    window.cxPhoneConf.confirm(code).then(function (cred) {
+      var u = cred.user;
+      var g = (document.getElementById("auth-grade") || {}).value || CX_CONFIG.currentGrade;
+      return CX_FB.db.collection("users").doc(u.uid).set({
+        phone: u.phoneNumber, email: u.email || "", grade: g, gradeName: gradeName(g),
+        verified: true, notifications: true, lang: "ar",
+        source: readSrc() || null, sourceLabel: sourceLabel(readSrc()),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(function () { return null; }).then(function () {
+        phoneMsg("تم الدخول ✓", "");
+        setTimeout(cxCloseAuth, 700);
+      });
+    }).catch(function (e) { phoneMsg(friendly(e), "err"); });
+  };
+
+  window.cxSignOut = function () {
+    window.__cxBlockingNow = false;
+    window.__cxBlocked = false;
+    try { localStorage.removeItem("cx_blocked_uid"); } catch (e) {}
+    if (window.cxExamSignOut) window.cxExamSignOut();
+    if (window.cxPurgeContent) window.cxPurgeContent();
+    window.__cxContentState = "signedout";
+    if (window.cxRenderContentState) { try { window.cxRenderContentState(); } catch (e) {} }
+    if (window.cxRoute) { try { window.cxRoute(); } catch (e) {} }
+    if (CX_FB.auth) CX_FB.auth.signOut();
+    if (location.hash === "#/admin" || location.hash === "#/settings") location.hash = "#/";
+  };
+
+  /* ---------- الإعدادات ---------- */
+  window.renderSettings = function () {
+    var host = document.getElementById("view-settings");
+    if (!host) return;
+    if (!CX_FB.user) {
+      host.innerHTML = '<div class="sheet"><h2 style="margin:0 0 8px">الإعدادات</h2>' +
+        '<p class="small">الإعدادات بتاعة حسابك. سجّل دخول الأول.</p>' +
+        '<div class="bar"><button class="btn pri" onclick="cxOpenAuth(\'signin\')">دخول</button></div></div>';
+      return;
+    }
+    var u = CX_FB.user;
+    var d = window.__cxProfile || {};
+    var h = "";
+    h += '<div class="sheet"><h2 style="margin:0 0 4px">الإعدادات</h2>';
+    h += '<p class="small" style="margin:0 0 16px">' + esc(u.email || u.phoneNumber || "") + '</p>';
+
+    h += '<h3 class="blk">بيانات الحساب</h3>';
+    h += '<table><tbody>';
+    h += '<tr><td class="term">البريد الإلكتروني</td><td dir="ltr">' + esc(u.email || "—") + '</td></tr>';
+    h += '<tr><td class="term">الموبايل</td><td><input id="set-phone" class="in" style="margin:0" dir="ltr" value="' + esc(d.phone || "") + '" placeholder="01xxxxxxxxx"></td></tr>';
+    h += '<tr><td class="term">الصف</td><td><select id="set-grade" class="sel" style="margin:0">';
+    (CX_CONFIG.grades || []).forEach(function (g) {
+      h += '<option value="' + g.id + '"' + ((d.grade || "") === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+    });
+    h += '</select></td></tr>';
+    h += '<tr><td class="term">الحالة</td><td>' + (u.emailVerified ? "البريد متأكد ✓" : "البريد لسه مش متأكد") + '</td></tr>';
+    h += '</tbody></table>';
+    h += '<div class="bar"><button class="btn pri" onclick="cxSaveProfile()">حفظ التعديلات</button><span class="small" id="set-msg"></span></div>';
+
+    h += '<h3 class="blk">التنبيهات واللغة</h3>';
+    h += '<table><tbody>';
+    h += '<tr><td class="term">تنبيهات الامتحانات</td><td><label class="sw"><input type="checkbox" id="set-notif"' + (d.notifications === false ? "" : " checked") + ' onchange="cxSavePrefs()"> <span>مفعّلة</span></label></td></tr>';
+    h += '<tr><td class="term">اللغة</td><td><select id="set-lang" class="sel" style="margin:0" onchange="cxSavePrefs()">' +
+      '<option value="ar"' + ((d.lang || "ar") === "ar" ? " selected" : "") + '>العربية</option>' +
+      '<option value="en"' + (d.lang === "en" ? " selected" : "") + '>English</option></select></td></tr>';
+    h += '</tbody></table>';
+    h += '<p class="small">التنبيهات واللغة بيتحفظوا كتفضيل في حسابك. الواجهة والورق عربي دلوقتي، والإنجليزي هيتضاف بعدين، ومفيش إشعارات push لسه — التفضيل محفوظ لحد ما تتضاف.</p>';
+
+    h += '<h3 class="blk">الدعم والتواصل</h3>';
+    h += '<p class="small" style="margin:0 0 8px">لو حصلت مشكلة أو عندك سؤال، كلّم الدعم على الرقم ده:</p>';
+    h += '<div class="bar"><a class="btn pri" href="tel:' + esc(supportNum()) + '">اتصل بالدعم: ' + esc(supportNum()) + '</a></div>';
+
+    h += '<h3 class="blk">عن التطبيق</h3>';
+    h += '<table><tbody>';
+    h += '<tr><td class="term">الاسم</td><td>' + esc(CX_CONFIG.appName || "") + '</td></tr>';
+    h += '<tr><td class="term">الإصدار</td><td>' + esc(CX_CONFIG.version || "") + '</td></tr>';
+    h += '<tr><td class="term">المنهج</td><td>' + esc(CX_CONTENT.meta.grade) + ' — ' + esc(CX_CONTENT.meta.year) + ' · ' + esc(CX_CONTENT.meta.hijri) + '</td></tr>';
+    h += '<tr><td class="term">الجهة</td><td>CODE.X</td></tr>';
+    h += '</tbody></table>';
+
+    h += '<details class="rules"><summary>الخصوصية وشروط الاستخدام</summary><div class="small" style="line-height:1.9">' +
+      '<b>الخصوصية:</b> بنسجّل بريدك ورقم موبايلك والصف اللي اخترته، وده اللي بيظهر للإدارة عشان تتواصل معاك. مش بنبيع بياناتك ولا بنشاركها مع أي طرف تالت. المحتوى (الورق والجدول) متاح للكل من غير حساب.<br>' +
+      '<b>الاستخدام:</b> التطبيق أداة مراجعة مساعدة، ومش بديل عن الكتاب المدرسي ولا عن شرح المدرس. الورق مكتوب على خطة قطاع المعاهد الأزهرية، وأي تفاصيل أو صفحات لازم تراجعها في كتابك.<br>' +
+      '<b>حسابك:</b> تقدر تعدّل بياناتك أو تحذف حسابك في أي وقت من الشاشة دي، والحذف بيمسح الحساب وبياناته نهائياً.' +
+      '</div></details>';
+
+    h += '<h3 class="blk">الحساب</h3>';
+    h += '<div class="bar"><button class="btn" onclick="cxSignOut()">تسجيل الخروج</button>' +
+         '<button class="btn danger" onclick="cxDeleteAccount()">حذف الحساب</button></div>';
+    h += '<p class="small">حذف الحساب نهائي: بيمسح بياناتك من التطبيق. مفيش رجوع فيه.</p>';
+    h += '</div>';
+    host.innerHTML = h;
+    loadProfile();
+  };
+
+  function loadProfile() {
+    if (!CX_FB.user || !CX_FB.db) return;
+    CX_FB.db.collection("users").doc(CX_FB.user.uid).get().then(function (d) {
+      window.__cxProfile = d.exists ? d.data() : {};
+      if (d.exists) {
+        var ph = document.getElementById("set-phone");
+        var gr = document.getElementById("set-grade");
+        var no = document.getElementById("set-notif");
+        var lg = document.getElementById("set-lang");
+        if (ph) ph.value = window.__cxProfile.phone || "";
+        if (gr && window.__cxProfile.grade) gr.value = window.__cxProfile.grade;
+        if (no) no.checked = window.__cxProfile.notifications !== false;
+        if (lg && window.__cxProfile.lang) lg.value = window.__cxProfile.lang;
+      }
+    }).catch(function () {});
+  }
+
+  function setMsg(t) { var e = document.getElementById("set-msg"); if (e) e.textContent = t; }
+
+  window.cxSaveProfile = function () {
+    if (!CX_FB.user || !CX_FB.db) { setMsg("محتاج تسجيل دخول."); return; }
+    var phone = ((document.getElementById("set-phone") || {}).value || "").trim();
+    var grade = (document.getElementById("set-grade") || {}).value || "";
+    setMsg("بيحفظ…");
+    CX_FB.db.collection("users").doc(CX_FB.user.uid).set({
+      phone: phone, grade: grade, gradeName: gradeName(grade)
+    }, { merge: true }).then(function () { setMsg("اتحفظ ✓"); })
+      .catch(function (e) { setMsg(friendly(e)); });
+  };
+
+  window.cxSavePrefs = function () {
+    if (!CX_FB.user || !CX_FB.db) return;
+    var notif = !!(document.getElementById("set-notif") || {}).checked;
+    var lang = (document.getElementById("set-lang") || {}).value || "ar";
+    try { localStorage.setItem("cx_prefs", JSON.stringify({ notifications: notif, lang: lang })); } catch (e) {}
+    CX_FB.db.collection("users").doc(CX_FB.user.uid).set({
+      notifications: notif, lang: lang
+    }, { merge: true }).catch(function () {});
+  };
+
+  window.cxDeleteAccount = function () {
+    if (!CX_FB.user) return;
+    if (!confirm("متأكد إنك عايز تحذف حسابك؟ الخطوة دي نهائية.")) return;
+    var u = CX_FB.user;
+    var delDoc = CX_FB.db ? CX_FB.db.collection("users").doc(u.uid).delete().catch(function () { return null; }) : Promise.resolve(null);
+    delDoc.then(function () {
+      return u.delete();
+    }).then(function () {
+      alert("اتحذف حسابك.");
+      location.hash = "#/";
+    }).catch(function (e) {
+      alert(friendly(e));
+    });
+  };
+
+  /* ---------- لوحة التحكم ---------- */
+  window.renderAdmin = function () {
+    var host = document.getElementById("view-admin");
+    if (!host) return;
+    if (!CX_FB.user) {
+      host.innerHTML = '<div class="sheet"><h2 style="margin:0 0 8px">لوحة التحكم</h2>' +
+        '<p class="small">محتاجة تسجيل دخول بحساب الأدمن.</p>' +
+        '<div class="bar"><button class="btn pri" onclick="cxOpenAuth(\'signin\')">دخول</button></div></div>';
+      return;
+    }
+    if (!CX_FB.isAdmin) {
+      host.innerHTML = '<div class="sheet"><h2 style="margin:0 0 8px">لوحة التحكم</h2>' +
+        '<p class="small">الحساب ده (' + esc(CX_FB.user.email) + ') مش أدمن. ضيف بريده في <code>CX_CONFIG.adminEmails</code> أو اعمل وثيقة في مجموعة <code>admins</code> بنفس uid.</p></div>';
+      return;
+    }
+    var h = "";
+    h += '<div class="sheet"><h2 style="margin:0 0 4px">لوحة التحكم</h2>';
+    h += '<p class="small" style="margin:0 0 14px">داخل بصفة ' + esc(CX_FB.user.email) + ' · المحتوى بيتقرأ من Firestore</p>';
+
+    h += '<h3 class="blk">المواد</h3>';
+    h += '<table><thead><tr><th>المادة</th><th>الترتيب</th><th>ورقة؟</th><th></th></tr></thead><tbody>';
+    var subs = CXStore.getSubjects();
+    Object.keys(subs).forEach(function (id) {
+      var s = subs[id];
+      h += '<tr><td class="term">' + esc(s.name) + '<div class="small">' + esc(id) + '</div></td>' +
+           '<td>' + (s.order || 0) + '</td>' +
+           '<td>' + (CXStore.hasSheet(id) ? "أيوه" : "لأ") + '</td>' +
+           '<td><button class="btn" onclick="cxDelSubject(\'' + id + '\')">حذف</button></td></tr>';
+    });
+    h += '</tbody></table>';
+    h += '<div class="row2"><input id="new-sub-name" placeholder="اسم المادة الجديدة" />' +
+         '<input id="new-sub-id" placeholder="المعرّف (إنجليزي، مثال: fiqh)" />' +
+         '<input id="new-sub-tag" placeholder="ملاحظة (اختياري)" />' +
+         '<button class="btn pri" onclick="cxAddSubject()">إضافة مادة</button></div>';
+
+    h += '<h3 class="blk">المسجلون</h3>';
+    if (CX_FB.error) h += '<p class="small">تعذّر قراءة القائمة: ' + esc(CX_FB.error) + '</p>';
+    var all = CX_FB.users || [];
+    var counts = {};
+    all.forEach(function (u) { var g = u.grade || "—"; counts[g] = (counts[g] || 0) + 1; });
+    h += '<p class="small" style="margin:0 0 8px">إجمالي المسجلين: <b>' + all.length + '</b>';
+    Object.keys(counts).forEach(function (g) {
+      h += ' · ' + esc(gradeName(g)) + ': <b>' + counts[g] + '</b>';
+    });
+    h += '</p>';
+    var srcCounts = {};
+    all.forEach(function (u) {
+      var k = u.sourceLabel || sourceLabel(u.source);
+      srcCounts[k] = (srcCounts[k] || 0) + 1;
+    });
+    if (all.length) {
+      h += '<p class="small" style="margin:0 0 8px">من فين جو: ';
+      var parts = [];
+      Object.keys(srcCounts).forEach(function (k) { parts.push(esc(k) + ' <b>' + srcCounts[k] + '</b>'); });
+      h += parts.join(" · ") + '</p>';
+    }
+    h += '<div class="bar"><select id="grade-filter" class="sel" style="max-width:230px;margin-top:0" onchange="cxSetFilter(this.value)">';
+    h += '<option value="">كل الصفوف</option>';
+    (CX_CONFIG.grades || []).forEach(function (g) {
+      h += '<option value="' + g.id + '"' + (gradeFilter === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+    });
+    h += '</select><button class="btn" onclick="cxLoadUsers()">تحديث القائمة</button></div>';
+    var list = gradeFilter ? all.filter(function (u) { return u.grade === gradeFilter; }) : all;
+    if (!list.length) {
+      h += '<p class="small">' + (all.length ? 'مفيش حد في الصف ده.' : 'مفيش قراءة للقائمة لسه — اضغط تحديث، ولو ظهر خطأ راجع قواعد Firestore تحت.') + '</p>';
+    } else {
+      h += '<table><thead><tr><th>البريد</th><th>الموبايل</th><th>الصف</th><th>المصدر</th><th>وقت التسجيل</th><th>متأكد؟</th></tr></thead><tbody>';
+      list.forEach(function (u) {
+        h += '<tr><td class="term">' + esc(u.email || "—") + '</td>' +
+             '<td dir="ltr">' + esc(u.phone || "—") + '</td>' +
+             '<td>' + esc(gradeName(u.grade)) + '</td>' +
+             '<td class="small">' + esc(u.sourceLabel || sourceLabel(u.source)) + '</td>' +
+             '<td>' + esc(u.when || "—") + '</td>' +
+             '<td>' + (u.verified ? '<span style="color:#0d6e63;font-weight:700">✓</span>' : "—") + '</td></tr>';
+      });
+      h += '</tbody></table>';
+    }
+
+    h += '<details class="rules"><summary>تشغيل الدخول بالموبايل (SMS) — محتاج كارت</summary><div class="small" style="line-height:2">' +
+      'دخول الموبايل بالكود مابيشتغلش على الخطة المجانية (Spark). Google بتقول صراحة إن رسائل كود التحقق «Pay as you go (Blaze) plan only». عشان تشغله:<br>' +
+      '١) Firebase Console → Upgrade → Blaze، واربط حساب دفع (فيه ١٠ رسائل مجانية في اليوم بعد كده بتحاسب بالرسالة).<br>' +
+      '٢) Authentication → Sign-in method → Phone → Enable → Save.<br>' +
+      '٣) Project settings → قاصّ reCAPTCHA (أو استخدم الـsite key اللي هيظهرلك) وحطه في <code>CX_CONFIG.auth.recaptchaSiteKey</code>، وبعدين غيّر <code>phoneEnabled: false</code> لـ <code>true</code>.<br>' +
+      'وبعد كده رابط «الدخول برقم الموبايل» هيظهر في نافذة الدخول ولوحده. أنا مابعملش ترقية ولا بضيف كارت.' +
+      '</div></details>';
+
+    h += '<h3 class="blk">إضافة ورقة (JSON)</h3>';
+    h += '<p class="small">الصق كائن الورقة بنفس شكل الورق الموجود (id, title, meta, note, blocks) وهيظهر على طول.</p>';
+    h += '<textarea id="sheet-json" class="ta" placeholder=\'{"id":"nawh","title":"النحو","meta":"…","note":"…","blocks":[…]}\'></textarea>';
+    h += '<div class="bar"><button class="btn pri" onclick="cxAddSheet()">حفظ الورقة</button>' +
+         '<span class="small" id="admin-msg"></span></div>';
+
+    h += '</div>';
+    host.innerHTML = h;
+  };
+
+
+  function adminMsg(t) { var e = document.getElementById("admin-msg"); if (e) e.textContent = t; }
+
+  window.cxAddSubject = function () {
+    var name = (document.getElementById("new-sub-name") || {}).value || "";
+    var id = ((document.getElementById("new-sub-id") || {}).value || "").trim().toLowerCase();
+    var tag = (document.getElementById("new-sub-tag") || {}).value || "";
+    if (!name.trim() || !id) { adminMsg("اكتب الاسم والمعرّف"); return; }
+    CX_FB.db.collection("subjects").doc(id).set({ id: id, name: name.trim(), order: 99, tag: tag.trim() })
+      .then(function () { return syncContent(); })
+      .then(function () { renderAdmin(); })
+      .catch(function (e) { adminMsg(friendly(e)); });
+  };
+
+  window.cxDelSubject = function (id) {
+    if (!confirm("تحذف المادة «" + id + "»؟")) return;
+    CX_FB.db.collection("subjects").doc(id).delete()
+      .then(function () { return syncContent(); })
+      .then(function () { renderAdmin(); })
+      .catch(function (e) { adminMsg(friendly(e)); });
+  };
+
+  window.cxAddSheet = function () {
+    var raw = (document.getElementById("sheet-json") || {}).value || "";
+    var obj;
+    try { obj = JSON.parse(raw); } catch (e) { adminMsg("JSON غير صالح"); return; }
+    if (!obj || !obj.id) { adminMsg("لازم يكون فيه id"); return; }
+    CX_FB.db.collection("sheets").doc(obj.id).set(obj)
+      .then(function () { return syncContent(); })
+      .then(function () { adminMsg("اتحفظت"); renderAdmin(); })
+      .catch(function (e) { adminMsg(friendly(e)); });
+  };
+
+  window.cxLoadUsers = function () {
+    if (!CX_FB.ready || !CX_FB.isAdmin) return Promise.resolve([]);
+    return CX_FB.db.collection("users").get().then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) {
+        var v = d.data() || {};
+        var t = v.createdAt && v.createdAt.toDate ? v.createdAt.toDate() : null;
+        out.push({
+          email: v.email || "", phone: v.phone || "",
+          grade: v.grade || "", verified: !!v.verified,
+          source: v.source || null, sourceLabel: v.sourceLabel || sourceLabel(v.source),
+          when: t ? t.toLocaleString("ar-EG") : ""
+        });
+      });
+      out.sort(function (a, b) { return (b.when || "").localeCompare(a.when || ""); });
+      CX_FB.users = out;
+      renderAdmin();
+      return out;
+    }).catch(function (e) {
+      CX_FB.error = (e && e.code) || "USERS_READ_FAILED";
+      renderAdmin();
+      return [];
+    });
+  };
+
+  window.cxSetFilter = function (v) { gradeFilter = v || ""; renderAdmin(); };
+
+  /* ---------- تشغيل ---------- */
+  function boot() {
+    fillGrades();
+    cxCaptureSource();
+    var sup = document.getElementById("support-line");
+    if (sup) sup.innerHTML = 'الدعم: <a href="tel:' + esc(supportNum()) + '">' + esc(supportNum()) + '</a>';
+
+    cxInitFirebase().then(function () {
+      if (/open=signup/.test(location.search)) { cxOpenAuth("signup"); }
+      if (/open=link/.test(location.search)) { cxOpenAuth("signin"); showLinkPanel("student@example.com"); }
+      if (/preview=admin/.test(location.search)) {
+        window.CX_AUTHED = true;
+        CX_FB.error = "";
+        CX_FB.user = { email: "admin@example.com", uid: "preview", emailVerified: true };
+        CX_FB.isAdmin = true;
+        CX_FB.users = [
+          { email: "student1@example.com", phone: "01096840495", grade: "sec2", verified: true, sourceLabel: "لينك: instagram-bio", when: "٢٨‏/١٢‏/٢٠٢٦، ٩:١٢ م" },
+          { email: "student2@example.com", phone: "01123456789", grade: "prep3", verified: false, sourceLabel: "facebook / exams-2027", when: "٢٨‏/١٢‏/٢٠٢٦، ٨:٥٥ م" }
+        ];
+        location.hash = "#/admin";
+        setTimeout(function () {
+          renderAdmin();
+          var b = document.createElement("div");
+          b.className = "preview-banner";
+          b.textContent = "معاينة للشكل — البيانات دي مثال، والاتصال بـ Firebase لسه مش مفعّل";
+          document.getElementById("view-admin").prepend(b);
+        }, 400);
+      }
+      if (/preview=settings/.test(location.search)) {
+        window.CX_AUTHED = true;
+        CX_FB.user = { email: "student1@example.com", uid: "preview", emailVerified: true };
+        window.__cxProfile = { phone: "01096840495", grade: "sec2", notifications: true, lang: "ar" };
+        location.hash = "#/settings";
+        setTimeout(function () {
+          renderSettings();
+          var b = document.createElement("div");
+          b.className = "preview-banner";
+          b.textContent = "معاينة للشكل — بيانات حساب مثال، والحساب الحقيقي محتاج Firebase مفعّل";
+          document.getElementById("view-settings").prepend(b);
+        }, 400);
+      }
+    });
+  }
+  document.addEventListener("DOMContentLoaded", boot);
+  if (document.readyState !== "loading") boot();
+})();
+/* ============================================================
+   CX EXAM — الامتحان التجريبي بمؤقت
+   امتحان قصير من بنك أسئلة المادة نفسها، بمؤقت ظاهر،
+   تسليم تلقائي عند صفر، ونتيجة بتوضح اللي غلط مع الإجابة.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var VIEW = document.getElementById("view-exam");
+  var EXAM_SIZE = 10;          /* عدد الأسئلة في الامتحان */
+  var SEC_PER_Q = 60;          /* ثانية لكل سؤال */
+
+  var st = { id: null, items: [], i: 0, marks: [], left: 0, timer: null, done: false, startedAt: 0, deadline: 0 };
+
+  function ar(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩";
+    return String(n).replace(/[0-9]/g, function (x) { return d[+x]; });
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function rich(s) { return String(s == null ? "" : s); }
+
+  function clock(sec) {
+    if (sec < 0) sec = 0;
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return ar(m) + ":" + (s < 10 ? "٠" + ar(s) : ar(s));
+  }
+
+  function bankOf(id) {
+    var sh = (window.CXStore && CXStore.getSheet) ? CXStore.getSheet(id) : null;
+    if (!sh) return [];
+    var out = [];
+    (sh.blocks || []).forEach(function (b) {
+      if (b.kind === "qa") (b.items || []).forEach(function (it) { out.push({ q: it.q, a: it.a }); });
+    });
+    return out;
+  }
+
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function scoreKey(id) { return "cx_exam_v1_" + id; }
+  function lastScore(id) {
+    try { var raw = localStorage.getItem(scoreKey(id)); return raw ? JSON.parse(raw) : null; }
+    catch (e) { return null; }
+  }
+  window.cxLastScore = lastScore;
+
+  /* ---------- محاولة محفوظة: الورقة والوقت بيفضلوا لو الصفحة اتعملها reload ---------- */
+  function attPrefix() { return "cx_exam_att_v1_"; }
+  function attKey(id) {
+    var u = (window.CX_FB && CX_FB.user && CX_FB.user.uid) || "anon";
+    return attPrefix() + u + "_" + id;
+  }
+  function saveAttempt() {
+    if (!st.id || st.done || !st.items.length) return;
+    try {
+      sessionStorage.setItem(attKey(st.id), JSON.stringify({
+        items: st.items, marks: st.marks, i: st.i,
+        deadline: st.deadline, startedAt: st.startedAt
+      }));
+    } catch (e) {}
+  }
+  function saveFinished(correct, used, auto) {
+    if (!st.id) return;
+    try {
+      sessionStorage.setItem(attKey(st.id), JSON.stringify({
+        items: st.items, marks: st.marks, i: st.i,
+        deadline: st.deadline, startedAt: st.startedAt,
+        done: true, score: correct, used: used, auto: !!auto
+      }));
+    } catch (e) {}
+  }
+
+  function loadAttempt(id) {
+    try {
+      var raw = sessionStorage.getItem(attKey(id));
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function clearAttempt(id) {
+    try { if (id) sessionStorage.removeItem(attKey(id)); } catch (e) {}
+  }
+  function clearAllAttempts() {
+    try {
+      var kill = [];
+      for (var k = 0; k < sessionStorage.length; k++) {
+        var key = sessionStorage.key(k);
+        if (key && key.indexOf(attPrefix()) === 0) kill.push(key);
+      }
+      kill.forEach(function (x) { sessionStorage.removeItem(x); });
+    } catch (e) {}
+  }
+  /* الخروج من الحساب: المحاولة بتتمسح والساعة بتقف */
+  window.cxExamSignOut = function () {
+    stopTimer();
+    clearAllAttempts();
+    st.id = null; st.items = []; st.i = 0; st.marks = [];
+    st.done = false; st.deadline = 0; st.left = 0; st.startedAt = 0;
+  };
+
+  function stopTimer() {
+    if (st.timer) { clearInterval(st.timer); st.timer = null; }
+  }
+
+  window.cxExamStop = function () {
+    stopTimer();
+    st.id = null; st.items = []; st.i = 0; st.marks = []; st.done = false;
+  };
+
+  function tick() {
+    var left = Math.ceil((st.deadline - Date.now()) / 1000);
+    if (left < 0) left = 0;
+    st.left = left;
+    var el = document.getElementById("exam-clock");
+    if (el) el.textContent = clock(st.left);
+    if (left <= 0) { submit(true); }
+  }
+
+  function startTimer() {
+    stopTimer();
+    tick();
+    if (st.done) return;
+    st.timer = setInterval(tick, 1000);
+  }
+
+  window.cxExamStart = function (id) {
+    var bank = bankOf(id);
+    if (!bank.length) { location.hash = "#/s/" + id; return; }
+    var saved = loadAttempt(id);
+    st.id = id;
+    st.done = false;
+    if (saved && saved.done && saved.items && saved.items.length) {
+      /* ورقة خلصت خلاص: تتعرض نتيجتها زي ما هي */
+      st.items = saved.items;
+      st.marks = saved.marks || [];
+      st.i = saved.i || 0;
+      st.startedAt = saved.startedAt || Date.now();
+      st.deadline = saved.deadline || 0;
+      st.left = 0;
+      st.done = true;
+      renderResult(saved.score || 0, saved.used || 1, !!saved.auto);
+      return;
+    }
+    if (saved && saved.items && saved.items.length) {
+      /* نفس الورقة اللي كانت مفتوحة، والساعة من الموعد المطلق */
+      st.items = saved.items;
+      st.marks = saved.marks || [];
+      st.i = Math.min(saved.i || 0, st.items.length - 1);
+      st.startedAt = saved.startedAt || Date.now();
+      st.deadline = saved.deadline || (Date.now() + st.items.length * SEC_PER_Q * 1000);
+    } else {
+      var n = Math.min(EXAM_SIZE, bank.length);
+      st.items = shuffled(bank).slice(0, n);
+      st.i = 0;
+      st.marks = new Array(n);
+      st.startedAt = Date.now();
+      st.deadline = st.startedAt + n * SEC_PER_Q * 1000;
+    }
+    if (st.deadline - Date.now() <= 0) {
+      /* الوقت خلص والصفحة كانت مقفولة: يتسلّم باللي اتجاوب */
+      st.left = 0;
+      submit(true);
+      return;
+    }
+    saveAttempt();
+    startTimer();
+    if (!st.done) render();
+  };
+
+  function submit(auto) {
+    if (st.done) return;
+    stopTimer();
+    st.done = true;
+    var correct = 0;
+    for (var k = 0; k < st.marks.length; k++) { if (st.marks[k] === true) correct++; }
+    var used = Math.max(1, Math.round((Date.now() - st.startedAt) / 1000));
+    try {
+      localStorage.setItem(scoreKey(st.id), JSON.stringify({
+        score: correct, total: st.items.length, at: Date.now(), auto: !!auto
+      }));
+    } catch (e) {}
+    saveFinished(correct, used, !!auto);
+    renderResult(correct, used, !!auto);
+  }
+  window.cxExamSubmit = function () { submit(false); };
+
+  function render() {
+    var it = st.items[st.i];
+    var pct = Math.round((st.i + 1) * 100 / st.items.length);
+    var h = "";
+    h += '<div class="sheet exam">';
+    h += '  <div class="exam-head">';
+    h += '    <div class="exam-kicker">امتحان تجريبي · ' + esc(subjectTitle()) + '</div>';
+    h += '    <div class="exam-clock" id="exam-clock" title="الوقت الباقي">' + clock(st.left) + '</div>';
+    h += '  </div>';
+    h += '  <div class="exam-bar"><div class="exam-prog"><span style="width:' + pct + '%"></span></div>' +
+         '<div class="small">سؤال ' + ar(st.i + 1) + ' من ' + ar(st.items.length) + '</div></div>';
+    h += '  <div class="exam-q">' + rich(it.q) + '</div>';
+    h += '  <div class="bar no-print exam-actions">' +
+         '<button class="btn pri" onclick="cxExamMark(true)">عرفتها ✓</button>' +
+         '<button class="btn danger" onclick="cxExamMark(false)">مش عارف ✗</button>' +
+         '</div>';
+    h += '  <div class="bar no-print" style="justify-content:space-between;margin-top:14px">' +
+         '<button class="btn" onclick="cxExamQuit()">→ ارجع للورقة</button>' +
+         '<button class="btn" onclick="cxExamSubmit()">سلّم الامتحان</button></div>';
+    h += '</div>';
+    VIEW.innerHTML = h;
+    document.title = "امتحان تجريبي — " + subjectTitle();
+    window.scrollTo(0, 0);
+  }
+
+  function subjectTitle() {
+    var sh = (window.CXStore && CXStore.getSheet) ? CXStore.getSheet(st.id) : null;
+    return sh ? sh.title : "";
+  }
+
+  window.cxExamMark = function (ok) {
+    if (st.done) return;
+    st.marks[st.i] = !!ok;
+    if (st.i >= st.items.length - 1) { submit(false); return; }
+    st.i++;
+    saveAttempt();
+    render();
+  };
+
+  window.cxExamQuit = function () {
+    var id = st.id;
+    stopTimer();
+    location.hash = id ? ("#/s/" + id) : "#/";
+  };
+
+  function renderResult(correct, used, auto) {
+    var total = st.items.length;
+    var pct = Math.round(correct * 100 / total);
+    var msg = pct >= 90 ? "ممتاز — جاهز للامتحان." :
+              pct >= 75 ? "كويس، وراجع اللي غلط." :
+              pct >= 50 ? "نص ونص — الورقة دي محتاجة مراجعة تانية." :
+                          "لازم ترجع للورقة الأول.";
+    var h = "";
+    h += '<div class="sheet exam">';
+    h += '  <div class="exam-kicker">نتيجة الامتحان التجريبي · ' + esc(subjectTitle()) + '</div>';
+    h += '  <div class="exam-score">' + ar(correct) + ' <span class="exam-of">من</span> ' + ar(total) + '</div>';
+    h += '  <div class="exam-pct">' + ar(pct) + '٪</div>';
+    h += '  <p class="small" style="text-align:center;margin:6px 0 2px">' + esc(msg) + '</p>';
+    h += '  <p class="small" style="text-align:center;margin:0 0 14px">' +
+         (auto ? "الوقت خلص — اتسلّم لوحده. " : "") + 'استغرقت ' + clock(used) + '.</p>';
+    var wrong = [];
+    for (var k = 0; k < st.items.length; k++) { if (st.marks[k] !== true) wrong.push(k); }
+    if (wrong.length) {
+      h += '<h3 class="blk">اللي محتاج تراجعه (' + ar(wrong.length) + ')</h3>';
+      wrong.forEach(function (k) {
+        h += '<div class="qa"><div class="q">' + rich(st.items[k].q) + '</div>' +
+             '<div class="a">' + rich(st.items[k].a) + '</div></div>';
+      });
+    } else {
+      h += '<p class="small" style="text-align:center">مفيش ولا سؤال غلط. 👌</p>';
+    }
+    h += '  <div class="bar no-print" style="margin-top:16px">' +
+         '<button class="btn pri" onclick="cxExamAgain()">امتحان تاني</button>' +
+         '<button class="btn" onclick="cxExamQuit()">→ ارجع للورقة</button></div>';
+    h += '</div>';
+    VIEW.innerHTML = h;
+    document.title = "نتيجة الامتحان — " + subjectTitle();
+    window.scrollTo(0, 0);
+  }
+
+  window.cxExamAgain = function () {
+    var id = st.id;
+    clearAttempt(id);
+    st.done = false;
+    cxExamStart(id);
+  };
+
+  /* الراوت */
+  window.cxExamRoute = function (id) {
+    if (!id) { location.hash = "#/"; return; }
+    if (!window.CX_AUTHED) { location.hash = "#/"; return; }
+    /* النتيجة معروضة خلاص: متبدأش ورقة جديدة لوحدك */
+    if (st.done && st.id === id) return;
+    if (st.id !== id || !st.items.length) { cxExamStart(id); return; }
+    render();
+  };
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة إدارة مراجعة ليلة الامتحان</title>
+<meta name="theme-color" content="#0d6e63">
+<style>
+:root{--teal:#0d6e63;--teal-d:#0a4f47;--ink:#16211f;--ink2:#3c4a48;--muted:#6b7a78;--line:#e2e8e7;--bg:#f4f7f6;--amber:#e8b23a;--red:#b3261e;--red-l:#fdf1f0;--ok:#0d6e63}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;line-height:1.8}
+.top{background:linear-gradient(160deg,var(--teal),var(--teal-d));color:#fff;padding:18px 0}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.mark{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:19px;border:1px solid rgba(255,255,255,.35)}
+.brand small{display:block;font-weight:400;font-size:11.5px;opacity:.85}
+.badge-admin{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;font-size:11.5px}
+main{max-width:980px;margin:22px auto 40px;padding:0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(13,110,99,.05);margin-bottom:16px}
+h1{font-size:22px;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 12px}
+.small{font-size:12.5px;color:var(--muted);line-height:1.9}
+.in,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:14px;background:#fbfcfd;margin-top:8px;color:var(--ink)}
+.in:focus,select:focus,textarea:focus{outline:2px solid #bfe0dc;background:#fff}
+.btn{font-family:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn:hover{background:#f0f6f4}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover{background:var(--teal-d)}
+.btn.wide{width:100%;margin-top:12px;padding:12px}
+.btn.danger{color:var(--red);border-color:#e7c3bf;background:var(--red-l)}
+.btn[disabled]{opacity:.5;cursor:default}
+.msg{font-size:12.5px;margin-top:10px;min-height:18px;color:var(--muted)}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{text-align:right;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f7faf9;font-size:12px;color:var(--ink2)}
+tr:nth-child(even) td{background:#fbfdfc}
+td.term{font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.hidden{display:none!important}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{font-family:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tabs button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.rules pre{overflow:auto;direction:ltr;text-align:left;font-size:11.5px;line-height:1.6;background:#0f1a19;color:#d7e6e4;padding:12px;border-radius:10px}
+details summary{cursor:pointer;font-weight:700;font-size:13px}
+.credit{text-align:center;font-size:12px;line-height:1.9;color:var(--muted);margin:26px auto 6px;padding-top:14px;border-top:1px solid var(--line)}
+.credit .cr1,.credit .cr2{display:inline-block}
+.credit .cr2{unicode-bidi:isolate}
+.note{background:#fff8e8;border:1px solid #eddcb6;color:#7a5410;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:12px;line-height:1.9}
+.tag{display:inline-block;font-size:11px;background:#e8f5f2;border:1px solid #cbe8e1;color:#0d6e63;border-radius:999px;padding:2px 9px}
+.login{max-width:420px;margin:40px auto}
+#st-table{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:560px){
+  .wrap,main{padding-left:12px;padding-right:12px}
+  .card{padding:14px}
+  h1{font-size:19px}
+  .brandrow{gap:8px}
+  table{font-size:11.5px;min-width:560px;table-layout:auto}
+  th,td{padding:5px 4px;white-space:nowrap;overflow-wrap:normal}
+  #st-table,#ct-subs{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;display:block}
+  .card{overflow:hidden}
+  th:nth-child(1),td:nth-child(1){width:30%}
+  th:nth-child(2),td:nth-child(2){width:20%}
+  th:nth-child(3),td:nth-child(3){width:16%}
+  th:nth-child(4),td:nth-child(4){width:16%}
+  th:nth-child(5),td:nth-child(5){width:76px}
+  .btn{padding:5px 6px;font-size:11.5px;white-space:nowrap}
+  th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){display:none}
+}
+.b-blocked{background:#fdecea;color:#b3261e;border:1px solid #f6c9c4;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-ok{background:#e8f5f0;color:#0d6e63;border:1px solid #bfe3d8;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.row-blocked{background:#fff7f6}
+.btn.okbtn{background:#0d6e63;color:#fff}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand">
+        <div class="mark">م</div>
+        <div>لوحة الإدارة<small>مراجعة ليلة الامتحان · الثاني الثانوي الأزهري</small></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge-admin">CODE.X</span>
+        <button id="btn-out" class="btn hidden" onclick="cxSignOut()">خروج</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ LOGIN ============ -->
+  <section id="view-login" class="login">
+    <div class="card">
+      <h1>دخول الإدارة</h1>
+      <p class="small">باسم مستخدم وكلمة سر. الحساب بيتحوّل لحساب Firebase Auth حقيقي، ومش بيتحفظ في الملف.</p>
+      <input id="lg-user" class="in" placeholder="اسم المستخدم" autocomplete="username" dir="ltr">
+      <input id="lg-pass" class="in" type="password" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
+      <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">دخول</button>
+      <div id="lg-msg" class="msg"></div>
+
+      <details style="margin-top:14px">
+        <summary>أول مرة؟ إزاي تعمل حساب الأدمن الأول</summary>
+        <div class="small" style="margin-top:8px">
+          ١) Firebase Console → Authentication → Users → Add user، وحط البريد بالشكل ده: <code dir="ltr">اسم-المستخدم@admin.codex.app</code> وكلمة سر قوية.<br>
+          ٢) انسخ الـuid اللي ظهر، وبعدها في Firestore اعمل مجموعة <code>admins</code> وثيقة بنفس الـuid وجواها <code dir="ltr">role: "owner"</code>.<br>
+          ٣) ارجع هنا وادخل باسم المستخدم (اللي قبل @) وكلمة السر.<br>
+          ٤) بعد ما تدخل، تقدر تعمل حسابات أدمن تانية من تاب «الحسابات» جوه اللوحة.
+        </div>
+      </details>
+    </div>
+    <div class="credit"><span class="cr1">تصميم وتطوير — Eng.khaled mohamed</span><br><span class="cr2">CODE.X © ٢٠٢٦ – ٢٠٢٧</span></div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="view-app" class="hidden">
+    <div class="tabs">
+      <button id="tab-students" class="on" onclick="cxTab('students')">الطلبة</button>
+      <button id="tab-content" onclick="cxTab('content')">المحتوى</button>
+      <button id="tab-admins" onclick="cxTab('admins')">الحسابات</button>
+    </div>
+
+    <div id="pane-students">
+      <div class="card">
+        <h2>الطلبة المسجلين</h2>
+        <p class="small" id="st-summary">…</p>
+        <div class="bar">
+          <select id="st-grade" onchange="cxRenderStudents()" style="max-width:230px"></select>
+          <button class="btn" onclick="cxLoadStudents()">تحديث</button>
+        </div>
+        <div id="st-msg" class="msg"></div>
+        <div id="st-table"></div>
+      </div>
+    </div>
+
+    <div id="pane-content" class="hidden">
+      <div class="card">
+        <h2>المواد</h2>
+        <div class="bar" style="margin-bottom:8px">
+          <select id="ct-grade" class="sel" style="max-width:260px;margin:0" onchange="cxLoadSubjects()"></select>
+          <span class="small">الكتابة بتروح على محتوى الصف المختار</span>
+        </div>
+        <div id="ct-subs"></div>
+        <div class="bar">
+          <input id="ct-name" class="in" style="max-width:220px;margin-top:0" placeholder="اسم المادة">
+          <input id="ct-id" class="in" style="max-width:180px;margin-top:0" placeholder="المعرّف (إنجليزي)" dir="ltr">
+          <button class="btn pri" onclick="cxAddSubject()">إضافة مادة</button>
+        </div>
+        <div id="ct-msg" class="msg"></div>
+      </div>
+      <div class="card">
+        <h2>إضافة ورقة (JSON)</h2>
+        <p class="small">الصق كائن الورقة: <code dir="ltr">{id, title, meta, note, blocks:[…]}</code></p>
+        <textarea id="ct-json" rows="7" dir="ltr" placeholder='{"id":"nawh","title":"النحو","meta":"…","note":"…","blocks":[]}'></textarea>
+        <div class="bar"><button class="btn pri" onclick="cxAddSheet()">حفظ الورقة</button><span class="small" id="ct-json-msg"></span></div>
+      </div>
+    </div>
+
+    <div id="pane-admins" class="hidden">
+      <div class="card">
+        <h2>حسابات الأدمن</h2>
+        <p class="small">أنت اللي بتعمل الحسابات هنا. اسم المستخدم بيتحوّل تلقائياً لبريد <code dir="ltr">اسم@admin.codex.app</code>، وبيتكتب في مجموعة <code>admins</code>.</p>
+        <input id="ad-user" class="in" placeholder="اسم المستخدم الجديد" dir="ltr">
+        <input id="ad-pass" class="in" type="password" placeholder="كلمة سر قوية (٨ حروف على الأقل)" dir="ltr">
+        <button class="btn pri wide" onclick="cxCreateAdmin()">إنشاء حساب أدمن</button>
+        <div id="ad-msg" class="msg"></div>
+        <div id="ad-list"></div>
+      </div>
+    </div>
+
+    <div class="credit"><span class="cr1">تصميم وتطوير — Eng.khaled mohamed</span><br><span class="cr2">CODE.X © ٢٠٢٦ – ٢٠٢٧</span></div>
+  </section>
+</main>
+
+<script>
+var CX_CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyBBgtLWO2CFQZYP1MSv2cPAKg0JqcpJzvE",
+    authDomain: "applications-9327a.firebaseapp.com",
+    projectId: "applications-9327a",
+    storageBucket: "applications-9327a.firebasestorage.app",
+    messagingSenderId: "29116189833",
+    appId: "1:29116189833:web:ba2773a54745ebe9b94a58",
+    measurementId: "G-TSV42C9Q7G"
+  },
+  adminDomain: "admin.codex.app",   // اسم-المستخدم@admin.codex.app
+  grades: [
+    { id: "prep1", name: "الأول الإعدادي" },
+    { id: "prep2", name: "الثاني الإعدادي" },
+    { id: "prep3", name: "الثالث الإعدادي" },
+    { id: "sec1",  name: "الأول الثانوي — بكالوريا" },
+    { id: "sec2",  name: "الثاني الثانوي" }
+  ],
+  version: "1.0"
+};
+
+var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+var FB = { ready:false, auth:null, db:null, user:null, isAdmin:false, students:[], subjects:{}, error:"" };
+
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function gradeName(id){for(var i=0;i<CX_CONFIG.grades.length;i++){if(CX_CONFIG.grades[i].id===id)return CX_CONFIG.grades[i].name;}return id||"—";}
+
+function inject(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.async=true;s.onload=res;s.onerror=function(){rej(new Error("SDK_LOAD_FAILED"));};document.head.appendChild(s);});}
+
+function init(){
+  return Promise.all([inject(SDK+"firebase-app-compat.js"),inject(SDK+"firebase-auth-compat.js"),inject(SDK+"firebase-firestore-compat.js")])
+    .then(function(){
+      if(!window.firebase) throw new Error("SDK_MISSING");
+      if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(CX_CONFIG.firebase);
+      FB.auth=firebase.auth(); FB.db=firebase.firestore(); FB.ready=true;
+      FB.auth.onAuthStateChanged(function(u){
+        FB.user=u||null;
+        if(u){ checkAdmin(); } else { showLogin(); }
+      });
+    }).catch(function(e){ FB.error=(e&&e.message)||"SDK_ERROR"; showLogin(); lgMsg("مفيش اتصال بالشبكة أو الـSDK ماحمّلش. اتأكد من النت وجرّب تاني.","err"); });
+}
+
+function checkAdmin(){
+  if(!FB.user||!FB.db){ showLogin(); return; }
+  FB.db.collection("admins").doc(FB.user.uid).get().then(function(d){
+    FB.isAdmin=d.exists;
+    if(d.exists){ showApp(); } else { showLogin(); lgMsg("الحساب ده مش أدمن: مفيش وثيقة في مجموعة admins بالـuid بتاعه.","err"); FB.auth.signOut(); }
+  }).catch(function(e){
+    showLogin();
+    lgMsg("مش قادر أتأكد من صلاحية الأدمن: "+friendly(e),"err");
+  });
+}
+
+function friendly(e, act){
+  var c=(e&&(e.code||e.message))||"";
+  var verb = act === "write" ? "الكتابة" : (act === "read" ? "القراءة" : "العملية");
+  if(c.indexOf("CONFIGURATION_NOT_FOUND")!==-1) return "خدمة الدخول (Authentication) مش مفعّلة في مشروع Firebase بعد.";
+  if(c.indexOf("operation-not-allowed")!==-1) return "الدخول بالبريد وكلمة السر مش مفعّل في المشروع.";
+  if(c.indexOf("permission-denied")!==-1) return "قواعد Firestore رافضة "+verb+" — يا إما الحساب اللي داخل مش أدمن، يا إما القواعد المنشورة لسه مش بتسمح ب"+verb+" على المستند ده. راجع تاب «القواعد».";
+  if(c.indexOf("failed-precondition")!==-1) return "Firestore رافض "+verb+" بسبب شرط في القواعد أو فهرس ناقص. التفاصيل: "+c;
+  if(c.indexOf("unavailable")!==-1) return "السيرفر مش متاح دلوقتي ("+verb+") — جرّب تاني.";
+  if(c.indexOf("wrong-password")!==-1||c.indexOf("invalid-credential")!==-1) return "اسم المستخدم أو كلمة السر غلط.";
+  if(c.indexOf("user-not-found")!==-1) return "مفيش حساب بالاسم ده.";
+  if(c.indexOf("invalid-email")!==-1) return "اسم المستخدم غير صالح (حروف إنجليزية وأرقام ونقطة وشرطة بس).";
+  if(c.indexOf("network-request-failed")!==-1) return "مفيش اتصال بالنت.";
+  return "فشل "+verb+" — "+c;
+}
+
+function lgMsg(t,k){var e=document.getElementById("lg-msg");e.textContent=t;e.className="msg "+(k||"");}
+function msg(id,t,k){var e=document.getElementById(id);if(e){e.textContent=t;e.className="msg "+(k||"");}}
+
+function showLogin(){
+  document.getElementById("view-login").classList.remove("hidden");
+  document.getElementById("view-app").classList.add("hidden");
+  document.getElementById("btn-out").classList.add("hidden");
+}
+function showApp(){
+  document.getElementById("view-login").classList.add("hidden");
+  document.getElementById("view-app").classList.remove("hidden");
+  document.getElementById("btn-out").classList.remove("hidden");
+  cxFillGrades(); cxLoadStudents(); cxLoadSubjects(); cxRenderAdmins();
+}
+
+function cxLogin(){
+  var u=(document.getElementById("lg-user").value||"").trim().toLowerCase();
+  u=u.replace(/@.*$/,""); // يقبل «khaled» أو «khaled@admin.codex.app»
+  var p=document.getElementById("lg-pass").value||"";
+  if(!u||!p){lgMsg("اكتب اسم المستخدم وكلمة السر.","err");return;}
+  if(!/^[a-z0-9._-]{3,}$/.test(u)){lgMsg("اسم المستخدم لازم حروف إنجليزية صغيرة أو أرقام (٣ حروف على الأقل).","err");return;}
+  if(!FB.ready){lgMsg(FB.error?("الخدمة مش جاهزة: "+FB.error):"بنجهّز الاتصال… جرّب تاني بعد لحظة.","err");return;}
+  var btn=document.getElementById("lg-btn"); btn.disabled=true; lgMsg("بيدخل…","");
+  var settled=false;
+  var guard=setTimeout(function(){
+    if(settled) return;
+    settled=true; btn.disabled=false;
+    lgMsg("مفيش رد من خدمة الدخول. اتأكد إن Authentication مفعّلة في مشروع Firebase، وإن النت شغال.","err");
+  },20000);
+  FB.auth.signInWithEmailAndPassword(u+"@"+CX_CONFIG.adminDomain,p)
+    .then(function(){ settled=true; clearTimeout(guard); lgMsg(""); btn.disabled=false; })
+    .catch(function(e){ settled=true; clearTimeout(guard); btn.disabled=false; lgMsg(friendly(e),"err"); });
+}
+
+function cxSignOut(){ if(FB.auth) FB.auth.signOut(); }
+
+/* ---------- الطلبة ---------- */
+function cxFillGrades(){
+  var s=document.getElementById("st-grade");
+  if(s.options.length) return;
+  s.innerHTML='<option value="">كل الصفوف</option>';
+  CX_CONFIG.grades.forEach(function(g){var o=document.createElement("option");o.value=g.id;o.textContent=g.name;s.appendChild(o);});
+}
+
+function cxLoadStudents(done){
+  if(!FB.isAdmin){return;}
+  msg("st-msg","بيقرأ…");
+  FB.db.collection("users").get().then(function(snap){
+    var out=[];
+    snap.forEach(function(d){
+      var v=d.data()||{};
+      var t=v.createdAt&&v.createdAt.toDate?v.createdAt.toDate():null;
+      out.push({uid:d.id,email:v.email||"",phone:v.phone||"",grade:v.grade||"",verified:!!v.verified,blocked:v.blocked===true,
+        sourceLabel:v.sourceLabel||(v.source&&v.source.ref?("لينك: "+v.source.ref):(v.source&&v.source.utm_source?v.source.utm_source:"مباشر / مش معروف")),
+        when:t?t.toLocaleString("ar-EG"):""});
+    });
+    out.sort(function(a,b){return (b.when||"").localeCompare(a.when||"");});
+    FB.students=out; msg("st-msg",""); cxRenderStudents();
+    if(done) done();
+  }).catch(function(e){ msg("st-msg",friendly(e,"read"),"err"); cxRenderStudents(); });
+}
+
+function cxRenderStudents(){
+  var filter=document.getElementById("st-grade").value||"";
+  var all=FB.students||[];
+  var list=filter?all.filter(function(s){return s.grade===filter;}):all;
+  var counts={};
+  all.forEach(function(s){var k=s.grade||"—";counts[k]=(counts[k]||0)+1;});
+  var srcs={};
+  all.forEach(function(s){srcs[s.sourceLabel]=(srcs[s.sourceLabel]||0)+1;});
+  var sum="إجمالي المسجلين: <b>"+all.length+"</b>";
+  Object.keys(counts).forEach(function(k){sum+=" · "+esc(gradeName(k))+": <b>"+counts[k]+"</b>";});
+  if(all.length){
+    sum+="<br>من فين جو: ";
+    var parts=[];Object.keys(srcs).forEach(function(k){parts.push(esc(k)+" <b>"+srcs[k]+"</b>");});
+    sum+=parts.join(" · ");
+  }
+  document.getElementById("st-summary").innerHTML=sum;
+  var host=document.getElementById("st-table");
+  host.textContent="";
+  if(!list.length){
+    var empty=document.createElement("p"); empty.className="small";
+    empty.textContent="مفيش طلبة في القراءة دي."; host.appendChild(empty); return;
+  }
+  var table=document.createElement("table");
+  var thead=document.createElement("thead"), htr=document.createElement("tr");
+  ["البريد","الموبايل","الصف","الحالة","المصدر","التسجيل",""].forEach(function(t){
+    var th=document.createElement("th"); th.textContent=t; htr.appendChild(th);
+  });
+  thead.appendChild(htr); table.appendChild(thead);
+  var tbody=document.createElement("tbody");
+  list.forEach(function(st){
+    var tr=document.createElement("tr");
+    if(st.blocked) tr.className="row-blocked";
+    var c1=document.createElement("td"); c1.className="term"; c1.textContent=st.email||"—"; tr.appendChild(c1);
+    var c2=document.createElement("td"); c2.dir="ltr"; c2.textContent=st.phone||"—"; tr.appendChild(c2);
+    var c3=document.createElement("td"); c3.textContent=gradeName(st.grade); tr.appendChild(c3);
+    var c4=document.createElement("td");
+    var badge=document.createElement("span");
+    badge.className=st.blocked?"b-blocked":"b-ok";
+    badge.textContent=st.blocked?"موقوف":"شغال";
+    c4.appendChild(badge); tr.appendChild(c4);
+    var c5=document.createElement("td"); c5.className="small"; c5.textContent=st.sourceLabel||"—"; tr.appendChild(c5);
+    var c6=document.createElement("td"); c6.textContent=st.when||"—"; tr.appendChild(c6);
+    var c7=document.createElement("td");
+    var btn=document.createElement("button");
+    btn.className=st.blocked?"btn okbtn":"btn danger";
+    btn.textContent=st.blocked?"إلغاء الإيقاف":"إيقاف";
+    btn.addEventListener("click",function(){ cxToggleBlock(st.uid,st.email||"",!st.blocked); });
+    c7.appendChild(btn); tr.appendChild(c7);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody); host.appendChild(table);
+}
+
+/* ---------- إيقاف/تشغيل حساب طالب ---------- */
+function cxToggleBlock(uid,email,block){
+  if(!FB.isAdmin||!uid){return;}
+  var who = email || uid;
+  var q = block
+    ? "متأكد إنك عايز توقف حساب " + who + "؟ الطالب مش هيقدر يفتح الورق لحد ما ترجّعه."
+    : "ترجّع حساب " + who + "؟ هيقدر يفتح الورق تاني.";
+  if(!confirm(q)) return;
+  var ref=FB.db.collection("users").doc(uid);
+  var data = block
+    ? {blocked:true, blockedAt:firebase.firestore.FieldValue.serverTimestamp(), blockedBy:(FB.user&&FB.user.email)||""}
+    : {blocked:false, blockedAt:null, blockedBy:""};
+  msg("st-msg","بيحفظ…");
+  ref.set(data,{merge:true}).then(function(){
+    var said = block?"تم إيقاف الحساب ✓":"تم إرجاع الحساب ✓";
+    cxLoadStudents(function(){ msg("st-msg",said,"ok"); });
+  }).catch(function(e){ msg("st-msg",friendly(e,"write"),"err"); });
+}
+
+/* ---------- المحتوى ---------- */
+function cxLoadSubjects(){
+  if(!FB.isAdmin) return;
+  cxFillCtGrades();
+  FB.db.collection("content").doc(cxCtGrade()).get().then(function(d){
+    var v=(d.exists&&d.data())||{};
+    FB.subjects={};
+    var subs=v.subjects||{}, sheets=v.sheets||{};
+    Object.keys(subs).forEach(function(id){
+      FB.subjects[id]={name:(subs[id]&&subs[id].name)||id,order:(subs[id]&&subs[id].order)||0,hasSheet:!!sheets[id]};
+    });
+    cxRenderSubjects();
+  }).catch(function(e){ msg("ct-msg",friendly(e),"err"); });
+}
+function cxRenderSubjects(){
+  var host=document.getElementById("ct-subs");
+  var ids=Object.keys(FB.subjects);
+  host.textContent="";
+  if(!ids.length){
+    var empty=document.createElement("p"); empty.className="small";
+    empty.textContent="مفيش مواد في Firestore لسه — المحتوى الحالي جوّه ملف التطبيق."; host.appendChild(empty); return;
+  }
+  ids.sort(function(a,b){return (FB.subjects[a].order||0)-(FB.subjects[b].order||0);});
+  var table=document.createElement("table");
+  var thead=document.createElement("thead"), htr=document.createElement("tr");
+  ["المادة","الترتيب","الورقة",""].forEach(function(t){
+    var th=document.createElement("th"); th.textContent=t; htr.appendChild(th);
+  });
+  thead.appendChild(htr); table.appendChild(thead);
+  var tbody=document.createElement("tbody");
+  ids.forEach(function(id){
+    var sub=FB.subjects[id]||{};
+    var tr=document.createElement("tr");
+    var c1=document.createElement("td"); c1.className="term"; c1.textContent=sub.name||id;
+    var small=document.createElement("div"); small.className="small"; small.textContent=id; c1.appendChild(small);
+    tr.appendChild(c1);
+    var c2=document.createElement("td"); c2.textContent=String(sub.order||0); tr.appendChild(c2);
+    var c3=document.createElement("td"); c3.className="small";
+    c3.textContent=sub.hasSheet?"ورقة موجودة":"مفيش ورقة"; tr.appendChild(c3);
+    var c4=document.createElement("td");
+    var btn=document.createElement("button"); btn.className="btn danger"; btn.textContent="حذف";
+    btn.addEventListener("click",function(){ cxDelSubject(id); });
+    c4.appendChild(btn); tr.appendChild(c4);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody); host.appendChild(table);
+}
+/* ---------- المحتوى: كل الكتابة بتروح على content/{grade} ----------
+   تطبيق الطالب بيقرأ content/{grade} بس، فأي أداة هنا لازم تعدّل نفس المستند
+   وتكتبه كله مرة واحدة. الكتابة بـ REST لأن الـ SDK بيرفض المصفوفات المتداخلة
+   اللي في بلوكات الورق (rows مصفوفة جوه مصفوفة). */
+function cxCtGrade(){
+  var s=document.getElementById("ct-grade");
+  return (s&&s.value)||(CX_CONFIG.grades[0]&&CX_CONFIG.grades[0].id)||"prep3";
+}
+function cxFillCtGrades(){
+  var s=document.getElementById("ct-grade");
+  if(!s||s.options.length) return;
+  CX_CONFIG.grades.forEach(function(g){var o=document.createElement("option");o.value=g.id;o.textContent=g.name;s.appendChild(o);});
+}
+function cxEmptyContent(g){
+  return {grade:g, meta:{title:"مراجعة ليلة الامتحان",grade:"",year:"",hijri:"",term:""},
+          subjects:{}, days:[], notes:[], sheets:{}, needsBook:[]};
+}
+function cxFirestoreValue(x){
+  if(x===null||x===undefined) return {nullValue:null};
+  if(typeof x==="string") return {stringValue:x};
+  if(typeof x==="boolean") return {booleanValue:x};
+  if(typeof x==="number") return Number.isInteger(x)?{integerValue:String(x)}:{doubleValue:x};
+  if(Array.isArray(x)) return {arrayValue:{values:x.map(cxFirestoreValue)}};
+  var f={}; for(var k in x){ if(Object.prototype.hasOwnProperty.call(x,k)) f[k]=cxFirestoreValue(x[k]); }
+  return {mapValue:{fields:f}};
+}
+function cxWriteContent(g,data){
+  return FB.user.getIdToken().then(function(tok){
+    var mask=Object.keys(data).map(function(k){return "updateMask.fieldPaths="+encodeURIComponent(k);}).join("&");
+    var url="https://firestore.googleapis.com/v1/projects/"+CX_CONFIG.firebase.projectId+
+            "/databases/(default)/documents/content/"+encodeURIComponent(g)+"?"+mask;
+    return fetch(url,{
+      method:"PATCH",
+      headers:{"Authorization":"Bearer "+tok,"Content-Type":"application/json"},
+      body:JSON.stringify({fields:cxFirestoreValue(data).mapValue.fields})
+    });
+  }).then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return true;
+  });
+}
+function cxEditContent(mutate){
+  var g=cxCtGrade();
+  return FB.db.collection("content").doc(g).get().then(function(d){
+    var data=(d.exists?(d.data()||{}):cxEmptyContent(g));
+    data.grade=data.grade||g;
+    data.meta=data.meta||{};
+    data.subjects=data.subjects||{};
+    data.sheets=data.sheets||{};
+    data.days=data.days||[];
+    data.notes=data.notes||[];
+    data.needsBook=data.needsBook||[];
+    var res=mutate(data);
+    if(res===false) return false;
+    return cxWriteContent(g,data);
+  });
+}
+function cxAddSubject(){
+  var n=(document.getElementById("ct-name").value||"").trim();
+  var id=(document.getElementById("ct-id").value||"").trim().toLowerCase();
+  if(!n||!id){msg("ct-msg","اكتب الاسم والمعرّف.","err");return;}
+  msg("ct-msg","بيحفظ…");
+  cxEditContent(function(data){ data.subjects[id]={name:n,order:99}; }).then(function(){
+    msg("ct-msg","اتضافت في محتوى "+gradeName(cxCtGrade())+" ✓","ok"); cxLoadSubjects();
+  }).catch(function(e){ msg("ct-msg",friendly(e),"err"); });
+}
+function cxDelSubject(id){
+  if(!confirm("تحذف المادة «"+id+"» من محتوى "+gradeName(cxCtGrade())+"؟"))return;
+  msg("ct-msg","بيحفظ…");
+  cxEditContent(function(data){
+    delete data.subjects[id];
+    delete data.sheets[id];
+    data.needsBook=(data.needsBook||[]).filter(function(x){return x!==id;});
+  }).then(function(){
+    msg("ct-msg","اتحذفت ✓","ok"); cxLoadSubjects();
+  }).catch(function(e){ msg("ct-msg",friendly(e),"err"); });
+}
+function cxAddSheet(){
+  var raw=document.getElementById("ct-json").value||"";
+  var o; try{o=JSON.parse(raw);}catch(e){msg("ct-json-msg","JSON غير صالح","err");return;}
+  if(!o||!o.id){msg("ct-json-msg","لازم يكون فيه id","err");return;}
+  msg("ct-json-msg","بيحفظ…");
+  cxEditContent(function(data){
+    data.sheets[o.id]=o;
+    data.needsBook=(data.needsBook||[]).filter(function(x){return x!==o.id;});
+    if(!data.subjects[o.id]) data.subjects[o.id]={name:o.title||o.id,order:99};
+  }).then(function(){
+    msg("ct-json-msg","اتحفظت في محتوى "+gradeName(cxCtGrade())+" ✓","ok"); cxLoadSubjects();
+  }).catch(function(e){ msg("ct-json-msg",friendly(e),"err"); });
+}
+
+/* ---------- الحسابات ---------- */
+function cxCreateAdmin(){
+  var u=(document.getElementById("ad-user").value||"").trim().toLowerCase();
+  var p=document.getElementById("ad-pass").value||"";
+  if(!/^[a-z0-9._-]{3,}$/.test(u)){msg("ad-msg","اسم المستخدم لازم حروف إنجليزية صغيرة أو أرقام (٣ حروف على الأقل).","err");return;}
+  if(p.length<8){msg("ad-msg","كلمة السر لازم ٨ حروف على الأقل.","err");return;}
+  msg("ad-msg","بيعمل الحساب…");
+  var second;
+  try{ second=firebase.apps.length>1?firebase.app("creator"):firebase.initializeApp(CX_CONFIG.firebase,"creator"); }
+  catch(e){ msg("ad-msg","مش قادر أجهّز اتصال تاني: "+(e.message||e),"err"); return; }
+  var a2=second.auth();
+  a2.createUserWithEmailAndPassword(u+"@"+CX_CONFIG.adminDomain,p).then(function(cred){
+    var uid=cred.user.uid;
+    return FB.db.collection("admins").doc(uid).set({username:u,email:u+"@"+CX_CONFIG.adminDomain,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:FB.user.email})
+      .then(function(){ return a2.signOut(); })
+      .then(function(){ msg("ad-msg","اتعمل الحساب ✓ · اسم المستخدم: "+u+" — سلّمه كلمة السر اللي كتبتها.","ok"); cxRenderAdmins(); });
+  }).catch(function(e){ msg("ad-msg",friendly(e),"err"); });
+}
+function cxRenderAdmins(){
+  if(!FB.isAdmin) return;
+  var host=document.getElementById("ad-list");
+  FB.db.collection("admins").get().then(function(snap){
+    var rows=[];
+    snap.forEach(function(d){ rows.push(d.data()||{id:d.id}); });
+    host.textContent="";
+    if(!rows.length){
+      var empty=document.createElement("p"); empty.className="small";
+      empty.textContent="مفيش قراءة للحسابات."; host.appendChild(empty); return;
+    }
+    var table=document.createElement("table");
+    var thead=document.createElement("thead"), htr=document.createElement("tr");
+    ["اسم المستخدم","البريد","الدور"].forEach(function(t){
+      var th=document.createElement("th"); th.textContent=t; htr.appendChild(th);
+    });
+    thead.appendChild(htr); table.appendChild(thead);
+    var tbody=document.createElement("tbody");
+    rows.forEach(function(v){
+      var tr=document.createElement("tr");
+      var c1=document.createElement("td"); c1.className="term"; c1.textContent=v.username||v.id||"—"; tr.appendChild(c1);
+      var c2=document.createElement("td"); c2.dir="ltr"; c2.textContent=v.email||"—"; tr.appendChild(c2);
+      var c3=document.createElement("td"); c3.textContent=v.role||"admin"; tr.appendChild(c3);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody); host.appendChild(table);
+  }).catch(function(){
+    var host2=document.getElementById("ad-list");
+    host2.textContent="";
+    var p=document.createElement("p"); p.className="small";
+    p.textContent="تعذّرت قراءة الحسابات."; host2.appendChild(p);
+  });
+}
+
+function cxTab(name){
+  ["students","content","admins"].forEach(function(k){
+    document.getElementById("pane-"+k).classList.add("hidden");
+    var b=document.getElementById("tab-"+k); if(b) b.classList.toggle("on",k===name);
+  });
+  document.getElementById("pane-"+name).classList.remove("hidden");
+  if(name==="content") cxLoadSubjects();
+  if(name==="admins") cxRenderAdmins();
+}
+
+/* ---------- تشغيل ---------- */
+if(/preview=1/.test(location.search)){
+  // معاينة للشكل بس: بيانات مثال، ومن غير أي اتصال
+  FB.isAdmin=true;
+  FB.students=[
+    {email:"student1@example.com",phone:"01096840495",grade:"sec2",verified:true,sourceLabel:"لينك: instagram-bio",when:"٢٨‏/١٢‏/٢٠٢٦، ٩:١٢ م"},
+    {email:"student2@example.com",phone:"01123456789",grade:"prep3",verified:false,sourceLabel:"facebook / exams-2027",when:"٢٨‏/١٢‏/٢٠٢٦، ٨:٥٥ م"}
+  ];
+  document.getElementById("view-login").classList.add("hidden");
+  document.getElementById("view-app").classList.remove("hidden");
+  cxFillGrades(); cxRenderStudents();
+  document.getElementById("ct-subs").innerHTML='<p class="small">معاينة — قائمة المواد بتظهر من Firestore لما الحساب يكون أدمن.</p>';
+  document.getElementById("ad-list").innerHTML='<p class="small">معاينة — الحسابات بتظهر من مجموعة admins.</p>';
+  var b=document.createElement("div"); b.className="note"; b.textContent="معاينة للشكل — بيانات مثال، ومفيش اتصال بـ Firebase في الوضع ده";
+  document.getElementById("view-app").prepend(b);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
