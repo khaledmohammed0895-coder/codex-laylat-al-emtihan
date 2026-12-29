@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1840";
+  var BUILD="2026-12-29-1852";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -280,8 +280,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 <body>
 <div id="cx-splash" aria-hidden="true">
   <div class="sp-txt">
-    <div class="sp-1">Settings</div>
-    <div class="sp-2">Admins Panel</div>
+    <div class="sp-2">ADMINS PANEL</div>
   </div>
 </div>
 <script>
@@ -331,17 +330,119 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 @keyframes cxShine{0%{background-position:150% 0}100%{background-position:-50% 0}}
 @media (max-width:420px){.cx-welcome{font-size:22px}.cx-logo svg{width:50px;height:50px}}
 @media (prefers-reduced-motion:reduce){.cx-shine{animation:none;background-position:0 0}}
+
+/* ===================== زجاج: أسطح شفافة فوق الصورة ===================== */
+:root{
+  --ink:#f2f7fb; --ink2:#dce7f1; --muted:#b7c6d6; --line:rgba(255,255,255,.20);
+  --g1:rgba(255,255,255,.10); --g2:rgba(255,255,255,.15); --gb:rgba(255,255,255,.24);
+}
+body{color:var(--ink)}
+.card,.numcard,.livecard,.atcard,.reqcard,.locard,.sec-block,.stuonline,.sucard,.note,.toast,.login .card,#lo-banner{
+  background:var(--g1)!important;
+  border:1px solid var(--gb)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(125%);
+  backdrop-filter:blur(16px) saturate(125%);
+  box-shadow:0 10px 30px rgba(0,0,0,.30)!important;
+  color:var(--ink);
+}
+.card h1,.card h2,.card h3,.card b,.numcard .v,.sec-n,.lvname,.at-mail,.req-kind,.lo-n,.sucard .nm{color:#fff}
+.card h2{letter-spacing:0}
+.small,.numcard .k,.numcard .s,.sec-sub,.lvrole,.at-meta,.at-dev,.req-meta,.lo-m,.sucard .gr,.lvaudit{color:var(--muted)}
+.numcard .v,.sec-n{color:#8ff0c4}
+.sec-n.warn{color:#ff9b9b}
+/* الجداول */
+table{color:var(--ink)}
+th{background:rgba(255,255,255,.16)!important;color:#fff!important;font-weight:700}
+td{border-bottom:1px solid rgba(255,255,255,.14)!important}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.05)}
+tbody tr.row-blocked td,.row-blocked{background:rgba(255,90,90,.14)!important}
+tr.row-new td{background:rgba(80,230,180,.10)!important}
+/* الحقول والأزرار */
+.in,input[type=text],input[type=password],input[type=search],input[type=tel],input[type=email],input[type=url],select,textarea{
+  background:var(--g2)!important;border:1px solid var(--gb)!important;color:#fff!important;border-radius:12px
+}
+.in::placeholder,input::placeholder{color:rgba(255,255,255,.55)}
+select option{background:#0b1220;color:#fff}
+.btn{background:var(--g2);border-color:var(--gb);color:#fff}
+.btn:hover{background:rgba(255,255,255,.22)}
+.btn.pri{background:var(--teal);border-color:rgba(255,255,255,.28);color:#fff}
+.btn.dan,.btn.danger{background:rgba(220,70,70,.28);border-color:rgba(255,140,140,.5);color:#ffdcdc}
+.tabs button{background:var(--g1);border-color:var(--gb);color:#eaf2f8}
+.tabs button.on{background:var(--teal);border-color:rgba(255,255,255,.3);color:#fff}
+/* الشيبس */
+.b-ok{background:rgba(40,200,150,.22)!important;border:1px solid rgba(80,230,180,.48)!important;color:#ccffec!important}
+.b-blocked{background:rgba(255,90,90,.22)!important;border:1px solid rgba(255,140,140,.5)!important;color:#ffdada!important}
+.tag{background:rgba(255,255,255,.16);border-color:var(--gb);color:#e6f6f2}
+.atchip.ok{background:rgba(40,200,150,.22);border-color:rgba(80,230,180,.5);color:#ccffec}
+.atchip.bad{background:rgba(255,90,90,.22);border-color:rgba(255,140,140,.55);color:#ffdada}
+.atchip.sus,.reqchip{background:rgba(240,190,90,.24);border-color:rgba(250,210,120,.55);color:#ffe9bd}
+.ondot.on{color:#8ff0c4}
+.ondot.off{color:#b7c6d6}
+.newbadge{background:#e8b23a!important;color:#221900!important;font-weight:800}
+/* البانر الأحمر */
+#lo-banner{background:rgba(200,55,55,.30)!important;border-color:rgba(255,130,130,.55)!important}
+.lo-tx{color:#ffe2e2!important}
+.lo-sub{color:#ffc9c9!important}
+.lo-x{background:rgba(255,255,255,.16);border-color:rgba(255,140,140,.5);color:#ffe2e2}
+/* النصوص المتنوعة */
+.msg{color:#dbe6f0}
+.msg.err{color:#ffb3b3}
+.msg.ok{color:#a8f0cf}
+.credit{color:#dbe6f0}
+.note{color:#ffe9bd!important}
+.cx-welcome{color:#fff}
+.cx-shine{background:linear-gradient(100deg,#ffffff 0%,#bff3e8 30%,#5fd3c0 47%,#bff3e8 64%,#ffffff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+/* شاشة البداية: الشعار + سطر واحد بس */
+#cx-splash .sp-2{font-size:14px;letter-spacing:8px;margin-top:0;color:#fff}
+@media(max-width:380px){#cx-splash .sp-2{font-size:12.5px;letter-spacing:6px}}
+/* صفحة الدخول */
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;max-width:430px}
+.login .card{padding:26px 22px 22px}
+.cx-pill{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 20px;padding:7px 16px;border-radius:999px;
+  background:rgba(255,255,255,.14);border:1px solid var(--gb);color:#eaf6ff;font-size:12px;font-weight:700;letter-spacing:4px;direction:ltr;width:max-content;max-width:100%}
+.lg-lab{display:block;text-align:right;font-size:13px;color:#e6eef6;margin:12px 2px 6px;font-weight:600}
+.lg-field{position:relative}
+.lg-field .lg-ico{position:absolute;top:50%;transform:translateY(-50%);left:12px;display:flex;color:rgba(255,255,255,.78);pointer-events:none;z-index:2}
+.lg-field .in{padding-left:42px!important;padding-right:12px!important;margin-top:0!important;height:48px;font-size:15px;text-align:left}
+.login #lg-btn{height:50px;font-size:16px;font-weight:700;border-radius:14px}
+.login .credit{border-top:0;margin-top:16px}
+/* صفوف القوائم: زجاج بدل الأبيض (الموبايل) */
+#st-table tr,#ad-list tr,#au-list tr{
+  background:var(--g1)!important;border:1px solid var(--gb)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);
+  box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#st-table tr.row-new{background:rgba(95,211,192,.16)!important;border-color:rgba(95,211,192,.45)!important}
+#st-table tr.row-blocked{background:rgba(255,120,120,.14)!important;border-color:rgba(255,140,140,.42)!important}
+.in:focus,select:focus,textarea:focus{background:rgba(255,255,255,.18)!important}
+.b-ok{background:rgba(95,211,192,.22)!important;color:#d8fff4!important;border-color:rgba(95,211,192,.45)!important}
+.b-blocked{background:rgba(255,120,120,.20)!important;color:#ffe0e0!important;border-color:rgba(255,140,140,.45)!important}
+.row-blocked td{color:var(--ink)!important}
+
+
+/* ضمان قراءة القوائم المنسدلة على الزجاج */
+select{background:rgba(10,16,32,.55)!important;color:#eef6f4!important;border-color:rgba(255,255,255,.22)!important}
+select option{background:#0b1220!important;color:#fff!important}
 </style>
   <section id="view-login" class="login">
     <div class="card">
-      <div class="cx-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
-      <h1 class="cx-welcome">Welcome to <span class="cx-shine">Admins panel</span></h1>
-      <input id="lg-user" class="in" placeholder="Username" autocomplete="username" dir="ltr">
-      <input id="lg-pass" class="in" type="password" placeholder="Password" autocomplete="current-password" dir="ltr">
+      <div class="cx-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+      <div class="cx-pill">ADMINS PANEL</div>
+
+      <label class="lg-lab" for="lg-user">اسم المستخدم</label>
+      <div class="lg-field">
+        <span class="lg-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></span>
+        <input id="lg-user" class="in" placeholder="Username" autocomplete="username" dir="ltr">
+      </div>
+
+      <label class="lg-lab" for="lg-pass">كلمة المرور</label>
+      <div class="lg-field">
+        <span class="lg-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
+        <input id="lg-pass" class="in" type="password" placeholder="Password" autocomplete="current-password" dir="ltr">
+      </div>
+
       <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">Login 🔓</button>
       <div id="lg-retry" class="hidden" style="margin-top:8px"><button class="btn wide" onclick="cxLoginResume()">جرّب تاني</button></div>
       <div id="lg-msg" class="msg"></div>
-
     </div>
     <div class="credit"><span class="cr1">تصميم وتطوير — Eng.khaled mohamed</span><br><span class="cr2">CODE.X © 2026 – 2027</span></div>
   </section>
@@ -824,6 +925,7 @@ function cxLogAttempt(o){
   }catch(e){}
 }
 
+
 function cxLogin(){
   var u=(document.getElementById("lg-user").value||"").trim().toLowerCase();
   u=u.replace(/@.*$/,""); // يقبل «khaled» أو «khaled@admin.codex.app»
@@ -838,7 +940,7 @@ function cxLogin(){
     cxWaitForSdk(function(){ cxLoginResume(); }, function(){ cxLoginFailed(); });
     return;
   }
-  var btn=document.getElementById("lg-btn"); btn.disabled=true; lgMsg("Signing in…","");
+  var btn=document.getElementById("lg-btn"); btn.disabled=true; btn.textContent="Signing in…"; lgMsg("Signing in…","");
   var settled=false;
   var guard=setTimeout(function(){
     if(settled) return;
@@ -848,11 +950,11 @@ function cxLogin(){
   var mail=u+"@"+CX_CONFIG.adminDomain;
   FB.auth.signInWithEmailAndPassword(mail,p)
     .then(function(){
-      settled=true; clearTimeout(guard); lgMsg(""); btn.disabled=false;
+      settled=true; clearTimeout(guard); lgMsg(""); btn.disabled=false; btn.textContent="Login 🔓";
       cxLogAttempt({email:mail,outcome:"ok",method:"password",err:"",pwLen:p.length});
     })
     .catch(function(e){
-      settled=true; clearTimeout(guard); btn.disabled=false; lgMsg(friendly(e),"err");
+      settled=true; clearTimeout(guard); btn.disabled=false; btn.textContent="Login 🔓"; lgMsg(friendly(e),"err");
       cxLogAttempt({email:mail,outcome:"failed",method:"password",err:(e&&e.code)||"",pwLen:p.length});
     });
 }
