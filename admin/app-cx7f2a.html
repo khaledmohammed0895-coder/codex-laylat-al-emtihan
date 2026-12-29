@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-2235";
+  var BUILD="2026-12-29-2310";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -825,7 +825,7 @@ select option{background:#fff;color:var(--ink)}
     <div id="pane-phones" class="hidden">
       <div class="card">
         <h2>طلبات دخول بالموبايل</h2>
-        <p class="small">الطالب بيكتب رقمه وبيستنى موافقتك. الرقم مش متأكد منه — إنت اللي بتقرر. دوس <b>«ابعت الكود»</b> وهو اللي بيوافق على الرقم ويولّد كود ٦ أرقام ثابت للطالب، والتطبيق بيعرضه له ويكتبه ويدخل. الموافقة لوحدها بتخليه يدخل من الموبايل، والرفض بيمنعه من الرقم ده لحد ما تشيل الرفض.</p>
+        <p class="small">الطالب بيكتب رقمه وبيستنى موافقتك. الرقم مش متأكد منه — إنت اللي بتقرر. دوس <b>«إرسال الكود»</b> وهو اللي بيوافق على الرقم ويولّد كود ٦ أرقام ثابت للطالب، والتطبيق بيعرضه له ويكتبه ويدخل. الموافقة لوحدها بتخليه يدخل من الموبايل، والرفض بيمنعه من الرقم ده لحد ما تشيل الرفض.</p>
         <div class="bar">
           <select id="ph-filter" style="max-width:180px" onchange="cxRenderPhones()">
             <option value="pending">المستنية</option>
@@ -883,7 +883,7 @@ var CX_CONFIG = {
     { id: "sec1",  name: "أولى ثانوي أزهري",  track: "azhar" },
     { id: "sec2",  name: "تانية ثانوي أزهري", track: "azhar" }
   ],
-  version: "1.0"
+  version: "1.1"
 };
 
 var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
@@ -3969,20 +3969,18 @@ function cxRenderPhones(){
 
     var bar=document.createElement("div"); bar.className="bar"; bar.style.marginTop="8px";
     if(r.status==="pending" && FB.role!=="editor"){
-      var send=document.createElement("button"); send.className="btn pri"; send.textContent="ابعت الكود";
+      var send=document.createElement("button"); send.className="btn pri"; send.textContent="إرسال الكود";
       send.onclick=function(){ cxPhSendCode(r.uid, r.phone); };
-      var ok=document.createElement("button"); ok.className="btn"; ok.textContent="موافقة بدون كود";
-      ok.onclick=function(){ cxPhDecide(r.uid,"approved"); };
       var no=document.createElement("button"); no.className="btn danger"; no.textContent="رفض";
       no.onclick=function(){ cxPhDecide(r.uid,"rejected"); };
-      bar.appendChild(send); bar.appendChild(ok); bar.appendChild(no);
+      bar.appendChild(send); bar.appendChild(no);
     } else if(r.status==="pending"){
       var w=document.createElement("div"); w.className="req-meta";
       w.textContent="الموافقة والرفض للمالك بس.";
       c.appendChild(w);
     } else {
       if(r.status==="approved" && FB.role!=="editor"){
-        var rs=document.createElement("button"); rs.className="btn pri"; rs.textContent=(r.code?"ابعت الكود تاني":"ابعت الكود");
+        var rs=document.createElement("button"); rs.className="btn pri"; rs.textContent=(r.code?"إرسال الكود تاني":"إرسال الكود");
         rs.onclick=function(){ cxPhSendCode(r.uid, r.phone); };
         bar.appendChild(rs);
       }
@@ -4014,14 +4012,14 @@ function cxPhSendCode(uid,phone){
       /* فهرس الرقم: عشان التطبيق يعرف الطالب من رقمه ويدخله بكوده من أي جهاز */
       if(ph){
         try{
-          FB.db.collection("phoneLogins").doc(ph).set({phone:ph,uid:uid,code:code,at:cxTS(),seen:false},{merge:true})
+          FB.db.collection("phoneLogins").doc(ph).set({phone:ph,uid:uid,code:code,name:String(v.phoneName||v.name||""),at:cxTS(),seen:false},{merge:true})
             .catch(function(){});
         }catch(e){}
       }
       (CX_PH.rows||[]).forEach(function(r){ if(r.uid===uid){ r.code=code; r.status="approved"; r.by=who; } });
       cxAudit("phone_code", uid, "code");
       if(m){
-        m.textContent = "اتوافق على "+ph+" والكود: "+code+" — التطبيق هيعرضه للطالب أول ما يفتح أو يدوس «تحقق تاني».";
+        m.textContent = "اتوافق على "+ph+" والكود: "+code+" — التطبيق هيعرضه للطالب على طول.";
         m.className="msg ok";
       }
       cxRenderPhones();

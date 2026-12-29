@@ -244,6 +244,8 @@ body.gated #auth-modal .modal-x{display:none}
 body.gated .cxbox{visibility:hidden}
 body.gated .top .chips{display:none!important}
 body.gated .top .sub{opacity:.5}
+body.gated .cx-nav{display:none!important}
+body.gated .cx-menu{display:none!important}
 .extra-note{margin:8px 12px 2px;padding:6px 10px;border-radius:8px;background:#fff8e8;border:1px dashed #eddcb6;color:#7a5410}
 /* ===== Notes ===== */
 .notes-box{margin-top:22px;border-top:1px dashed var(--line);padding-top:14px}
@@ -350,7 +352,8 @@ body{background:var(--cx-bg)!important;color:var(--cx-ink)!important}
 main.wrap{padding-bottom:96px}
 .cx-hide{display:none!important}
 .top.cx-top{background:var(--cx-bg)!important;color:var(--cx-ink)!important;padding:10px 0 8px!important;border-bottom:1px solid var(--cx-line);position:sticky;top:0;z-index:60}
-.cx-topbar{max-width:720px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cx-topbar{max-width:720px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
+.cx-menu{position:relative;z-index:2}
 .cx-title{font-size:19px;font-weight:800;color:var(--cx-ink)}
 .cx-books{font-size:18px}
 .cx-burger{background:none;border:0;padding:8px;display:flex;flex-direction:column;gap:5px;cursor:pointer}
@@ -495,6 +498,38 @@ body.cx-levels #level-picker{display:block}
 .levels .lv.on{background:var(--cx-green);border-color:var(--cx-green);color:#fff}
 @media(max-width:380px){.cx-greet{font-size:22px}.cx-days{font-size:29px}}
 
+
+/* ===== شاشة البداية (٥ ثواني) ===== */
+#cx-splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#083a38 0%,#0e6f6b 55%,#12807b 100%);transition:opacity .4s ease;opacity:1}
+#cx-splash.cx-splash-out{opacity:0}
+.cx-splash-in{text-align:center}
+.cx-splash-logo{width:134px;height:134px;margin:0 auto;border-radius:34px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.cx-splash-name{margin-top:16px;color:#fff;font-size:17px;font-weight:800;letter-spacing:.2px}
+.cx-splash-sub{margin-top:5px;color:rgba(255,255,255,.7);font-size:11.5px;letter-spacing:.3px}
+/* ===== شاشة الدخول: رقم + كود ===== */
+.cx-auth-card{max-width:382px;padding:22px 18px 18px}
+.cx-login-logo{width:74px;height:74px;border-radius:22px;margin:0 auto 12px;
+  background:linear-gradient(135deg,#0a3f3d,#12807b);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 24px rgba(10,63,61,.22)}
+.cx-login-h{margin:0 0 6px;font-size:19px;text-align:center;color:#0f3b38}
+.cx-login-p{margin:0 0 16px;font-size:12.5px;color:#6b7f92;text-align:center;line-height:1.9}
+.cx-phone-big{width:100%;min-height:86px;display:flex;align-items:center;justify-content:center;gap:10px;
+  border:2px dashed #bcd8d5;background:#f4fbfa;border-radius:16px;color:#0d5f5a;font-family:inherit;
+  font-size:19px;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s}
+.cx-phone-big:hover{background:#eaf6f4;border-color:#8fc7c1}
+.cx-phone-ic{display:flex;color:#0d6e63}
+.cx-in-lg{font-size:16px;padding:13px 14px;margin-top:10px}
+.cx-btn-lg{font-size:15px;padding:12px 16px;margin-top:12px}
+.cx-code-row{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.cx-code-row .pi-code{flex:1 1 auto;margin:0;letter-spacing:7px}
+.cx-code-row .btn{flex:0 0 auto;align-self:stretch;padding:0 16px;font-size:13px;font-weight:800;margin:0;border-color:#bfe0dc;background:#f4fbfa;color:#0a5c3e}
+.cx-wait-num{display:inline-block;margin:8px 0 0;padding:7px 16px;border-radius:999px;background:#eef7f6;
+  border:1px solid #d3e8e5;color:#0a5c3e;font-size:17px;font-weight:800;letter-spacing:1px}
+.cx-welcome-h{font-size:20px;font-weight:800;color:#0f3b38;margin:2px 0 8px;line-height:1.6}
+.cx-welcome-p{font-size:14px;color:#4d6560;line-height:1.9}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -508,6 +543,39 @@ body.cx-levels #level-picker{display:block}
 </head>
 <body>
 
+<div id="cx-splash" aria-hidden="true">
+  <div class="cx-splash-in">
+    <div class="cx-splash-logo">
+      <svg viewBox="0 0 96 96" width="104" height="104" aria-hidden="true">
+        <g fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M48 16 20 28l28 12 28-12z" fill="rgba(255,255,255,.16)"/>
+          <path d="M30 35v12c0 5 8 9 18 9s18-4 18-9V35"/>
+          <path d="M76 29v14"/>
+          <circle cx="76" cy="46" r="3.2" fill="#fff" stroke="none"/>
+        </g>
+        <path d="M48 62c-6.2-4-14-6-21-5v21c7-1 14.8 1 21 5 6.2-4 14-6 21-5V57c-7-1-14.8 1-21 5z" fill="#fff"/>
+        <path d="M48 62v21" stroke="#0e6f6b" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="cx-splash-name">مراجعة ليلة الامتحان</div>
+    <div class="cx-splash-sub">CODE.X © 2026 – 2027</div>
+  </div>
+</div>
+<script>
+/* شاشة البداية: ٥ ثواني بالظبط، ومفيش زرار تخطي */
+(function () {
+  var T = 5000;
+  function done() {
+    var el = document.getElementById("cx-splash");
+    if (!el || el.getAttribute("data-done") === "1") return;
+    el.setAttribute("data-done", "1");
+    el.classList.add("cx-splash-out");
+    setTimeout(function () { try { if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e) {} }, 420);
+  }
+  setTimeout(done, T);
+})();
+</script>
+
 <header class="top cx-top">
   <div class="cx-topbar">
     <button id="cx-menu" class="cx-burger" onclick="cxMenu()" aria-label="القائمة">
@@ -520,7 +588,7 @@ body.cx-levels #level-picker{display:block}
     <button class="btn" onclick="location.hash='#/settings';cxMenuClose()">الإعدادات</button>
     <button class="btn" id="admin-link" onclick="location.hash='#/admin';cxMenuClose()">لوحة التحكم</button>
     <button class="btn" id="theme-btn" onclick="cxToggleTheme()">ليلي / نهاري</button>
-    <button class="btn pri" id="auth-btn" onclick="cxOpenAuth('signin');cxMenuClose()">دخول</button>
+    <button class="btn pri" id="auth-btn" onclick="cxMenuClose();cxSignOut()">تسجيل خروج</button>
     <span id="auth-who" class="auth-who"></span>
   </div>
   <div class="cx-hide">
@@ -647,133 +715,84 @@ body.cx-levels #level-picker{display:block}
   <!-- ============ SETTINGS ============ -->
   <section id="view-settings" class="hidden"></section>
 
-  <!-- ============ AUTH MODAL ============ -->
-  <div id="auth-modal" class="modal hidden" data-mode="signin">
-    <div class="modal-card">
-      <button class="modal-x" onclick="cxCloseAuth()" aria-label="إغلاق">×</button>
+  <!-- ============ AUTH — موبايل + كود ============ -->
+  <div id="auth-modal" class="modal hidden" data-screen="login">
+    <div class="modal-card cx-auth-card">
 
-      <div id="auth-form">
-        <button class="gbtn" onclick="cxGoogleSignIn()">
-          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.6-5.9c-2 1.4-4.7 2.4-7.6 2.4-6.4 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-          <span>الدخول بحساب جوجل</span>
+      <!-- ١) رقم هاتفك -->
+      <div id="ph-step1">
+        <div class="cx-login-logo">
+          <svg viewBox="0 0 96 96" width="46" height="46" aria-hidden="true">
+            <g fill="none" stroke="#fff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M48 16 20 28l28 12 28-12z" fill="rgba(255,255,255,.16)"/>
+              <path d="M30 35v12c0 5 8 9 18 9s18-4 18-9V35"/>
+              <path d="M76 29v14"/>
+              <circle cx="76" cy="46" r="3.2" fill="#fff" stroke="none"/>
+            </g>
+            <path d="M48 62c-6.2-4-14-6-21-5v21c7-1 14.8 1 21 5 6.2-4 14-6 21-5V57c-7-1-14.8 1-21 5z" fill="#fff"/>
+            <path d="M48 62v21" stroke="#0e6f6b" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="cx-login-h">مراجعة ليلة الامتحان</h3>
+        <p class="cx-login-p">ادخل برقم موبايلك، وصاحب التطبيق هو اللي بيبعتلك الكود.</p>
+        <button type="button" id="ph-big" class="cx-phone-big" onclick="cxLoginOpen()">
+          <span class="cx-phone-ic">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+          </span>
+          <span>رقم هاتفك</span>
         </button>
-        <div class="orsep"><span>أو</span></div>
-        <div class="auth-tabs">
-          <button id="tab-signin" class="on" onclick="cxAuthTab('signin')">دخول</button>
-          <button id="tab-signup" onclick="cxAuthTab('signup')">حساب جديد</button>
+        <div id="ph-form" class="hidden">
+          <input id="ph-name" class="in cx-in-lg" type="text" placeholder="اسمك" autocomplete="name" aria-label="اسمك">
+          <input id="ph-phone" class="in cx-in-lg" type="tel" inputmode="numeric" maxlength="16" placeholder="رقم هاتفك" dir="ltr" autocomplete="tel" aria-label="رقم هاتفك">
+          <button type="button" class="btn pri wide cx-btn-lg" onclick="cxLoginNext()">متابعة</button>
         </div>
-        <p class="small" style="margin:6px 0 12px" id="auth-hint">ادخل بالبريد وكلمة السر.</p>
-        <div class="signup-only">
-          <input id="auth-name" class="in" type="text" placeholder="الاسم" autocomplete="name">
-        </div>
-        <input id="auth-email" class="in" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
-        <input id="auth-pass" class="in" type="password" placeholder="كلمة السر (٦ حروف على الأقل)" autocomplete="current-password">
-        <div class="signup-only">
-          <input id="auth-phone" class="in" type="tel" placeholder="رقم الموبايل (مطلوب)" autocomplete="tel" dir="ltr">
-          <select id="auth-grade" class="sel" aria-label="الصف الدراسي"></select>
-        </div>
-        <button id="auth-submit" class="btn pri wide" onclick="cxSubmitAuth()">دخول</button>
-        <div id="auth-retry" class="hidden" style="margin-top:8px"><button class="btn wide" onclick="cxAuthResume()">جرّب تاني</button></div>
-        <div id="auth-msg" class="auth-msg"></div>
-        <div class="bar" style="justify-content:center;gap:8px;margin-top:4px;flex-wrap:wrap">
-          <a class="small" style="cursor:pointer" onclick="cxForgotPass()">نسيت كلمة السر؟</a>
-          <span class="small" style="opacity:.35">·</span>
-          <a class="small" style="cursor:pointer" onclick="cxSendLink()">الدخول بلينك على الإيميل</a>
-        </div>
-        <div class="phone-line hidden" id="phone-line">
-          <a onclick="cxPhonePanel()">الدخول برقم الموبايل (كود SMS)</a>
+        <div id="ph-msg" class="auth-msg"></div>
+      </div>
+
+      <!-- ٢) كارت الانتظار -->
+      <div id="ph-wait" class="hidden">
+        <div class="pi-state">
+          <div class="pi-ic wait">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <div class="pi-h">طلبك وصل لصاحب التطبيق</div>
+          <div class="pi-p">سيتم إرسال الرمز الخاص بك على رقم هاتفك قريبًا — خلال ١٠ إلى ٢٠ دقيقة.</div>
+          <div class="cx-wait-num"><b dir="ltr" id="ph-wait-phone"></b></div>
+          <button type="button" class="btn wide" style="margin-top:14px" onclick="cxLoginChangePhone()">غيّر الرقم</button>
         </div>
       </div>
 
-      <div id="auth-pi" class="verify-box">
-        <h3 id="pi-title">دخول برقم الموبايل</h3>
-        <p class="small" id="pi-sub" style="margin:0 0 10px">اكتب رقمك، وهنبعتلك رمز تحقق جوه التطبيق.</p>
-        <div id="pi-step1">
-          <input id="pi-phone" class="in" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel">
-          <button class="btn pri wide" style="margin-top:8px" onclick="cxPiNext()">التالي</button>
-        </div>
-        <div id="pi-step2" class="hidden">
-          <p style="font-weight:800;margin:6px 0 4px">هل أنت متأكد من رقم هاتفك؟</p>
-          <p dir="ltr" id="pi-phone-show" style="font-size:20px;font-weight:800;letter-spacing:1.5px;margin:0 0 12px;text-align:center"></p>
-          <div class="bar" style="justify-content:center;gap:10px">
-            <button class="btn pri" onclick="cxPiConfirm()">نعم</button>
-            <button class="btn" onclick="cxPiEdit()">تعديل</button>
+      <!-- ٣) الكود -->
+      <div id="ph-code-box" class="hidden">
+        <div class="pi-state">
+          <div class="pi-ic good">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           </div>
-        </div>
-        <div id="pi-step3" class="hidden">
-          <div id="pi-wait" class="hidden">
-            <div class="pi-state">
-              <div class="pi-ic wait">
-                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              </div>
-              <div class="pi-h">طلبك مستني موافقة صاحب التطبيق</div>
-              <div class="pi-p">هنفعّلك بمجرد ما يوافق على الرقم <b dir="ltr" id="pi-wait-phone"></b>. ارجع افتح التطبيق بعد شوية.</div>
-              <button class="btn pri wide" style="margin-top:10px" onclick="cxPiRecheck()">تحقق تاني</button>
-              <button class="btn wide" style="margin-top:8px" onclick="cxPiChange()">غيّر الرقم</button>
-            </div>
+          <div class="pi-h" id="ph-code-title">الكود بتاعك وصل</div>
+          <div class="pi-p" id="ph-code-sub">ده كودك — انسخه واحفظه، وهتحتاجه كل مرة تدخل.</div>
+          <div class="cx-code-row">
+            <div class="pi-code" id="ph-code-show" dir="ltr"></div>
+            <button type="button" class="btn" id="ph-copy" onclick="cxCopyCode()">كوبي</button>
           </div>
-          <div id="pi-rej" class="hidden">
-            <div class="pi-state">
-              <div class="pi-ic bad">
-                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
-              </div>
-              <div class="pi-h">الرقم ده مرفوض</div>
-              <div class="pi-p">الرقم <b dir="ltr" id="pi-rej-phone"></b> مرفوض. مش هينفع ترجع تبعته تاني من هنا — كلّم صاحب التطبيق لو فيه مشكلة.</div>
-              <button class="btn wide" style="margin-top:10px" onclick="cxPiToEmail()">الدخول بالبريد</button>
-            </div>
-          </div>
-          <div id="pi-ok" class="hidden">
-            <div class="pi-state">
-              <div class="pi-ic good">
-                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-              </div>
-              <div class="pi-h" id="pi-ok-h">تمت الموافقة</div>
-              <div class="pi-p" id="pi-ok-p">ده كودك — احفظه عندك، هتحتاجه في كل مرة تدخل.</div>
-              <div class="pi-code" id="pi-code-show" dir="ltr"></div>
-              <input id="pi-code" class="in pi-code-in" type="text" inputmode="numeric" maxlength="6" placeholder="اكتب الكود (٦ أرقام)" dir="ltr" autocomplete="one-time-code" onkeydown="if(event.key==='Enter'){cxPiCodeLogin();}">
-              <button class="btn pri wide" style="margin-top:8px" onclick="cxPiCodeLogin()">دخول</button>
-              <div id="pi-code-msg" class="auth-msg"></div>
-              <div class="pi-hint">مش فاكر الكود؟ كلّم صاحب التطبيق على <b dir="ltr" id="pi-ok-support"></b></div>
-            </div>
-          </div>
-          <div id="pi-msg" class="auth-msg"></div>
-        </div>
-        <div class="bar" style="justify-content:center;margin-top:10px">
-          <a class="small" style="cursor:pointer" onclick="cxPiToEmail()">الدخول بالبريد بدلًا من الموبايل</a>
+          <input id="ph-code" class="in pi-code-in" type="text" inputmode="numeric" maxlength="6" placeholder="اكتب الكود هنا" dir="ltr" autocomplete="one-time-code" aria-label="الكود" onkeydown="if(event.key==='Enter'){cxLoginSubmitCode();}">
+          <button type="button" class="btn pri wide cx-btn-lg" onclick="cxLoginSubmitCode()">متابعة</button>
+          <div id="ph-code-msg" class="auth-msg"></div>
+          <div class="pi-hint">مش فاكر الكود؟ كلّم صاحب التطبيق على <b dir="ltr" id="ph-support"></b></div>
         </div>
       </div>
 
-      <div id="auth-link" class="verify-box">
-        <div class="big"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#0d6e63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M3 6.5l9 6 9-6"/></svg></div>
-        <h3>شوف إيميلك</h3>
-        <p class="small" id="link-text" style="margin:0 0 12px"></p>
-        <input id="link-email" class="in" type="email" placeholder="البريد اللي اتبعتله اللينك" autocomplete="email">
-        <input id="link-paste" class="in" type="url" placeholder="الصق اللينك هنا لو محتاج" dir="ltr">
-        <button class="btn pri wide" style="margin-top:10px" onclick="cxCompleteLink()">كمّل الدخول</button>
-        <div id="link-msg" class="auth-msg"></div>
-      </div>
-
-      <div id="auth-grade-panel" class="verify-box">
-        <h3>خطوة واحدة بس</h3>
-        <p class="small" style="margin:0 0 10px">اختار صفك عشان نظبط الجدول والورق على منهجك.</p>
-        <select id="g-grade" class="sel" aria-label="الصف الدراسي"></select>
-        <button class="btn pri wide" style="margin-top:10px" onclick="cxGoogleSaveGrade()">حفظ وكمّل</button>
-        <div id="g-msg" class="auth-msg"></div>
-      </div>
-
-      <div id="auth-phone-panel" class="verify-box">
-        <h3>دخول برقم الموبايل</h3>
-        <p class="small" style="margin:0 0 10px">هيوصلك كود SMS على الرقم.</p>
-        <input id="phone-num" class="in" type="tel" placeholder="+20 1xxxxxxxxx" dir="ltr">
-        <button class="btn pri wide" style="margin-top:8px" onclick="cxPhoneSend()">ابعت الكود</button>
-        <input id="phone-code" class="in" type="text" inputmode="numeric" placeholder="الكود (٦ أرقام)" dir="ltr">
-        <button class="btn wide" style="margin-top:8px" onclick="cxPhoneVerify()">تأكيد الكود</button>
-        <div id="recaptcha"></div>
-        <div id="phone-msg" class="auth-msg"></div>
-        <div class="bar" style="justify-content:center;margin-top:8px">
-          <button class="btn" onclick="cxAuthTab('signin')">رجوع</button>
+      <!-- ٤) الترحيب -->
+      <div id="ph-welcome" class="hidden">
+        <div class="pi-state">
+          <div class="pi-ic good">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <div class="cx-welcome-h" id="ph-welcome-h">أهلًا بك يا</div>
+          <div class="cx-welcome-p" id="ph-welcome-p">أهلًا بك في مراجعة ليلة الامتحان</div>
+          <button type="button" class="btn pri wide cx-btn-lg" style="margin-top:18px" onclick="cxLoginEnter()">يلا نبدأ</button>
         </div>
       </div>
+
     </div>
   </div>
 
@@ -816,7 +835,7 @@ var CX_CONFIG = {
   currentGrade: "sec2",
   support: "01096840495",
   appName: "مراجعة ليلة الامتحان",
-  version: "1.4"
+  version: "1.5"
 };
 
 /* المحتوى: هيكل فاضي، بيتملي من Firestore */
@@ -1952,9 +1971,9 @@ var CX_FB = {
       CX_FB.status = "ready";
       CX_FB.auth.onAuthStateChanged(function (u) {
         CX_FB.user = u || null;
-        window.CX_AUTHED = !!u;
+        window.CX_AUTHED = !!u && !!(window.cxPgVerified && window.cxPgVerified());
         if (!u && window.cxPgRestore && window.cxPgRestore()) { if (window.cxGate) window.cxGate(false); return; }
-        if (window.cxGate) window.cxGate(!u);
+        if (window.cxGate) window.cxGate(!window.CX_AUTHED);
         if (u) { finishSignup(u); }
         checkAdmin().then(function () {
           updateAuthUI();
@@ -2190,19 +2209,26 @@ var CX_FB = {
         CXStore.mergeRemote({ progress: v.progress, notes: v.notes });
         if (v.grade && v.grade !== CX_CONFIG.currentGrade) { CXStore.setLevel(v.grade); }
         if (!v.grade) { window.__cxNeedsGrade = true; }
-        /* بوابة الموبايل: الطالب اللي دخل برقمه مش بيدخل غير بعد موافقة صاحب التطبيق + كوده */
-        var __anon = !!(CX_FB.user && CX_FB.user.isAnonymous);
-        var __pgs = (window.cxPgGateState ? window.cxPgGateState(v) : (v.phone ? "in" : "no-phone"));
-        if (CX_FB.isAdmin) { window.__cxNeedsPhone = false; window.__cxPgLocked = false; }
-        else if (__anon) { window.__cxNeedsPhone = (__pgs !== "in"); window.__cxPgLocked = (__pgs !== "in"); }
-        else { window.__cxNeedsPhone = !v.phone; window.__cxPgLocked = false; }
+        /* الدخول بقى بالرقم + الكود من شاشة الدخول نفسها */
+        window.__cxNeedsPhone = false;
+        window.__cxPgLocked = false;
         if (window.cxRoute) window.cxRoute();
-        if (window.__cxNeedsPhone) { if (window.cxNeedPhone) window.cxNeedPhone(); }
-        else { if (window.cxPresStart) window.cxPresStart(); if (!v.grade && window.cxAskGrade) window.cxAskGrade(); }
+        if (window.CX_AUTHED && window.cxPresStart) { try { window.cxPresStart(); } catch (e) {} }
       }
       return true;
     }).catch(function () { return false; });
   }
+  /* بعد الدخول من شاشة الموبايل: نقرأ البروفايل ونحمّل المحتوى تاني */
+  window.cxAfterLogin = function () {
+    if (!CX_FB || !CX_FB.db || !CX_FB.user) { if (window.cxRoute) window.cxRoute(); return Promise.resolve(false); }
+    return Promise.resolve(cxProfileBlocked()).then(function (b) {
+      if (b) { markBlocked(CX_FB.user.uid); return false; }
+      return Promise.resolve(loadRemoteProgress()).then(function () {
+        return window.cxLoadContent(CX_CONFIG.currentGrade);
+      });
+    }).catch(function () {}).then(function () { if (window.cxRoute) window.cxRoute(); });
+  };
+
   window.cxSyncLocalToRemote = function () {
     if (!CX_FB.user || !CX_FB.db) return;
     CX_FB.db.collection("users").doc(CX_FB.user.uid).set({
@@ -2269,16 +2295,18 @@ var CX_FB = {
     if (CX_DEFAULT_GRADE) s.value = CX_DEFAULT_GRADE;
   }
 
+  window.cxUpdateAuthUI = updateAuthUI;
   function updateAuthUI() {
     var btn = document.getElementById("auth-btn");
     var who = document.getElementById("auth-who");
     var adm = document.getElementById("admin-link");
     var set = document.getElementById("settings-link");
+    var d = window.__cxProfile || {};
     if (!btn) return;
-    if (CX_FB.user) {
-      btn.textContent = "خروج";
+    if (CX_FB.user && window.CX_AUTHED) {
+      btn.textContent = "تسجيل خروج";
       btn.onclick = cxSignOut;
-      if (who) who.textContent = CX_FB.user.email || CX_FB.user.phoneNumber || "";
+      if (who) who.textContent = d.name || d.phone || "";
       if (adm) adm.classList.toggle("hidden", !CX_FB.isAdmin);
       if (set) set.classList.remove("hidden");
     } else {
@@ -2290,13 +2318,11 @@ var CX_FB = {
     }
   }
 
-  window.cxOpenAuth = function (mode) {
+  window.cxOpenAuth = function () {
     var m = document.getElementById("auth-modal");
     if (!m) return;
     m.classList.remove("hidden");
-    fillGrades();
-    cxAuthTab(mode || "signin");
-    if ((mode || "signin") === "signin" && window.cxPiShow) window.cxPiShow();
+    if (window.cxLoginShow) window.cxLoginShow();
   };
   window.cxCloseAuth = function () {
     if (window.__cxPgLocked) return;
@@ -2449,7 +2475,7 @@ var CX_FB = {
     } catch (e) {}
   };
 
-  window.cxSubmitAuth = function () {
+  window.cxSubmitAuth = function () { return; /* الدخول بقى بالموبايل بس */
     if (!window.cxAuthReady(function () { window.cxSubmitAuth(); })) return;
     var mEl = document.getElementById("auth-modal");
     var mode = (mEl && mEl.getAttribute("data-mode")) || "signin";
@@ -2513,7 +2539,7 @@ var CX_FB = {
     });
   };
 
-  window.cxForgotPass = function () {
+  window.cxForgotPass = function () { return; /* اتشال: الدخول بالموبايل بس */
     if (!window.cxAuthReady(function () { window.cxForgotPass(); })) return;
     var em = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
     if (!em || em.indexOf("@") === -1) { authMsg("اكتب بريدك في خانة البريد الأول، وبعدها اضغط «نسيت كلمة السر؟».", "err"); return; }
@@ -2523,7 +2549,7 @@ var CX_FB = {
     }).catch(function (e) { authMsg(friendly(e), "err"); });
   };
 
-  window.cxSendLink = function () {
+  window.cxSendLink = function () { return; /* اتشال: الدخول بالموبايل بس */
     if (!window.cxAuthReady(function () { window.cxSendLink(); })) return;
     var mEl = document.getElementById("auth-modal");
     var mode = (mEl && mEl.getAttribute("data-mode")) || "signin";
@@ -2568,7 +2594,7 @@ var CX_FB = {
     return !!(v && (v.indexOf("oobCode=") !== -1 || (v.indexOf("apiKey=") !== -1 && v.indexOf("mode=signIn") !== -1)));
   }
 
-  window.cxCompleteLink = function () {
+  window.cxCompleteLink = function () { return; /* اتشال: الدخول بالموبايل بس */
     var pending = readPending() || {};
     var raw = ((document.getElementById("link-paste") || {}).value || "").trim();
     var em = (pending.email || ((document.getElementById("link-email") || {}).value || "")).trim().toLowerCase();
@@ -2719,13 +2745,9 @@ var CX_FB = {
   }
   window.cxShowGradePanel = showGradePanel;
 
-  window.cxAskGrade = function () {
-    if (!CX_FB.user) return;
-    cxOpenAuth("signin");
-    showGradePanel();
-  };
+  window.cxAskGrade = function () { if (window.cxRoute) window.cxRoute(); };
 
-  window.cxGoogleSaveGrade = function () {
+  window.cxGoogleSaveGrade = function () { return; /* اتشال: الدخول بالموبايل بس */
     var u = CX_FB.user;
     var sel = document.getElementById("g-grade");
     var g = (sel && sel.value) || CX_CONFIG.currentGrade;
@@ -2770,7 +2792,7 @@ var CX_FB = {
     });
   }
 
-  window.cxGoogleSignIn = function () {
+  window.cxGoogleSignIn = function () { return; /* اتشال: الدخول بالموبايل بس */
     if (!window.cxAuthReady(function () { window.cxGoogleSignIn(); })) return;
     var provider = new firebase.auth.GoogleAuthProvider();
     var typed = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
@@ -2794,7 +2816,7 @@ var CX_FB = {
   };
 
   /* نتيجة التحويل (لو النافذة اتمنعت) */
-  window.cxGoogleRedirectResult = function () {
+  window.cxGoogleRedirectResult = function () { return; /* اتشال: الدخول بالموبايل بس */
     if (!CX_FB.ready) return Promise.resolve(false);
     return CX_FB.auth.getRedirectResult().then(function (res) {
       if (res && res.user) return afterGoogle(res.user).then(function () { return true; });
@@ -2810,13 +2832,13 @@ var CX_FB = {
   };
 
   /* ---------- دخول بالموبايل (متوقف لحد ما phoneEnabled = true) ---------- */
-  window.cxPhonePanel = function () {
+  window.cxPhonePanel = function () { return; /* اتشال: الدخول بالموبايل بس */
     var f = document.getElementById("auth-form");
     if (f) f.style.display = "none";
     var p = document.getElementById("auth-phone-panel");
     if (p) p.classList.add("on");
   };
-  window.cxPhoneSend = function () {
+  window.cxPhoneSend = function () { return; /* اتشال: الدخول بالموبايل بس */
     if (!(CX_CONFIG.auth && CX_CONFIG.auth.phoneEnabled)) {
       phoneMsg("دخول الموبايل متوقف: محتاج خطة Blaze + كارت دفع + تفعيل Phone في الكونسول. الخطوات في لوحة التحكم.", "err");
       return;
@@ -2833,7 +2855,7 @@ var CX_FB = {
       }).catch(function (e) { phoneMsg(friendly(e), "err"); });
     } catch (e) { phoneMsg("reCAPTCHA مش متظبط: " + ((e && e.message) || e), "err"); }
   };
-  window.cxPhoneVerify = function () {
+  window.cxPhoneVerify = function () { return; /* اتشال: الدخول بالموبايل بس */
     if (!window.cxPhoneConf) { phoneMsg("ابعت الكود الأول.", "err"); return; }
     var code = ((document.getElementById("phone-code") || {}).value || "").trim();
     if (!code) { phoneMsg("اكتب الكود.", "err"); return; }
@@ -2879,7 +2901,7 @@ var CX_FB = {
     window.__cxContentState = "signedout";
     if (window.cxRenderContentState) { try { window.cxRenderContentState(); } catch (e) {} }
     if (window.cxRoute) { try { window.cxRoute(); } catch (e) {} }
-    if (CX_FB.auth) CX_FB.auth.signOut();
+    try { updateAuthUI(); } catch (e) {}
     if (location.hash === "#/admin" || location.hash === "#/settings") location.hash = "#/";
   };
 
@@ -2897,18 +2919,19 @@ var CX_FB = {
     var d = window.__cxProfile || {};
     var h = "";
     h += '<div class="sheet"><h2 style="margin:0 0 4px">الإعدادات</h2>';
-    h += '<p class="small" style="margin:0 0 16px">' + esc(u.email || u.phoneNumber || "") + '</p>';
+    h += '<p class="small" style="margin:0 0 12px">' + esc(d.name || "طالب") + ' · <span dir="ltr">' + esc(d.phone || "") + '</span></p>';
+    h += '<button class="btn pri wide" style="margin:0 0 6px" onclick="cxSignOut()">تسجيل خروج</button>';
 
     h += '<h3 class="blk">بيانات الحساب</h3>';
     h += '<table><tbody>';
-    h += '<tr><td class="term">البريد الإلكتروني</td><td dir="ltr">' + esc(u.email || "—") + '</td></tr>';
-    h += '<tr><td class="term">الموبايل</td><td><input id="set-phone" class="in" style="margin:0" dir="ltr" value="' + esc(d.phone || "") + '" placeholder="01xxxxxxxxx"></td></tr>';
+    h += '<tr><td class="term">الاسم</td><td>' + esc(d.name || "—") + '</td></tr>';
+    h += '<tr><td class="term">الموبايل</td><td dir="ltr">' + esc(d.phone || "—") + '</td></tr>';
     h += '<tr><td class="term">الصف</td><td><select id="set-grade" class="sel" style="margin:0">';
     (CX_CONFIG.grades || []).forEach(function (g) {
       h += '<option value="' + g.id + '"' + ((d.grade || "") === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>';
     });
     h += '</select></td></tr>';
-    h += '<tr><td class="term">الحالة</td><td>' + (u.emailVerified ? "البريد متأكد ✓" : "البريد لسه مش متأكد") + '</td></tr>';
+    h += '<tr><td class="term">الحالة</td><td>مفعّل بكود صاحب التطبيق ✓</td></tr>';
     h += '</tbody></table>';
     h += '<div class="bar"><button class="btn pri" onclick="cxSaveProfile()">حفظ التعديلات</button><span class="small" id="set-msg"></span></div>';
 
@@ -2939,14 +2962,13 @@ var CX_FB = {
     h += '</tbody></table>';
 
     h += '<details class="rules"><summary>الخصوصية وشروط الاستخدام</summary><div class="small" style="line-height:1.9">' +
-      '<b>الخصوصية:</b> بنسجّل بريدك ورقم موبايلك والصف اللي اخترته، وده اللي بيظهر للإدارة عشان تتواصل معاك. مش بنبيع بياناتك ولا بنشاركها مع أي طرف تالت. المحتوى (الورق والجدول) متاح للكل من غير حساب.<br>' +
+      '<b>الخصوصية:</b> بنسجّل اسمك ورقم موبايلك والصف اللي اخترته، وده اللي بيظهر للإدارة عشان تتواصل معاك. مش بنبيع بياناتك ولا بنشاركها مع أي طرف تالت. المحتوى (الورق والجدول) متاح للكل من غير حساب.<br>' +
       '<b>الاستخدام:</b> التطبيق أداة مراجعة مساعدة، ومش بديل عن الكتاب المدرسي ولا عن شرح المدرس. الورق مكتوب على خطة قطاع المعاهد الأزهرية، وأي تفاصيل أو صفحات لازم تراجعها في كتابك.<br>' +
       '<b>حسابك:</b> تقدر تعدّل بياناتك أو تحذف حسابك في أي وقت من الشاشة دي، والحذف بيمسح الحساب وبياناته نهائياً.' +
       '</div></details>';
 
     h += '<h3 class="blk">الحساب</h3>';
-    h += '<div class="bar"><button class="btn" onclick="cxSignOut()">تسجيل الخروج</button>' +
-         '<button class="btn danger" onclick="cxDeleteAccount()">حذف الحساب</button></div>';
+    h += '<div class="bar"><button class="btn danger" onclick="cxDeleteAccount()">حذف الحساب</button></div>';
     h += '<p class="small">حذف الحساب نهائي: بيمسح بياناتك من التطبيق. مفيش رجوع فيه.</p>';
     h += '</div>';
     host.innerHTML = h;
@@ -2996,12 +3018,13 @@ var CX_FB = {
 
   window.cxSaveProfile = function () {
     if (!CX_FB.user || !CX_FB.db) { setMsg("محتاج تسجيل دخول."); return; }
-    var phone = ((document.getElementById("set-phone") || {}).value || "").trim();
+    var phEl = document.getElementById("set-phone");
+    var phone = phEl ? String(phEl.value || "").trim() : String((window.__cxProfile || {}).phone || "");
     var grade = (document.getElementById("set-grade") || {}).value || "";
     setMsg("بيحفظ…");
-    CX_FB.db.collection("users").doc(CX_FB.user.uid).set({
-      phone: phone, grade: grade, gradeName: gradeName(grade)
-    }, { merge: true }).then(function () { setMsg("اتحفظ ✓"); })
+    var patch = { grade: grade, gradeName: gradeName(grade) };
+    if (phone) patch.phone = phone;
+    CX_FB.db.collection("users").doc(CX_FB.user.uid).set(patch, { merge: true }).then(function () { setMsg("اتحفظ ✓"); })
       .catch(function (e) { setMsg(friendly(e)); });
   };
 
@@ -4202,17 +4225,23 @@ var CX_FB = {
 })();
 
 
-/* ===================== دخول بالموبايل — بموافقة صاحب التطبيق ===================== */
+/* ===================== الدخول: رقم الموبايل + كود صاحب التطبيق =====================
+   الطالب بيكتب اسمه ورقمه → الطلب بيروح للوحة «طلبات الموبايل» →
+   صاحب التطبيق يدوس «إرسال الكود» → التطبيق يعرض الكود على طول (وكوبي) →
+   الطالب يكتبه ويدخل. الكود بيفضل محفوظ، فالدخول اللي بعده رقم + كود من غير طلب جديد.
+   ================================================================================= */
 (function () {
   "use strict";
   var AR = "٠١٢٣٤٥٦٧٨٩";
   function $(id) { return document.getElementById(id); }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
-  function msg(t, cls) { var e = $("pi-msg"); if (e) { e.textContent = t || ""; e.className = "auth-msg " + (cls || ""); } }
   function show(id, on) { var e = $(id); if (e) e.classList.toggle("hidden", !on); }
+  function msg(t, cls) { var e = $("ph-msg"); if (e) { e.textContent = t || ""; e.className = "auth-msg " + (cls || ""); } }
+  function cmsg(t, cls) { var e = $("ph-code-msg"); if (e) { e.textContent = t || ""; e.className = "auth-msg " + (cls || ""); } }
+  function codeOk(c) { return /^[0-9]{6}$/.test(String(c || "")); }
 
   var K = "cx_pg_v1";
-  var PG = { phone: "", status: "idle", at: 0, name: "", code: "", uid: "", seen: false, verified: false };
+  var PG = { phone: "", name: "", status: "idle", at: 0, code: "", uid: "", seen: false, verified: false };
 
   function load() {
     try {
@@ -4226,6 +4255,9 @@ var CX_FB = {
   function save() { try { localStorage.setItem(K, JSON.stringify(PG)); } catch (e) {} }
   load();
 
+  var watch = { unsub: null, phoneUnsub: null };
+  var welcomeTimer = null;
+
   function device() {
     var ua = String(navigator.userAgent || "");
     var os = /Android/i.test(ua) ? "أندرويد" : /iPhone|iPad|iPod/i.test(ua) ? "آيفون" : /Windows/i.test(ua) ? "ويندوز" : /Mac/i.test(ua) ? "ماك" : "جهاز";
@@ -4233,353 +4265,371 @@ var CX_FB = {
     return os + " · " + br;
   }
 
-  function step(n) {
-    show("pi-step1", n === 1);
-    show("pi-step2", n === 2);
-    show("pi-step3", n === 3);
-    var t = $("pi-title"), s = $("pi-sub");
-    if (t) t.textContent = n === 3 ? (PG.status === "approved" ? "تمت الموافقة" : "طلبك عند صاحب التطبيق") : "دخول برقم الموبايل";
-    if (s) s.textContent = n === 1 ? "اكتب رقمك، والطلب بيروح لصاحب التطبيق يوافق عليه."
-      : n === 2 ? "راجع الرقم قبل ما نبعت الطلب."
-      : "";
+  function screen(name) {
+    show("ph-step1", name === "login");
+    show("ph-wait", name === "wait");
+    show("ph-code-box", name === "code");
+    show("ph-welcome", name === "welcome");
+    var m = $("auth-modal");
+    if (m) m.setAttribute("data-screen", name);
   }
 
-  function paintWait() {
-    var w = $("pi-wait"), r = $("pi-rej"), ok = $("pi-ok");
-    if (w) w.classList.toggle("hidden", PG.status !== "pending");
-    if (r) r.classList.toggle("hidden", PG.status !== "rejected");
-    if (ok) ok.classList.toggle("hidden", PG.status !== "approved");
-    var ph = $("pi-wait-phone");
-    if (ph) ph.textContent = PG.phone || "";
-    var rp = $("pi-rej-phone");
-    if (rp) rp.textContent = PG.phone || "";
-    if (PG.status === "approved") paintApproved();
-  }
-
-  function codeMsg(t, cls) {
-    var e = $("pi-code-msg");
-    if (e) { e.textContent = t || ""; e.className = "auth-msg " + (cls || ""); }
-  }
-
-  /* الموافقة: الكود بيتعرض مرة واحدة وقت الموافقة، وبعد كده بيسأل عليه كل دخول */
-  function paintApproved() {
-    var fresh = !PG.seen && !!PG.code;
-    var sh = $("pi-code-show");
-    if (sh) { sh.textContent = fresh ? PG.code : ""; sh.classList.toggle("hidden", !fresh); }
-    if (fresh) { PG.seen = true; save(); markSeen(); }
-    var h = $("pi-ok-h"), p = $("pi-ok-p");
-    if (h) h.textContent = fresh ? "احفظ كودك" : "الدخول بكودك";
-    if (p) p.textContent = fresh
-      ? "الكود ده ثابت ليك — هتحتاجه في كل مرة تدخل."
-      : "اكتب الكود اللي أخدته لما اتوافق على رقمك.";
-    var sp = $("pi-ok-support");
+  /* ---------- ١) شاشة رقم هاتفك ---------- */
+  function paintLogin() {
+    screen("login");
+    show("ph-big", true);
+    show("ph-form", false);
+    var n = $("ph-name"), p = $("ph-phone");
+    if (n) n.value = PG.name || "";
+    if (p) p.value = PG.phone || "";
+    var sp = $("ph-support");
     if (sp) sp.textContent = (window.CX_CONFIG && CX_CONFIG.support) || "";
-    var inp = $("pi-code");
-    if (inp) {
-      if (document.activeElement !== inp) inp.value = "";
-      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 150);
-    }
-    codeMsg("", "");
-  }
-
-  /* الكود بيتعرض مرة واحدة بس: بنعلّم عليه في السيرفر عشان مايتعرضش تاني على أي جهاز */
-  function markSeen() {
-    var uid = PG.uid || (window.CX_FB && CX_FB.user && CX_FB.user.uid) || "";
-    if (!uid || !CX_FB.db) return;
-    try {
-      CX_FB.db.collection("users").doc(uid).set({ phoneCodeSeen: true }, { merge: true }).catch(function () {});
-    } catch (e) {}
-    if (PG.phone) {
-      try {
-        CX_FB.db.collection("phoneLogins").doc(PG.phone).set({ seen: true }, { merge: true }).catch(function () {});
-      } catch (e) {}
-    }
-  }
-
-  function paintByState() {
-    if (PG.status === "approved" || PG.status === "pending" || PG.status === "rejected") { step(3); paintWait(); }
-    else { step(1); }
-  }
-
-  window.cxPiShow = function () {
-    var f = $("auth-form"), p = $("auth-pi");
-    if (f) f.style.display = "none";
-    ["auth-link", "auth-grade-panel", "auth-phone-panel"].forEach(function (id) { var e = $(id); if (e) e.classList.remove("on"); });
-    if (p) p.classList.add("on");
-    var ph = $("pi-phone");
-    if (ph && !ph.value && PG.phone) ph.value = PG.phone;
-    paintByState();
-    setTimeout(function () { try { ($("pi-phone") || $("pi-code")).focus(); } catch (e) {} }, 120);
-    refreshFromDoc();
-  };
-  window.cxPiToEmail = function () {
-    var f = $("auth-form"), p = $("auth-pi");
-    if (p) p.classList.remove("on");
-    if (f) f.style.display = "";
     msg("", "");
+    cmsg("", "");
+  }
+
+  window.cxLoginOpen = function () {
+    show("ph-big", false);
+    show("ph-form", true);
+    var n = $("ph-name");
+    setTimeout(function () {
+      try { (n && !n.value ? n : $("ph-phone")).focus(); } catch (e) {}
+    }, 90);
   };
 
-  /* كود ٦ أرقام — بيتولّد مرة واحدة بس وبيتخزن مع الطالب */
-  function ensureCode(uid, v) {
-    var have = String((v && v.phoneCode) || "");
-    if (/^[0-9]{6}$/.test(have)) return Promise.resolve(have);
-    var code = String(Math.floor(100000 + Math.random() * 900000));
-    if (!CX_FB.db || !uid) return Promise.resolve(code);
-    var ref = CX_FB.db.collection("users").doc(uid);
-    return CX_FB.db.runTransaction(function (tx) {
-      return tx.get(ref).then(function (d) {
-        var cur = (d && d.exists && d.data()) || {};
-        var c = String(cur.phoneCode || "");
-        if (/^[0-9]{6}$/.test(c)) return c;
-        tx.set(ref, { phoneCode: code, phoneCodeAt: new Date() }, { merge: true });
-        return code;
-      });
-    }).catch(function () {
-      return ref.set({ phoneCode: code, phoneCodeAt: new Date() }, { merge: true })
-        .then(function () { return code; }).catch(function () { return code; });
-    });
-  }
+  window.cxLoginChangePhone = function () {
+    stopWatch();
+    PG.status = "idle";
+    save();
+    paintLogin();
+    show("ph-big", false);
+    show("ph-form", true);
+  };
 
-  /* فهرس الرقم: عشان الطالب يرجع يدخل بكوده حتى لو مسح بيانات المتصفح أو غيّر جهازه */
-  function indexWrite(phone, uid, code) {
-    if (!CX_FB.db || !phone || !code) return;
-    try {
-      CX_FB.db.collection("phoneLogins").doc(phone).set({
-        phone: phone, uid: uid || "", code: code, at: new Date()
-      }, { merge: true }).catch(function () {});
-    } catch (e) {}
-  }
-  function lookupPhone(v, cb) {
-    if (!CX_FB.db) { cb(null); return; }
-    var done = false;
-    var fin = function (x) { if (!done) { done = true; cb(x); } };
-    setTimeout(function () { fin(null); }, 2500);
-    try {
-      CX_FB.db.collection("phoneLogins").doc(v).get().then(function (d) {
-        if (!d || !d.exists) { fin(null); return; }
-        var x = d.data() || {};
-        var c = String(x.code || "");
-        if (!/^[0-9]{6}$/.test(c)) { fin(null); return; }
-        fin({ code: c, uid: String(x.uid || ""), seen: !!x.seen });
-      }).catch(function () { fin(null); });
-    } catch (e) { fin(null); }
-  }
+  /* ---------- ٢) متابعة: طلب جديد أو كود محفوظ ---------- */
+  window.cxLoginNext = function () {
+    var nm = String(($("ph-name") || {}).value || "").trim();
+    var ph = window.cxPhoneClean(($("ph-phone") || {}).value || "");
+    if (!nm) { msg("اكتب اسمك الأول — الاسم مطلوب.", "err"); try { $("ph-name").focus(); } catch (e) {} return; }
+    if (!window.cxPhoneOk(ph)) { msg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015.", "err"); try { $("ph-phone").focus(); } catch (e) {} return; }
 
-  function refreshFromDoc() {
-    var u = window.CX_FB && CX_FB.user;
-    if (!u || !CX_FB.db) return;
-    CX_FB.db.collection("users").doc(u.uid).get().then(function (d) {
-      var v = (d && d.exists && d.data()) || {};
-      var ph = String(v.phone || "");
-      if (!ph) return;
-      PG.phone = ph;
-      PG.uid = u.uid;
-      var st = String(v.phoneStatus || "");
-      if (st === "rejected") { PG.status = "rejected"; save(); paintByState(); return; }
-      if (st !== "approved") { PG.status = "pending"; save(); paintByState(); return; }
-      PG.status = "approved";
-      PG.seen = !!v.phoneCodeSeen;
-      var c = String(v.phoneCode || "");
-      if (/^[0-9]{6}$/.test(c)) { PG.code = c; save(); paintByState(); return; }
-      ensureCode(u.uid, v).then(function (code) {
-        PG.code = code;
-        PG.seen = false;
-        save();
-        paintByState();
-        indexWrite(PG.phone, u.uid, code);
-      });
-    }).catch(function () {});
-  }
+    if (PG.phone && PG.phone !== ph) { PG.code = ""; PG.verified = false; PG.status = "idle"; }
+    PG.name = nm;
+    PG.phone = ph;
+    save();
 
-  window.cxPiNext = function () {
-    var v = window.cxPhoneClean(($("pi-phone") || {}).value || "");
-    if (!window.cxPhoneOk(v)) { msg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015.", "err"); return; }
-    if (PG.status === "rejected" && PG.phone === v) {
-      msg("الرقم ده مرفوض. مش هينفع تبعته تاني إلا لما صاحب التطبيق يشيل الرفض.", "err");
-      return;
-    }
-    if (PG.phone && PG.phone !== v) { PG.code = ""; PG.seen = false; PG.verified = false; PG.status = "idle"; }
-    PG.phone = v;
-    msg("", "");
-    var s = $("pi-phone-show");
-    if (s) s.textContent = v;
-    /* رقم متوافق عليه على الجهاز ده: على طول لشاشة الكود */
-    if (PG.status === "approved" && PG.code) { save(); paintByState(); return; }
-    /* رقم مسجّل قبل كده: برضه شاشة الكود، من غير طلب جديد ولا موافقة جديدة */
+    /* كود محفوظ على الجهاز لنفس الرقم: على طول لشاشة الكود — من غير طلب جديد */
+    if (codeOk(PG.code) && !PG.verified) { openCode(false); return; }
+    /* رقم اتوافق عليه قبل كده من جهاز تاني */
     msg("بنتأكد من الرقم…", "");
-    lookupPhone(v, function (hit) {
-      if (hit) {
-        PG.status = "approved";
+    lookupPhone(ph, function (hit) {
+      if (hit && codeOk(hit.code)) {
         PG.code = hit.code;
-        PG.seen = !!hit.seen;
-        PG.uid = hit.uid || PG.uid || "";
+        PG.uid = hit.uid || PG.uid;
+        PG.status = "approved";
         save();
-        msg("", "");
-        paintByState();
+        openCode(false);
         return;
       }
-      msg("", "");
-      step(2);
+      if (PG.status === "pending" && PG.phone === ph) { paintWait(); startWatch(); screen("wait"); msg("", ""); return; }
+      sendRequest();
     });
   };
-  window.cxPiEdit = function () { step(1); msg("", ""); };
 
-  function enter() {
-    window.__cxProfile = window.__cxProfile || {};
-    window.__cxProfile.phone = PG.phone;
-    window.__cxProfile.phoneVerified = false;
-    window.__cxProfile.phoneApproved = true;
-    PG.verified = true;
-    save();
-    window.CX_AUTHED = true;
-    window.__cxNeedsPhone = false;
-    window.__cxPgLocked = false;
-    var np = $("cx-need-phone"); if (np) np.classList.add("hidden");
-    var m = $("auth-modal"); if (m) m.classList.add("hidden");
-    try { document.body.classList.remove("gated"); } catch (e) {}
-    if (window.cxPresStart) { try { window.cxPresStart(); } catch (e) {} }
-    if (window.cxRoute) window.cxRoute();
-  }
-  window.cxPgEnter = enter;
-
-  function writeRequest() {
+  /* ---------- ٣) إرسال الطلب للوحة ---------- */
+  function sendRequest() {
+    msg("بنبعت الطلب…", "");
     var auth = window.CX_FB && CX_FB.auth;
-    var done = function (uid) {
+    if (!auth) { msg("مفيش اتصال بالنت — جرّب تاني بعد ما الشبكة ترجع.", "err"); return; }
+    var go = function (uid) {
+      PG.uid = uid || "";
       PG.status = "pending";
       PG.at = Date.now();
       save();
-      step(3);
       paintWait();
+      screen("wait");
       msg("", "");
+      startWatch();
       if (uid && CX_FB.db) {
+        var g = (window.CX_CONFIG && CX_CONFIG.currentGrade) || "";
+        var src = (window.cxCaptureSource ? window.cxCaptureSource() : null);
         CX_FB.db.collection("users").doc(uid).set({
-          phone: PG.phone, phoneStatus: "pending", phoneAt: new Date(),
-          phoneDevice: device(), phoneName: PG.name || ""
+          phone: PG.phone,
+          name: PG.name,
+          phoneName: PG.name,
+          phoneStatus: "pending",
+          phoneAt: new Date(),
+          phoneDevice: device(),
+          sourceLabel: (window.cxSourceLabel ? window.cxSourceLabel(src) : "")
         }, { merge: true }).catch(function (e) {
-          msg("الطلب مش قادر يوصل للسيرفر — " + ((e && e.code) || "خطأ") + ". جرّب تاني بعد شوية.", "err");
+          msg("الطلب مش قادر يوصل للسيرفر — " + ((e && e.code) || "خطأ") + ". جرّب تاني.", "err");
         });
       }
     };
-    if (auth && auth.signInAnonymously) {
-      msg("بيبعت الطلب…", "");
-      auth.signInAnonymously().then(function (cred) {
-        var u = cred && cred.user;
-        done(u ? u.uid : "");
-      }).catch(function (e) {
+    if (window.CX_FB && CX_FB.user) { go(CX_FB.user.uid); return; }
+    auth.signInAnonymously().then(function (c) { go(c && c.user && c.user.uid); })
+      .catch(function (e) {
         var c = (e && e.code) || "";
         if (c.indexOf("operation-not-allowed") !== -1 || c.indexOf("admin-restricted") !== -1) {
-          msg("الدخول بالموبايل لسه مش مفعّل من صاحب التطبيق. سجّل دخول بالبريد دلوقتي، أو جرّب تاني بعد شوية.", "err");
+          msg("الدخول مش متفعّل من صاحب التطبيق (Firebase Anonymous).", "err");
         } else {
           msg("مش قادر أبعت الطلب — " + (c || "جرّب تاني") + ".", "err");
         }
       });
-    } else {
-      msg("الدخول بالموبايل لسه مش مفعّل من صاحب التطبيق. سجّل دخول بالبريد دلوقتي.", "err");
+  }
+
+  function paintWait() {
+    var ph = $("ph-wait-phone");
+    if (ph) ph.textContent = PG.phone || "";
+  }
+
+  /* ---------- ٤) الاستماع: أول ما الكود يتولّد يظهر على طول ---------- */
+  function stopWatch() {
+    try { if (watch.unsub) watch.unsub(); } catch (e) {}
+    try { if (watch.phoneUnsub) watch.phoneUnsub(); } catch (e) {}
+    watch.unsub = null;
+    watch.phoneUnsub = null;
+  }
+
+  function onDoc(v) {
+    if (!v) return;
+    if (!PG.name && v.phoneName) PG.name = String(v.phoneName);
+    if (String(v.phoneStatus || "") === "rejected") return;
+    var c = String(v.phoneCode || "");
+    if (codeOk(c)) gotCode(c);
+  }
+
+  function gotCode(code) {
+    if (PG.verified) return;
+    PG.code = code;
+    PG.status = "approved";
+    save();
+    stopWatch();
+    openCode(true);
+  }
+
+  function startWatch() {
+    if (!window.CX_FB || !CX_FB.db) return;
+    stopWatch();
+    var uid = PG.uid || (CX_FB.user && CX_FB.user.uid) || "";
+    if (uid) {
+      try {
+        watch.unsub = CX_FB.db.collection("users").doc(uid).onSnapshot(function (d) {
+          if (d && d.exists) onDoc(d.data() || {});
+        }, function () {});
+      } catch (e) {}
+    }
+    if (PG.phone) {
+      try {
+        watch.phoneUnsub = CX_FB.db.collection("phoneLogins").doc(PG.phone).onSnapshot(function (d) {
+          if (!d || !d.exists) return;
+          var v = d.data() || {};
+          if (!PG.name && v.name) PG.name = String(v.name);
+          if (codeOk(v.code)) gotCode(String(v.code));
+        }, function () {});
+      } catch (e) {}
     }
   }
 
-  window.cxPiConfirm = function () { writeRequest(); };
+  function lookupPhone(v, cb) {
+    if (!window.CX_FB || !CX_FB.db) { cb(null); return; }
+    var done = false;
+    var fin = function (x) { if (!done) { done = true; cb(x); } };
+    setTimeout(function () { fin(null); }, 3000);
+    try {
+      CX_FB.db.collection("phoneLogins").doc(v).get().then(function (d) {
+        if (!d || !d.exists) { fin(null); return; }
+        var x = d.data() || {};
+        fin({ code: String(x.code || ""), uid: String(x.uid || ""), name: String(x.name || "") });
+      }).catch(function () { fin(null); });
+    } catch (e) { fin(null); }
+  }
 
-  window.cxPiRecheck = function () {
-    if (!PG.phone) { step(1); return; }
-    msg("بيسأل…", "");
-    var auth = window.CX_FB && CX_FB.auth;
-    var finish = function () { paintWait(); step(3); msg("لسه مستني موافقة صاحب التطبيق.", ""); };
-    if (auth && auth.signInAnonymously) {
-      auth.signInAnonymously().then(function (cred) {
-        var u = cred && cred.user;
-        if (!u || !CX_FB.db) { finish(); return; }
-        CX_FB.db.collection("users").doc(u.uid).get().then(function (d) {
-          var v = (d && d.exists && d.data()) || {};
-          var st = String(v.phoneStatus || "");
-          if (st === "approved") {
-            if (v.phone) PG.phone = String(v.phone);
-            PG.status = "approved";
-            PG.uid = u.uid;
-            save();
-            PG.seen = !!v.phoneCodeSeen;
-            ensureCode(u.uid, v).then(function (code) {
-              PG.code = code;
-              save();
-              step(3);
-              paintWait();
-              msg("", "");
-              indexWrite(PG.phone, u.uid, code);
-            });
-            return;
-          }
-          if (st === "rejected") { PG.status = "rejected"; save(); step(3); paintWait(); return; }
-          finish();
-        }).catch(finish);
-      }).catch(finish);
-    } else { finish(); }
+  function indexWrite(phone, uid, code) {
+    if (!window.CX_FB || !CX_FB.db || !phone || !code) return;
+    try {
+      CX_FB.db.collection("phoneLogins").doc(phone).set({
+        phone: phone, uid: uid || "", code: code, name: PG.name || "", at: new Date()
+      }, { merge: true }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ---------- ٥) شاشة الكود ---------- */
+  function openCode(fresh) {
+    screen("code");
+    var sh = $("ph-code-show"), cp = $("ph-copy");
+    if (sh) { sh.textContent = fresh ? PG.code : ""; sh.classList.toggle("hidden", !fresh); }
+    if (cp) { cp.classList.toggle("hidden", !fresh); cp.textContent = "كوبي"; }
+    var t = $("ph-code-title"), p = $("ph-code-sub");
+    if (t) t.textContent = fresh ? "الكود بتاعك وصل" : "ادخل بالكود بتاعك";
+    if (p) p.textContent = fresh
+      ? "ده كودك — انسخه واحفظه، وهتحتاجه كل مرة تدخل."
+      : "اكتب الكود اللي وصلك على رقمك.";
+    var inp = $("ph-code");
+    if (inp) { inp.value = ""; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 160); }
+    cmsg("", "");
+  }
+
+  window.cxCopyCode = function () {
+    var code = String(PG.code || "");
+    if (!code) return;
+    var btn = $("ph-copy");
+    var done = function () {
+      if (!btn) return;
+      btn.textContent = "اتنسخ ✓";
+      setTimeout(function () { if (btn) btn.textContent = "كوبي"; }, 1600);
+    };
+    var fallback = function () {
+      try {
+        var t = document.createElement("textarea");
+        t.value = code;
+        t.setAttribute("readonly", "");
+        t.style.position = "fixed"; t.style.top = "-1000px"; t.style.opacity = "0";
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand("copy");
+        document.body.removeChild(t);
+        done();
+      } catch (e) { cmsg("مش قادر أنسخ — اكتب الكود بإيدك.", "err"); }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, fallback);
+        return;
+      }
+    } catch (e) {}
+    fallback();
   };
 
-  /* الدخول بالكود */
-  window.cxPiCodeLogin = function () {
-    var inp = $("pi-code");
-    var raw = String((inp || {}).value || "");
-    raw = raw.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+  window.cxLoginSubmitCode = function () {
+    var inp = $("ph-code");
+    var raw = String((inp || {}).value || "").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
     var v = raw.replace(/[^0-9]/g, "");
     var exp = String(PG.code || "");
-    if (!/^[0-9]{6}$/.test(exp)) { codeMsg("الكود لسه مش متسجل — اضغط «تحقق تاني» الأول.", "err"); return; }
-    if (v.length !== 6) { codeMsg("اكتب الكود كامل — ٦ أرقام.", "err"); return; }
+    if (!codeOk(exp)) { cmsg("الكود لسه مش متسجل — استنى شوية وجرّب تاني.", "err"); return; }
+    if (v.length !== 6) { cmsg("اكتب الكود كامل — ٦ أرقام.", "err"); return; }
     if (v !== exp) {
-      codeMsg("الكود غلط. راجع الكود وجرّب تاني.", "err");
+      cmsg("الكود غلط. راجع الكود وجرّب تاني.", "err");
       if (inp) { inp.value = ""; try { inp.focus(); } catch (e) {} }
       return;
     }
-    codeMsg("", "");
+    cmsg("", "");
     finishLogin();
   };
 
+  /* ---------- ٦) الدخول + الترحيب ---------- */
   function finishLogin() {
     var auth = window.CX_FB && CX_FB.auth;
+    PG.verified = true;
+    PG.status = "in";
+    save();
     var go = function (uid) {
-      PG.verified = true;
+      PG.uid = uid || PG.uid;
       save();
       window.__cxProfile = window.__cxProfile || {};
       window.__cxProfile.phone = PG.phone;
+      window.__cxProfile.name = window.__cxProfile.name || PG.name;
       window.__cxProfile.phoneApproved = true;
       if (uid && CX_FB.db) {
         var ref = CX_FB.db.collection("users").doc(uid);
-        var patch = { phone: PG.phone, phoneStatus: "approved", phoneLoginAt: new Date() };
         ref.get().then(function (d) {
           var v = (d && d.exists && d.data()) || {};
+          var patch = {
+            phone: PG.phone,
+            name: PG.name || v.name || "",
+            phoneName: PG.name || v.phoneName || "",
+            phoneStatus: "approved",
+            phoneLoginAt: new Date()
+          };
           if (!v.phoneCode) patch.phoneCode = PG.code;
+          if (!v.grade) patch.grade = (window.CX_CONFIG && CX_CONFIG.currentGrade) || "sec2";
           return ref.set(patch, { merge: true });
-        }).catch(function () { ref.set(patch, { merge: true }).catch(function () {}); });
+        }).catch(function () {
+          ref.set({ phone: PG.phone, phoneName: PG.name, phoneStatus: "approved" }, { merge: true }).catch(function () {});
+        });
         indexWrite(PG.phone, uid, PG.code);
       }
-      enter();
+      stopWatch();
+      showWelcome();
     };
-    if (!auth || !auth.signInAnonymously) { go(""); return; }
+    if (!auth) { go(""); return; }
     if (window.CX_FB && CX_FB.user) { go(CX_FB.user.uid); return; }
-    codeMsg("بندخّلك…", "");
-    auth.signInAnonymously().then(function (c) {
-      go(c && c.user && c.user.uid);
-    }).catch(function (e) {
-      codeMsg("مش قادر أدخّلك — " + ((e && e.code) || "جرّب تاني") + ".", "err");
-    });
+    cmsg("بندخّلك…", "");
+    auth.signInAnonymously().then(function (c) { go(c && c.user && c.user.uid); })
+      .catch(function (e) {
+        PG.verified = false; save();
+        cmsg("مش قادر أدخّلك — " + ((e && e.code) || "جرّب تاني") + ".", "err");
+      });
   }
 
-  window.cxPiChange = function () {
-    PG.status = "idle"; save(); step(1); msg("", "");
+  function showWelcome() {
+    screen("welcome");
+    var h = $("ph-welcome-h"), p = $("ph-welcome-p");
+    if (h) h.textContent = "أهلًا بك يا " + (PG.name || "");
+    if (p) p.textContent = "أهلًا بك في مراجعة ليلة الامتحان";
+    if (welcomeTimer) clearTimeout(welcomeTimer);
+    welcomeTimer = setTimeout(function () { enter(); }, 6000);
+  }
+
+  window.cxLoginEnter = function () { if (welcomeTimer) clearTimeout(welcomeTimer); enter(); };
+
+  function enter() {
+    if (welcomeTimer) { clearTimeout(welcomeTimer); welcomeTimer = null; }
+    stopWatch();
+    window.CX_AUTHED = true;
+    window.__cxNeedsPhone = false;
+    window.__cxPgLocked = false;
+    var m = $("auth-modal"); if (m) m.classList.add("hidden");
+    var np = $("cx-need-phone"); if (np) np.classList.add("hidden");
+    try { document.body.classList.remove("gated"); } catch (e) {}
+    var pr = window.__cxProfile || {};
+    pr.phone = PG.phone;
+    if (!pr.name) pr.name = PG.name;
+    window.__cxProfile = pr;
+    try { if (window.cxUpdateAuthUI) window.cxUpdateAuthUI(); } catch (e) {}
+    if (window.cxAfterLogin) { try { window.cxAfterLogin(); } catch (e) {} }
+    else if (window.cxRoute) window.cxRoute();
+  }
+  window.cxPgEnter = enter;
+
+  /* ---------- ٧) البوابة ---------- */
+  window.cxLoginShow = function () {
+    var m = $("auth-modal");
+    if (m) m.classList.remove("hidden");
+    var sp = $("ph-support");
+    if (sp) sp.textContent = (window.CX_CONFIG && CX_CONFIG.support) || "";
+    if (PG.verified && codeOk(PG.code)) { resume(); return; }
+    if (PG.status === "pending" && PG.phone) { paintWait(); screen("wait"); startWatch(); return; }
+    paintLogin();
   };
 
-  /* حالة بوابة الموبايل: no-phone | pending | rejected | code | in */
+  function resume() {
+    if (window.CX_FB && CX_FB.user) { enter(); return; }
+    var auth = window.CX_FB && CX_FB.auth;
+    if (!auth) { enter(); return; }
+    auth.signInAnonymously().then(function (c) {
+      PG.uid = (c && c.user && c.user.uid) || PG.uid; save(); enter();
+    }).catch(function () { PG.verified = false; save(); paintLogin(); });
+  }
+
+  window.cxPgVerified = function () {
+    return !!(PG.verified && PG.phone && codeOk(PG.code));
+  };
   window.cxPgGateState = function (v) {
-    var ph = String((v && v.phone) || ""), st = String((v && v.phoneStatus) || "");
-    if (!ph) return "no-phone";
+    var st = String((v && v.phoneStatus) || "");
+    if (!v || !v.phone) return "no-phone";
     if (st === "rejected") return "rejected";
     if (st !== "approved") return "pending";
-    if (PG.verified && PG.phone === ph) return "in";
-    return "code";
+    return window.cxPgVerified() ? "in" : "code";
   };
-
-  /* استرجاع: مفيش دخول لوحده — الكود هو الباب */
   window.cxPgRestore = function () { return false; };
-  window.cxPgOnSignOut = function () { PG.verified = false; save(); };
+  window.cxPgOnSignOut = function () {
+    PG.verified = false;
+    PG.status = "idle";
+    save();
+    stopWatch();
+    window.CX_AUTHED = false;
+  };
 })();
 
 
@@ -4936,17 +4986,6 @@ document.addEventListener("DOMContentLoaded", function () {
     <p>حسابك متوقف دلوقتي، فمش هتقدر تفتح الجدول ولا الورق. كلّم مستر خالد على الرقم ده واتفق معاه على إعادة التفعيل.</p>
     <p id="cx-blocked-num" dir="ltr" style="font-size:18px;font-weight:700;margin:0 0 14px"></p>
     <button class="btn" onclick="cxSignOut()">خروج</button>
-  </div>
-</div>
-<div id="cx-need-phone" class="hidden" dir="rtl">
-  <div class="np-card">
-    <div class="np-ico"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0d6e63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
-    <h3>محتاجين رقم موبايلك</h3>
-    <p>عشان نقدر نوصلك ونساعدك لو حصلت مشكلة، اكتب رقم الموبايل بتاعك (١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015). الحساب مش هيفتح غير لما الرقم يتسجل.</p>
-    <input id="np-phone" class="in" type="tel" inputmode="tel" dir="ltr" maxlength="16" placeholder="01xxxxxxxxx" autocomplete="tel">
-    <button class="btn pri wide" onclick="cxSavePhone()">حفظ وكمّل</button>
-    <div id="np-msg" class="auth-msg"></div>
-    <button class="btn" style="margin-top:10px" onclick="cxSignOut()">خروج</button>
   </div>
 </div>
 </body>
