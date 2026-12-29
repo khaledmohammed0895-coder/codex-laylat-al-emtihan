@@ -370,13 +370,23 @@ main.wrap{padding-bottom:96px}
 .cx-card .dt{font-size:12px;color:var(--cx-muted);margin-top:6px}
 .credit,.foot{display:none!important}
 .wrap-pad{padding:0 2px 10px}
-.pi-state{text-align:center;padding:4px 2px 2px}
-.pi-ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:2px auto 10px}
-.pi-ic.wait{background:#fdf3dc;color:#9a6a12}
-.pi-ic.bad{background:#fde8e6;color:#a6342a}
-.pi-ic.good{background:var(--cx-green-l);color:var(--cx-green-d)}
-.pi-h{font-weight:800;font-size:15.5px;margin:0 0 6px}
-.pi-p{font-size:13px;color:var(--cx-muted);line-height:1.9;margin:0 0 4px}
+.cx-inst{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:12.5px;color:var(--cx-muted)}
+.cx-inst input{width:17px;height:17px;accent-color:var(--cx-green)}
+.subj-meta{font-size:13px;color:var(--cx-muted);margin:2px 0 10px;line-height:1.9}
+.subj-note{background:#fdf3dc;color:#7a5410;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.9;margin:0 0 12px}
+.subj-yt{display:inline-flex;align-items:center;gap:8px;background:var(--cx-card);border:1px solid var(--cx-line);border-radius:14px;padding:11px 14px;color:var(--cx-ink);text-decoration:none;font-size:13.5px;font-weight:700;margin:0 0 8px}
+.vid-ch{font-size:11.5px;color:var(--cx-muted);font-weight:600}
+.vid-list{display:flex;flex-direction:column;gap:8px;margin:0 0 4px}
+.vid-row{display:flex;align-items:center;gap:10px;background:var(--cx-card);border:1px solid var(--cx-line);border-radius:14px;padding:11px 13px;text-decoration:none;color:var(--cx-ink)}
+.vid-play{width:30px;height:30px;border-radius:10px;background:var(--cx-green-l);color:var(--cx-green-d);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.vid-t{font-size:13.5px;font-weight:700;flex:1;min-width:0}
+.vid-b{font-size:11.5px;font-weight:800;background:var(--cx-green-l);color:var(--cx-green-d);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.vid-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+.vid-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--cx-line)}
+.vid-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid-title{font-size:16px;font-weight:800;margin:12px 0 4px}
+.vid-score{margin:10px 0 4px}
+.vid-done{background:var(--cx-green-l);color:var(--cx-green-d);border-radius:14px;padding:12px 14px;font-size:14px;text-align:center}
 .pi-state{text-align:center;padding:4px 2px 2px}
 .pi-ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:2px auto 10px}
 .pi-ic.wait{background:#fdf3dc;color:#9a6a12}
@@ -511,6 +521,7 @@ body.cx-levels #level-picker{display:block}
       <input id="search-input" class="in" type="search" placeholder="ابحث عن مادة..." oninput="cxSearch(this.value)">
       <div id="search-results"></div>
     </div>
+    <label class="cx-inst no-print"><input type="checkbox" id="cx-hide-inst" onchange="cxToggleInst(this.checked)"><span>استبعاد مواد المعاهد النموذجية</span></label>
     <div class="cx-sect-h">المواد (<span id="cx-count">0</span>)</div>
     <div class="cx-grid" id="cx-grid"></div>
     <div class="cx-empty hidden" id="cx-empty">
@@ -584,6 +595,8 @@ body.cx-levels #level-picker{display:block}
   <section id="view-exam" class="hidden"></section>
   <section id="view-bank" class="hidden"></section>
   <section id="view-assist" class="hidden"></section>
+  <section id="view-video" class="hidden"></section>
+  <section id="view-subject" class="hidden"></section>
 
   <!-- ============ ADMIN ============ -->
   <section id="view-admin" class="hidden"></section>
@@ -824,6 +837,11 @@ var CXStore = (function () {
       CX_CONTENT.notes = data.notes || [];
       CX_CONTENT.needsBook = data.needsBook || [];
       CX_CONTENT.announcement = data.announcement || null;
+      CX_CONTENT.videos = data.videos || [];
+      try { if (window.cxApplySeed) window.cxApplySeed(); } catch (e) {}
+      if (!(data.videos || []).length && window.CX_SEED_SEC2 && (data.grade === "sec2" || grade === "sec2")) {
+        CX_CONTENT.videos = window.CX_SEED_SEC2.videos || [];
+      }
     }
     return true;
   }
@@ -892,6 +910,9 @@ var CXStore = (function () {
    محتوى الصفوف — بيتملي من Firestore وقت التشغيل
    ============================================================ */
 CX_CONTENT.gradeSheets = CX_CONTENT.gradeSheets || {};
+window.CX_SEED_SEC2 = {"grade":"sec2","gradeLabel":"تانية ثانوي أزهري — أدبي","subjects":{"fiqh":{"name":"الفقه","order":1,"exam":{"iso":"2026-12-31","wd":"الخميس","date":"31 ديسمبر","time":"9:00 – 10:30"},"query":"فقه","institute":false,"note":""},"arood":{"name":"العروض والقافية","order":2,"exam":{"iso":"2026-12-31","wd":"الخميس","date":"31 ديسمبر","time":"11:00 – 12:30"},"query":"عروض وقافية","institute":false,"note":""},"hadith":{"name":"الحديث","order":3,"exam":{"iso":"2027-01-02","wd":"السبت","date":"2 يناير","time":"9:00 – 10:30"},"query":"حديث","institute":false,"note":""},"psych":{"name":"علم النفس","order":4,"exam":{"iso":"2027-01-02","wd":"السبت","date":"2 يناير","time":"11:00 – 12:30"},"query":"علم نفس","institute":false,"note":""},"quran":{"name":"القرآن الكريم","order":5,"exam":{"iso":"2027-01-03","wd":"الأحد","date":"3 يناير","time":"9:00 – 10:30"},"query":"قرآن كريم","institute":false,"note":""},"sarf":{"name":"الصرف","order":6,"exam":{"iso":"2027-01-03","wd":"الأحد","date":"3 يناير","time":"11:00 – 12:30"},"query":"صرف","institute":false,"note":""},"lang1":{"name":"اللغة الأجنبية (الأولى)","order":7,"exam":{"iso":"2027-01-04","wd":"الاثنين","date":"4 يناير","time":"9:00 – 11:00"},"query":"لغة اجنبية اولى","institute":false,"note":""},"art":{"name":"التربية الفنية","order":8,"exam":{"iso":"2027-01-04","wd":"الاثنين","date":"4 يناير","time":"11:20 – 1:00"},"query":"تربية فنية","institute":false,"note":""},"tafseer":{"name":"التفسير","order":9,"exam":{"iso":"2027-01-05","wd":"الثلاثاء","date":"5 يناير","time":"9:00 – 10:30"},"query":"تفسير","institute":false,"note":""},"history":{"name":"التاريخ","order":10,"exam":{"iso":"2027-01-05","wd":"الثلاثاء","date":"5 يناير","time":"11:00 – 12:30"},"query":"تاريخ","institute":false,"note":""},"nahw":{"name":"النحو","order":11,"exam":{"iso":"2027-01-06","wd":"الأربعاء","date":"6 يناير","time":"9:00 – 10:30"},"query":"نحو","institute":false,"note":""},"tawheed":{"name":"التوحيد","order":12,"exam":{"iso":"2027-01-06","wd":"الأربعاء","date":"6 يناير","time":"11:00 – 12:30"},"query":"توحيد","institute":false,"note":""},"lang2":{"name":"اللغة الأجنبية (الثانية)","order":13,"exam":{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","time":"9:00 – 10:30"},"query":"لغة اجنبية ثانية","institute":false,"note":""},"geo":{"name":"الجغرافيا","order":14,"exam":{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","time":"11:00 – 12:30"},"query":"جغرافيا","institute":false,"note":""},"high":{"name":"المستوى الرفيع","order":15,"exam":{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","time":"1:00 – 3:00"},"query":"مستوى رفيع","institute":true,"note":"خاص بالمعاهد النموذجية والخاصة فقط"},"adab":{"name":"الأدب والنصوص","order":16,"exam":{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","time":"9:00 – 10:30"},"query":"ادب ونصوص","institute":false,"note":""},"insha":{"name":"المطالعة والإنشاء","order":17,"exam":{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","time":"11:00 – 12:30"},"query":"مطالعة وانشاء","institute":false,"note":""},"ict":{"name":"تكنولوجيا المعلومات والاتصالات","order":18,"exam":{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","time":"1:00 – 2:30"},"query":"تكنولوجيا المعلومات","institute":true,"note":"خاص بالمعاهد النموذجية والخاصة فقط"},"balagha":{"name":"البلاغة","order":19,"exam":{"iso":"2027-01-11","wd":"الاثنين","date":"11 يناير","time":"9:00 – 10:30"},"query":"بلاغة","institute":false,"note":""},"logic":{"name":"المنطق القديم","order":20,"exam":{"iso":"2027-01-11","wd":"الاثنين","date":"11 يناير","time":"11:00 – 12:30"},"query":"منطق قديم","institute":false,"note":""}},"days":[{"iso":"2026-12-31","wd":"الخميس","date":"31 ديسمبر","slots":[{"subject":"fiqh","time":"9:00 – 10:30"},{"subject":"arood","time":"11:00 – 12:30"}],"n":1},{"iso":"2027-01-02","wd":"السبت","date":"2 يناير","slots":[{"subject":"hadith","time":"9:00 – 10:30"},{"subject":"psych","time":"11:00 – 12:30"}],"n":2},{"iso":"2027-01-03","wd":"الأحد","date":"3 يناير","slots":[{"subject":"quran","time":"9:00 – 10:30"},{"subject":"sarf","time":"11:00 – 12:30"}],"n":3},{"iso":"2027-01-04","wd":"الاثنين","date":"4 يناير","slots":[{"subject":"lang1","time":"9:00 – 11:00"},{"subject":"art","time":"11:20 – 1:00"}],"n":4},{"iso":"2027-01-05","wd":"الثلاثاء","date":"5 يناير","slots":[{"subject":"tafseer","time":"9:00 – 10:30"},{"subject":"history","time":"11:00 – 12:30"}],"n":5},{"iso":"2027-01-06","wd":"الأربعاء","date":"6 يناير","slots":[{"subject":"nahw","time":"9:00 – 10:30"},{"subject":"tawheed","time":"11:00 – 12:30"}],"n":6},{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","slots":[{"subject":"lang2","time":"9:00 – 10:30"},{"subject":"geo","time":"11:00 – 12:30"},{"subject":"high","time":"1:00 – 3:00"}],"n":7},{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","slots":[{"subject":"adab","time":"9:00 – 10:30"},{"subject":"insha","time":"11:00 – 12:30"},{"subject":"ict","time":"1:00 – 2:30"}],"n":8},{"iso":"2027-01-11","wd":"الاثنين","date":"11 يناير","slots":[{"subject":"balagha","time":"9:00 – 10:30"},{"subject":"logic","time":"11:00 – 12:30"}],"n":9}],"videos":[{"id":"vid01","subject":"fiqh","yt":"oSx5U1_TZbs","title":"المختار من الإقناع - درس 40","channel":"أزهري وأفتخر"},{"id":"vid02","subject":"fiqh","yt":"WEUguzV1JCQ","title":"المختار من الإقناع - درس 41","channel":"أزهري وأفتخر"},{"id":"vid03","subject":"fiqh","yt":"SlI8cIu3tKs","title":"دورة فقه شافعي ثانية ثانوي - ترم أول","channel":"أ/ محمد حفني"},{"id":"vid04","subject":"arood","yt":"SBgbYWe_BqE","title":"دورة العروض والقافية - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid05","subject":"hadith","yt":"DknfgfQasr8","title":"دورة الحديث - ثانية ثانوي ترم أول","channel":"Azharist"},{"id":"vid06","subject":"hadith","yt":"Y28v3QQFcy4","title":"دورة الحديث - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid07","subject":"sarf","yt":"fSrIoRQPnz0","title":"دورة الصرف - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid08","subject":"sarf","yt":"hz2SzK8-eL8","title":"دورة الصرف - ثانية ثانوي ترم أول","channel":"أ/ محمد أبو الخير"},{"id":"vid09","subject":"sarf","yt":"EjQq6F4YTKY","title":"الصرف - تانية ثانوي أزهر ترم أول","channel":"مراجعة ليلة الامتحان"},{"id":"vid10","subject":"tafseer","yt":"Zo89-Nn8iwo","title":"دورة التفسير - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid11","subject":"history","yt":"1vg49pJ4Iig","title":"مراجعة تاريخ تانية ثانوي ترم أول","channel":"مستر أحمد حمدي"},{"id":"vid12","subject":"history","yt":"LGzYETeBKvQ","title":"مراجعة تاريخ تانية ثانوي ترم أول","channel":"مراجعة نهائية"},{"id":"vid13","subject":"nahw","yt":"IjZKELXcQyM","title":"النحو لثانية ثانوي ترم 1","channel":"فرائد لغوية"},{"id":"vid14","subject":"nahw","yt":"PXmaG08gbxs","title":"مراجعة نحو وعربي - تانية ثانوي ترم أول","channel":"مراجعة النحو والعربي"},{"id":"vid15","subject":"tawheed","yt":"Jt59Zk_c14w","title":"دورة التوحيد - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid16","subject":"geo","yt":"oasVtBJZUM8","title":"جغرافيا تانية ثانوي - أزهر","channel":"المراجعة النهائية"},{"id":"vid17","subject":"geo","yt":"3Bg93R4-ea0","title":"جغرافيا تانية ثانوي (للأزهر)","channel":"مراجعة ليلة الامتحان"},{"id":"vid18","subject":"adab","yt":"2_9piptZBkQ","title":"دورة الأدب - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid19","subject":"adab","yt":"lDNRsvfmssw","title":"دورة النصوص - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid20","subject":"insha","yt":"FWLUSRe5Qsw","title":"دورة الإنشاء - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid21","subject":"balagha","yt":"9sj-7moyix4","title":"دورة البلاغة - ثانية ثانوي ترم أول","channel":"Azharist"},{"id":"vid22","subject":"psych","yt":"ntaISGetmlg","title":"الدرس الثالث - علم نفس تانية ثانوي","channel":"شرح علم النفس"},{"id":"vid23","subject":"psych","yt":"8tscH7olf9A","title":"مراجعة نفس واجتماع تانية ثانوي ترم أول","channel":"مراجعة نهائية"}],"meta":{"title":"مراجعة ليلة الامتحان","grade":"تانية ثانوي أزهري — أدبي","year":"٢٠٢٦ / ٢٠٢٧","hijri":"١٤٤٨ هـ","term":"الترم الأول"}};
+
+CX_CONTENT.videos = CX_CONTENT.videos || [];
 CX_CONTENT.sheets = CX_CONTENT.gradeSheets[CX_CONFIG.currentGrade] || {};
 
 window.cxSheetsFor = function (grade) {
@@ -1467,6 +1488,15 @@ window.cxSheetsFor = function (grade) {
            '<button class="btn" onclick="location.hash=\'#/exam/' + id + '\'">امتحان تجريبي بمؤقت</button>' +
            lastTxt + '</div>';
     }
+    /* فيديوهات الورقة / المادة */
+    try {
+      if (window.cxVideoStrip) {
+        var shSub = (sh && sh.subject) || "";
+        var vstrip = window.cxVideoStrip(shSub, id) || window.cxVideoStrip("", id) || (shSub ? window.cxVideoStrip(shSub, "") : "");
+        if (vstrip) h += vstrip;
+      }
+    } catch (e) {}
+
     h += '<div class="notes-box no-print">' +
          '<h3 class="blk">ملاحظاتي على الورقة</h3>' +
          '<textarea id="sheet-note" class="ta notes-ta" placeholder="اكتب هنا أي حاجة عايز تفتكرها… بتتحفظ لوحدها"></textarea>' +
@@ -1569,8 +1599,12 @@ window.cxSheetsFor = function (grade) {
   function route() {
     var hash = location.hash || "#/";
     var __vB = document.getElementById("view-bank"), __vA = document.getElementById("view-assist");
+    var __vV = document.getElementById("view-video");
+    var __vS = document.getElementById("view-subject");
+    if (__vS) __vS.classList.add("hidden");
     if (__vB) __vB.classList.add("hidden");
     if (__vA) __vA.classList.add("hidden");
+    if (__vV) __vV.classList.add("hidden");
     if (window.__cxNeedsPhone) { if (window.cxNeedPhone) window.cxNeedPhone(); return; }
     if (window.__cxBlocked || (window.cxIsBlockedCached && window.cxIsBlockedCached())) {
       window.__cxBlocked = true;
@@ -1595,6 +1629,35 @@ window.cxSheetsFor = function (grade) {
     if (viewExam) viewExam.classList.add("hidden");
     if (window.cxExamStop && hash.indexOf("#/exam/") !== 0) window.cxExamStop();
 
+    if (hash.indexOf("#/sub/") === 0) {
+      document.body.classList.remove("sheet-view");
+      viewHome.classList.add("hidden");
+      viewDay.classList.add("hidden");
+      viewSheet.classList.add("hidden");
+      if (viewAdmin) viewAdmin.classList.add("hidden");
+      if (viewSettings) viewSettings.classList.add("hidden");
+      if (viewQuiz) viewQuiz.classList.add("hidden");
+      if (viewExam) viewExam.classList.add("hidden");
+      var vs = document.getElementById("view-subject");
+      if (vs) { vs.classList.remove("hidden"); if (window.cxSubjectRoute) window.cxSubjectRoute(decodeURIComponent(hash.slice(6))); }
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (hash.indexOf("#/v/") === 0) {
+      document.body.classList.remove("sheet-view");
+      viewHome.classList.add("hidden");
+      viewDay.classList.add("hidden");
+      viewSheet.classList.add("hidden");
+      if (viewAdmin) viewAdmin.classList.add("hidden");
+      if (viewSettings) viewSettings.classList.add("hidden");
+      if (viewQuiz) viewQuiz.classList.add("hidden");
+      if (viewExam) viewExam.classList.add("hidden");
+      var vv = document.getElementById("view-video");
+      if (vv) { vv.classList.remove("hidden"); if (window.cxVideoRoute) window.cxVideoRoute(decodeURIComponent(hash.slice(4))); }
+      document.title = "فيديو — مراجعة ليلة الامتحان";
+      window.scrollTo(0, 0);
+      return;
+    }
     if (hash.indexOf("#/bank") === 0 || hash.indexOf("#/assist") === 0) {
       document.body.classList.remove("sheet-view");
       viewHome.classList.add("hidden");
@@ -3618,6 +3681,255 @@ var CX_FB = {
 })();
 
 
+/* ===================== مواد الصف + فيديوهاتها ===================== */
+(function () {
+  "use strict";
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  function grade() { try { return CX_CONFIG.currentGrade; } catch (e) { return ""; } }
+
+  /* المحتوى الحقيقي للصف التاني الثانوي لما مفيش محتوى من السيرفر */
+  window.cxApplySeed = function () {
+    try {
+      if (grade() !== "sec2" || !window.CX_SEED_SEC2) return;
+      if (Object.keys(CX_CONTENT.subjects || {}).length) return;
+      var sd = window.CX_SEED_SEC2;
+      CX_CONTENT.subjects = sd.subjects || {};
+      CX_CONTENT.days = sd.days || [];
+      CX_CONTENT.videos = sd.videos || [];
+      CX_CONTENT.meta = sd.meta || CX_CONTENT.meta;
+      CX_CONTENT.gradeLabel = sd.gradeLabel || "";
+      window.__cxSeedDone = true;
+      try { if (window.cxPaintNew && !window.__cxSeeding) { window.__cxSeeding = 1; setTimeout(function(){ window.__cxSeeding = 0; try{ window.cxPaintNew(); }catch(e){} }, 0); } } catch (e) {}
+    } catch (e) {}
+  };
+
+  window.cxToggleInst = function (on) {
+    window.__cxHideInst = !!on;
+    try { localStorage.setItem("cx_hide_inst", on ? "1" : "0"); } catch (e) {}
+    if (window.cxPaintNew) window.cxPaintNew();
+  };
+  try { window.__cxHideInst = localStorage.getItem("cx_hide_inst") === "1"; } catch (e) {}
+  function syncToggle() {
+    var cb = $("cx-hide-inst");
+    if (cb) cb.checked = !!window.__cxHideInst;
+  }
+
+  function sub(id) { try { return (CX_CONTENT.subjects || {})[id] || null; } catch (e) { return null; } }
+  function vidsFor(id) {
+    try { return (CX_CONTENT.videos || []).filter(function (v) { return v && v.subject === id; }); } catch (e) { return []; }
+  }
+
+  window.cxSubjectRoute = function (id) {
+    var host = $("view-subject");
+    if (!host) return;
+    if (!window.CX_AUTHED) { location.hash = "#/"; return; }
+    var sb = sub(id);
+    if (!sb) { host.innerHTML = '<div class="wrap-pad"><div class="ab-ask"><p class="small" style="margin:0">المادة دي مش موجودة.</p></div></div>'; return; }
+
+    var ex = sb.exam || {};
+    var list = vidsFor(id);
+    var h = '<div class="wrap-pad">';
+    h += '<div class="vid-head"><button class="btn" onclick="location.hash=\'#/\'">→ رجوع</button>' +
+      '<span class="small">' + esc((CX_CONTENT.gradeLabel || "")) + '</span></div>';
+    h += '<h2 style="font-size:19px;font-weight:800;margin:4px 0 0">' + esc(sb.name || id) + '</h2>';
+    h += '<div class="subj-meta">' + (ex.wd ? ('الامتحان: ' + esc(ex.wd) + '، ' + esc(ex.date)) : 'الموعد لسه') +
+      (ex.time ? (' · <span dir="ltr">' + esc(ex.time) + '</span>') : '') + '</div>';
+    if (sb.note) h += '<div class="subj-note">' + esc(sb.note) + '</div>';
+
+    h += '<h3 class="blk">فيديوهات (' + ar(list.length) + ')</h3>';
+    if (list.length) {
+      h += '<div class="vid-list">';
+      list.forEach(function (v) {
+        h += '<a class="vid-row" href="#/v/' + encodeURIComponent(v.id) + '">' +
+          '<span class="vid-play"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>' +
+          '<span class="vid-t">' + esc(v.title || "فيديو") +
+          (v.channel ? '<span class="vid-ch"> · ' + esc(v.channel) + '</span>' : '') + '</span>' +
+          '<span class="vid-b">' + (((v.questions || []).length) ? (ar((v.questions || []).length) + ' سؤال') : 'بدون أسئلة') + '</span></a>';
+      });
+      h += '</div>';
+      h += '<p class="small" style="margin:8px 2px 0">الفيديوهات دي من قنوات على يوتيوب، مش من الأزهر. ذاكر منها ومعاك كتابك.</p>';
+    } else {
+      h += '<div class="ab-ask"><p class="small" style="margin:0 0 10px">مفيش فيديوهات متسجّلة للمادة دي لسه.</p>';
+      if (sb.query) {
+        h += '<a class="subj-yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' +
+          encodeURIComponent(sb.query + " تانية ثانوي أزهري") + '">' +
+          '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M10 15.5v-7l6 3.5-6 3.5z"/><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' +
+          'دوّر على يوتيوب: ' + esc(sb.query) + '</a>';
+      }
+      h += '</div>';
+    }
+
+    var sheets = {};
+    try { sheets = window.cxSheetsFor ? window.cxSheetsFor(grade()) : {}; } catch (e) {}
+    var sheetId = "";
+    Object.keys(sheets || {}).forEach(function (sid) {
+      var sh = sheets[sid] || {};
+      if (sh.subject === id) sheetId = sid;
+    });
+    if (!sheetId && sheets[id]) sheetId = id;
+    if (sheetId) {
+      h += '<h3 class="blk">ورقة المراجعة</h3><div class="bar"><button class="btn pri" onclick="location.hash=\'#/s/' +
+        encodeURIComponent(sheetId) + '\'">افتح الورقة</button></div>';
+    } else {
+      h += '<h3 class="blk">ورقة المراجعة</h3><p class="small" style="margin:0 2px">الورقة دي لسه محتاجة كتابك — مش بنكتب محتوى من غير المصدر الرسمي.</p>';
+    }
+    h += '</div>';
+    host.innerHTML = h;
+    syncToggle();
+    document.title = (sb.name || "مادة") + " — مراجعة ليلة الامتحان";
+    window.scrollTo(0, 0);
+  };
+
+  /* استدعاء بعد كل رسم للصفحة الرئيسية */
+  var origPaint = window.cxPaintNew;
+  window.addEventListener("load", function () { setTimeout(syncToggle, 300); });
+})();
+
+/* ===================== فيديوهات + أسئلة بعد كل فيديو ===================== */
+(function () {
+  "use strict";
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  function rich(s) { return String(s == null ? "" : s); }
+  function videos() { try { return (CX_CONTENT.videos || []).filter(function (v) { return v && v.id && v.yt; }); } catch (e) { return []; } }
+  function ytId(u) {
+    var s = String(u || "").trim();
+    var m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,20})/);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{6,20}$/.test(s)) return s;
+    return "";
+  }
+  function subName(id) {
+    try { var s = (CX_CONTENT.subjects || {})[id]; return s ? (s.name || id) : id; } catch (e) { return id; }
+  }
+  function sheetName(id) {
+    try { var sh = window.CXStore && CXStore.getSheet(id); return sh ? (sh.title || id) : id; } catch (e) { return id; }
+  }
+  function forSubject(subjectId, sheetId) {
+    return videos().filter(function (v) {
+      if (sheetId && v.sheet === sheetId) return true;
+      if (subjectId && v.subject === subjectId && !v.sheet) return true;
+      return false;
+    });
+  }
+  window.cxVideosFor = forSubject;
+
+  function progKey() {
+    var u = "";
+    try { u = (window.CX_FB && CX_FB.user && CX_FB.user.uid) || ""; } catch (e) {}
+    if (!u) { try { u = JSON.parse(localStorage.getItem("cx_pg_v1") || "{}").phone || "local"; } catch (e) { u = "local"; } }
+    return "cx_vid_v1_" + u;
+  }
+  function progress() {
+    try { return JSON.parse(localStorage.getItem(progKey()) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveProgress(p) {
+    try { localStorage.setItem(progKey(), JSON.stringify(p)); } catch (e) {}
+    try {
+      if (window.CX_FB && CX_FB.user && CX_FB.db) {
+        var patch = {}; patch["videoProgress." + p.__last] = { watched: true, score: p[p.__last].score || 0, total: p[p.__last].total || 0 };
+        CX_FB.db.collection("users").doc(CXF_FBuid()).set(patch, { merge: true }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function CXF_FBuid() { try { return CX_FB.user.uid; } catch (e) { return ""; } }
+
+  /* ---------- قائمة الفيديوهات جوه صفحة الورقة ---------- */
+  window.cxVideoStrip = function (subjectId, sheetId) {
+    var list = forSubject(subjectId, sheetId);
+    if (!list.length) return "";
+    var pr = progress(), h = '<h3 class="blk">فيديوهات (' + ar(list.length) + ')</h3><div class="vid-list">';
+    list.forEach(function (v) {
+      var st = pr[v.id] || {};
+      var badge = st.watched ? (st.total ? ('<span class="vid-b">' + ar(st.score || 0) + '/' + ar(st.total) + '</span>') : '<span class="vid-b">اتشاف</span>') : "";
+      h += '<a class="vid-row" href="#/v/' + encodeURIComponent(v.id) + '">' +
+        '<span class="vid-play"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>' +
+        '<span class="vid-t">' + esc(v.title || "فيديو") + (v.sheet ? '' : ' · ' + esc(subName(v.subject))) + '</span>' + badge + '</a>';
+    });
+    h += '</div>';
+    return h;
+  };
+
+  /* ---------- المشغل + الأسئلة ---------- */
+  var V = { id: "", marks: [], qs: [] };
+
+  window.cxVideoRoute = function (id) {
+    var host = $("view-video");
+    if (!host) return;
+    if (!window.CX_AUTHED) { location.hash = "#/"; return; }
+    var v = null;
+    videos().forEach(function (x) { if (x.id === id) v = x; });
+    if (!v) { host.innerHTML = '<div class="wrap-pad"><div class="ab-ask"><p class="small" style="margin:0">الفيديو ده مش موجود.</p></div></div>'; return; }
+    var yt = ytId(v.yt);
+    V.id = id; V.marks = []; V.qs = (v.questions || []).filter(function (q) { return q && q.q; });
+
+    var pr = progress(); pr[id] = pr[id] || { watched: false, score: 0, total: V.qs.length };
+    pr[id].watched = true; pr.__last = id;
+    saveProgress(pr);
+
+    var h = '<div class="wrap-pad">';
+    h += '<div class="vid-head"><button class="btn" onclick="history.back()">→ رجوع</button>' +
+      '<span class="small">' + esc(subName(v.subject)) + (v.sheet ? " · " + esc(sheetName(v.sheet)) : "") + '</span></div>';
+    h += '<div class="vid-frame"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(yt) +
+      '?rel=0&modestbranding=1" title="' + esc(v.title || "") + '" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
+    h += '<h2 class="vid-title">' + esc(v.title || "") + '</h2>';
+    if (v.channel) h += '<div class="vid-ch" style="margin:-2px 0 10px">' + esc(v.channel) + ' · يوتيوب</div>';
+
+    if (!V.qs.length) {
+      var sbq = "";
+      try { sbq = ((CX_CONTENT.subjects || {})[v.subject] || {}).query || ""; } catch (e) {}
+      h += '<div class="ab-ask"><p class="small" style="margin:0 0 10px">مفيش أسئلة على الفيديو ده لسه. شوف الفيديو الأول، وبعدين امتحن نفسك في الورقة.</p>';
+      if (sbq) {
+        h += '<a class="subj-yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' +
+          encodeURIComponent(sbq + " تانية ثانوي أزهري") + '">دوّر على يوتيوب: ' + esc(sbq) + '</a>';
+      }
+      h += '</div>';
+    } else {
+      h += '<h3 class="blk">أسئلة الفيديو (' + ar(V.qs.length) + ')</h3>';
+      V.qs.forEach(function (q, i) {
+        h += '<div class="ab-item"><div class="ab-q">' + ar(i + 1) + '. ' + rich(q.q) + '</div>' +
+          '<details class="no-print"><summary class="small">الإجابة</summary><div class="ab-a">' + rich(q.a || "") + '</div></details>' +
+          '<div class="bar no-print" style="margin-top:8px"><button class="btn pri" onclick="cxVidMark(' + i + ',true)">عرفتها ✓</button>' +
+          '<button class="btn danger" onclick="cxVidMark(' + i + ',false)">مش عارف ✗</button></div></div>';
+      });
+      h += '<div class="vid-score" id="vid-score"></div>';
+      h += '<div class="bar no-print"><button class="btn pri" onclick="cxVidFinish()">خلّصت الأسئلة</button></div>';
+    }
+    h += '</div>';
+    host.innerHTML = h;
+    window.scrollTo(0, 0);
+  };
+
+  window.cxVidMark = function (i, ok) {
+    V.marks[i] = !!ok;
+    var done = V.marks.filter(function (x) { return typeof x === "boolean"; }).length;
+    var right = V.marks.filter(function (x) { return x === true; }).length;
+    var s = $("vid-score");
+    if (s) s.innerHTML = '<span class="small">جاوبت ' + ar(done) + ' من ' + ar(V.qs.length) + ' · صح ' + ar(right) + '</span>';
+  };
+
+  window.cxVidFinish = function () {
+    var right = V.marks.filter(function (x) { return x === true; }).length;
+    var pr = progress();
+    pr[V.id] = { watched: true, score: right, total: V.qs.length, at: Date.now() };
+    pr.__last = V.id;
+    saveProgress(pr);
+    var pct = V.qs.length ? Math.round(right * 100 / V.qs.length) : 0;
+    var s = $("vid-score");
+    if (s) s.innerHTML = '<div class="vid-done"><b>نتيجتك على الفيديو: ' + ar(right) + ' من ' + ar(V.qs.length) + ' (' + ar(pct) + '٪)</b></div>';
+  };
+})();
+
+
 /* ===================== دخول بالموبايل — بموافقة صاحب التطبيق ===================== */
 (function () {
   "use strict";
@@ -3950,7 +4262,7 @@ document.addEventListener("DOMContentLoaded", function () {
     try{
       ((window.CX_CONTENT&&CX_CONTENT.days)||[]).forEach(function(d){
         (d.slots||[]).forEach(function(sl){
-          if(sl && sl.subject && !idx[sl.subject]) idx[sl.subject]={wd:d.wd,date:d.date,iso:d.iso};
+          if(sl && sl.subject && !idx[sl.subject]) idx[sl.subject]={wd:d.wd,date:d.date,iso:d.iso,time:(sl.time||"")};
         });
       });
     }catch(e){}
@@ -3962,6 +4274,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if(g){ var u=userName(); var gtx=document.getElementById("cx-greet-tx");
       if(gtx) gtx.textContent = u ? ("أهلاً "+u) : "أهلاً"; else g.textContent = u ? ("أهلاً "+u) : "أهلاً"; }
 
+    try{ if (window.cxApplySeed) window.cxApplySeed(); }catch(e){}
     var days=[]; try{ days=(window.CX_CONTENT&&CX_CONTENT.days)||[]; }catch(e){}
     var subs={}; try{ subs=(window.CX_CONTENT&&CX_CONTENT.subjects)||{}; }catch(e){}
     var first=null; days.forEach(function(d){ if(!first && d.iso) first=d; });
@@ -4005,8 +4318,11 @@ document.addEventListener("DOMContentLoaded", function () {
       var list=Object.keys(subs||{}).map(function(id){
         var v=subs[id]||{};
         var ex=idx[id]||null;
-        return {id:id,name:v.name||id,order:(typeof v.order==="number"?v.order:99),wd:ex?ex.wd:"",date:ex?ex.date:""};
+        return {id:id,name:v.name||id,order:(typeof v.order==="number"?v.order:99),wd:ex?ex.wd:"",date:ex?ex.date:"",
+                time:(ex&&ex.time)||((v.exam&&v.exam.time)||""),institute:!!v.institute};
       });
+      var hideInst = !!window.__cxHideInst;
+      if (hideInst) list = list.filter(function(x){ return !x.institute; });
       list.sort(function(a,b){ return (a.order-b.order)||String(a.name).localeCompare(String(b.name),"ar"); });
       grid.textContent="";
       if(cnt) cnt.textContent=String(list.length);
@@ -4021,7 +4337,9 @@ document.addEventListener("DOMContentLoaded", function () {
           var n=document.createElement("div"); n.className="nm"; n.textContent=x.name;
           var d=document.createElement("div"); d.className="dt"; d.textContent=(x.wd? (x.wd+"، "+x.date) : "الموعد لسه");
           c.appendChild(n); c.appendChild(d);
-          c.addEventListener("click",function(){ try{ cxSearch(x.name); }catch(e){} });
+          if (x.time) { var tt=document.createElement("div"); tt.className="dt"; tt.setAttribute("dir","ltr"); tt.style.opacity=".75"; tt.textContent=x.time; c.appendChild(tt); }
+          if (x.institute) { var ib=document.createElement("div"); ib.className="dt"; ib.style.fontSize="11px"; ib.textContent="للمعاهد النموذجية"; c.appendChild(ib); }
+          c.addEventListener("click",function(){ location.hash="#/sub/"+encodeURIComponent(x.id); });
           grid.appendChild(c);
         });
       }

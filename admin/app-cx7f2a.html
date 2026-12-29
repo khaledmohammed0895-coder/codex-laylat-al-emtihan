@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-2000";
+  var BUILD="2026-12-29-2010";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -547,6 +547,30 @@ select option{background:#0c1030;color:#fff}
     </div>
 
     <div id="pane-content" class="hidden">
+      <div class="card" id="ct-videos-card">
+        <h2>فيديوهات وأسئلتها</h2>
+        <p class="small">الفيديو بيتربط بمادة، ويقدر يتربط بورقة كمان. الأسئلة بتظهر للطالب تحت الفيديو، ونتيجته بتتحفظ على حسابه.</p>
+        <div class="bar" style="flex-wrap:wrap;gap:8px">
+          <input id="vd-title" class="in" placeholder="عنوان الفيديو" style="max-width:100%;margin-top:0">
+          <input id="vd-link" class="in" placeholder="رابط يوتيوب (أو معرّف الفيديو)" dir="ltr" style="max-width:100%;margin-top:0">
+          <select id="vd-subject" class="sel" style="max-width:180px;margin:0"></select>
+          <select id="vd-sheet" class="sel" style="max-width:200px;margin:0"><option value="">بدون ورقة</option></select>
+          <button class="btn pri" onclick="cxAddVideo()">أضف فيديو</button>
+        </div>
+        <div id="vd-msg" class="msg"></div>
+        <div id="vd-list"></div>
+        <div style="border-top:1px dashed rgba(255,255,255,.18);margin-top:14px;padding-top:12px">
+          <h3 style="margin:0 0 6px;font-size:15px">أسئلة الفيديو</h3>
+          <div class="bar" style="flex-wrap:wrap;gap:8px">
+            <select id="vd-q-video" class="sel" style="max-width:260px;margin:0"></select>
+            <input id="vd-q" class="in" placeholder="السؤال" style="max-width:100%;margin-top:0">
+            <input id="vd-a" class="in" placeholder="الإجابة" style="max-width:100%;margin-top:0">
+            <button class="btn" onclick="cxAddVideoQ()">أضف السؤال</button>
+          </div>
+          <div id="vd-q-msg" class="msg"></div>
+        </div>
+      </div>
+
       <div class="card">
         <h2>المواد</h2>
         <div class="bar" style="margin-bottom:8px">
@@ -1855,6 +1879,117 @@ function cxFirestoreValue(x){
   var f={}; for(var k in x){ if(Object.prototype.hasOwnProperty.call(x,k)) f[k]=cxFirestoreValue(x[k]); }
   return {mapValue:{fields:f}};
 }
+/* ---------- فيديوهات المحتوى ---------- */
+function cxYtId(u){
+  var s=String(u||"").trim();
+  var m=s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,20})/);
+  if(m) return m[1];
+  if(/^[A-Za-z0-9_-]{6,20}$/.test(s)) return s;
+  return "";
+}
+function cxRenderVideos(data){
+  var g=cxCtGrade();
+  if(!data){
+    if(!FB.db) { cxRenderVideos({videos:[],subjects:{},sheets:{}}); return; }
+    FB.db.collection("content").doc(g).get().then(function(d){ cxRenderVideos((d.exists&&d.data())||{}); })
+      .catch(function(){ cxRenderVideos({videos:[],subjects:{},sheets:{}}); });
+    return;
+  }
+  CX_P.vidData=data;
+  var subs=data.subjects||{}, sheets=data.sheets||{}, vids=(data.videos||[]);
+  var ss=document.getElementById("vd-subject");
+  if(ss){
+    var cur=ss.value;
+    ss.innerHTML='<option value="">اختار المادة</option>';
+    Object.keys(subs).forEach(function(id){
+      var o=document.createElement("option"); o.value=id; o.textContent=subs[id].name||id; ss.appendChild(o);
+    });
+    if(cur) ss.value=cur;
+  }
+  var sh=document.getElementById("vd-sheet");
+  if(sh){
+    var cur2=sh.value;
+    sh.innerHTML='<option value="">بدون ورقة</option>';
+    Object.keys(sheets).forEach(function(id){
+      var o=document.createElement("option"); o.value=id; o.textContent=sheets[id].title||id; sh.appendChild(o);
+    });
+    if(cur2) sh.value=cur2;
+  }
+  var qv=document.getElementById("vd-q-video");
+  if(qv){
+    var cur3=qv.value;
+    qv.innerHTML="";
+    vids.forEach(function(v){
+      var o=document.createElement("option"); o.value=v.id;
+      o.textContent=(v.title||v.id)+" ("+((v.questions||[]).length)+")";
+      qv.appendChild(o);
+    });
+    if(cur3) qv.value=cur3;
+  }
+  var host=document.getElementById("vd-list");
+  if(!host) return;
+  host.textContent="";
+  if(!vids.length){ var p=document.createElement("p"); p.className="small"; p.textContent="مفيش فيديوهات في الصف ده."; host.appendChild(p); return; }
+  vids.forEach(function(v){
+    var c=document.createElement("div"); c.className="reqcard";
+    var top=document.createElement("div"); top.className="req-top";
+    var k=document.createElement("div"); k.className="req-kind"; k.textContent=v.title||v.id;
+    top.appendChild(k); c.appendChild(top);
+    var m1=document.createElement("div"); m1.className="req-meta";
+    m1.textContent="المادة: "+((subs[v.subject]||{}).name||v.subject||"—")+" · الورقة: "+(v.sheet?((sheets[v.sheet]||{}).title||v.sheet):"بدون")+" · أسئلة: "+((v.questions||[]).length);
+    c.appendChild(m1);
+    var m2=document.createElement("div"); m2.className="req-meta"; m2.setAttribute("dir","ltr");
+    m2.textContent="youtu.be/"+cxYtId(v.yt);
+    c.appendChild(m2);
+    var bar=document.createElement("div"); bar.className="bar"; bar.style.marginTop="8px";
+    var del=document.createElement("button"); del.className="btn danger"; del.textContent="حذف";
+    del.onclick=function(){
+      if(!confirm("تحذف الفيديو ده؟")) return;
+      cxEditContent(function(d){ d.videos=(d.videos||[]).filter(function(x){ return x.id!==v.id; }); })
+        .then(function(){ msg("vd-msg","اتحذف ✓","ok"); cxRenderVideos(null); })
+        .catch(function(e){ msg("vd-msg",friendly(e,"write"),"err"); });
+    };
+    bar.appendChild(del); c.appendChild(bar);
+    host.appendChild(c);
+  });
+}
+function cxAddVideo(){
+  var t=(document.getElementById("vd-title").value||"").trim();
+  var link=(document.getElementById("vd-link").value||"").trim();
+  var sub=(document.getElementById("vd-subject")||{}).value||"";
+  var sheet=(document.getElementById("vd-sheet")||{}).value||"";
+  if(!t){ msg("vd-msg","اكتب عنوان الفيديو.","err"); return; }
+  var yt=cxYtId(link);
+  if(!yt){ msg("vd-msg","رابط يوتيوب مش صالح.","err"); return; }
+  if(!sub){ msg("vd-msg","اختار المادة.","err"); return; }
+  msg("vd-msg","بيحفظ…");
+  var id="v"+Date.now().toString(36);
+  cxEditContent(function(d){
+    d.videos=d.videos||[];
+    d.videos.push({id:id, subject:sub, sheet:sheet, yt:yt, title:t, questions:[]});
+  }).then(function(){
+    cxAudit("save_video", t, "youtu.be/"+yt);
+    msg("vd-msg","اتضاف ✓","ok");
+    document.getElementById("vd-title").value=""; document.getElementById("vd-link").value="";
+    cxRenderVideos(null);
+  }).catch(function(e){ msg("vd-msg",friendly(e,"write"),"err"); });
+}
+function cxAddVideoQ(){
+  var vid=(document.getElementById("vd-q-video")||{}).value||"";
+  var q=(document.getElementById("vd-q").value||"").trim();
+  var a=(document.getElementById("vd-a").value||"").trim();
+  if(!vid){ msg("vd-q-msg","اختار الفيديو الأول.","err"); return; }
+  if(!q){ msg("vd-q-msg","اكتب السؤال.","err"); return; }
+  msg("vd-q-msg","بيحفظ…");
+  cxEditContent(function(d){
+    (d.videos||[]).forEach(function(v){ if(v.id===vid){ v.questions=v.questions||[]; v.questions.push({q:q,a:a}); } });
+  }).then(function(){
+    cxAudit("save_video_q", vid, q.slice(0,60));
+    msg("vd-q-msg","اتضاف ✓","ok");
+    document.getElementById("vd-q").value=""; document.getElementById("vd-a").value="";
+    cxRenderVideos(null);
+  }).catch(function(e){ msg("vd-q-msg",friendly(e,"write"),"err"); });
+}
 function cxWriteContent(g,data){
   return FB.user.getIdToken().then(function(tok){
     var mask=Object.keys(data).map(function(k){return "updateMask.fieldPaths="+encodeURIComponent(k);}).join("&");
@@ -3146,7 +3281,7 @@ function cxTab(name){
   });
   document.getElementById("pane-"+name).classList.remove("hidden");
   if(name==="students"){ cxUnseenSet(0); cxWatchStudents(); cxRenderStuLive(); }
-  if(name==="content") cxLoadSubjects();
+  if(name==="content"){ cxLoadSubjects(); if(window.cxRenderVideos) cxRenderVideos(null); }
   if(name==="admins") cxRenderAdmins();
   if(name==="audit") cxRenderAudit();
   if(name==="live"){
