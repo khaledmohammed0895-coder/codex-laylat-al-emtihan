@@ -376,6 +376,15 @@ main.wrap{padding-bottom:96px}
 .subj-note{background:#fdf3dc;color:#7a5410;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.9;margin:0 0 12px}
 .subj-yt{display:inline-flex;align-items:center;gap:8px;background:var(--cx-card);border:1px solid var(--cx-line);border-radius:14px;padding:11px 14px;color:var(--cx-ink);text-decoration:none;font-size:13.5px;font-weight:700;margin:0 0 8px}
 .vid-ch{font-size:11.5px;color:var(--cx-muted);font-weight:600}
+.vq-opts{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.vq-opt{display:flex;align-items:center;gap:9px;text-align:right;background:#fbfaf6;border:1px solid var(--cx-line);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:13.5px;color:var(--cx-ink);cursor:pointer}
+.vq-opt:disabled{cursor:default;opacity:1}
+.vq-opt.ok{background:var(--cx-green-l);border-color:var(--cx-green);color:var(--cx-green-d);font-weight:800}
+.vq-opt.bad{background:#fde8e6;border-color:#e2a49d;color:#8f2c22}
+.vq-l{width:22px;height:22px;border-radius:8px;background:#fff;border:1px solid var(--cx-line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:0 0 auto}
+.vq-ex{margin-top:9px;font-size:12.5px;line-height:1.9;color:var(--cx-muted);background:#f7f5ef;border-radius:12px;padding:10px 12px}
+.vq-right{color:var(--cx-green-d)}
+.vq-wrong{color:#a6342a}
 .vid-list{display:flex;flex-direction:column;gap:8px;margin:0 0 4px}
 .vid-row{display:flex;align-items:center;gap:10px;background:var(--cx-card);border:1px solid var(--cx-line);border-radius:14px;padding:11px 13px;text-decoration:none;color:var(--cx-ink)}
 .vid-play{width:30px;height:30px;border-radius:10px;background:var(--cx-green-l);color:var(--cx-green-d);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
@@ -484,7 +493,6 @@ body.cx-levels #level-picker{display:block}
     <button class="btn" onclick="location.hash='#/settings';cxMenuClose()">الإعدادات</button>
     <button class="btn" id="admin-link" onclick="location.hash='#/admin';cxMenuClose()">لوحة التحكم</button>
     <button class="btn" id="theme-btn" onclick="cxToggleTheme()">ليلي / نهاري</button>
-    <button class="btn hidden" id="cx-dev-link" onclick="cxDevOpen()">لوحة المطوّر</button>
     <button class="btn pri" id="auth-btn" onclick="cxOpenAuth('signin');cxMenuClose()">دخول</button>
     <span id="auth-who" class="auth-who"></span>
   </div>
@@ -911,7 +919,7 @@ var CXStore = (function () {
    محتوى الصفوف — بيتملي من Firestore وقت التشغيل
    ============================================================ */
 CX_CONTENT.gradeSheets = CX_CONTENT.gradeSheets || {};
-window.CX_SEED_SEC2 = {"grade":"sec2","gradeLabel":"تانية ثانوي أزهري — أدبي","subjects":{"fiqh":{"name":"الفقه","order":1,"exam":{"iso":"2026-12-31","wd":"الخميس","date":"31 ديسمبر","time":"9:00 – 10:30"},"query":"فقه","institute":false,"note":""},"arood":{"name":"العروض والقافية","order":2,"exam":{"iso":"2026-12-31","wd":"الخميس","date":"31 ديسمبر","time":"11:00 – 12:30"},"query":"عروض وقافية","institute":false,"note":""},"hadith":{"name":"الحديث","order":3,"exam":{"iso":"2027-01-02","wd":"السبت","date":"2 يناير","time":"9:00 – 10:30"},"query":"حديث","institute":false,"note":""},"psych":{"name":"علم النفس","order":4,"exam":{"iso":"2027-01-02","wd":"السبت","date":"2 يناير","time":"11:00 – 12:30"},"query":"علم نفس","institute":false,"note":""},"quran":{"name":"القرآن الكريم","order":5,"exam":{"iso":"2027-01-03","wd":"الأحد","date":"3 يناير","time":"9:00 – 10:30"},"query":"قرآن كريم","institute":false,"note":""},"sarf":{"name":"الصرف","order":6,"exam":{"iso":"2027-01-03","wd":"الأحد","date":"3 يناير","time":"11:00 – 12:30"},"query":"صرف","institute":false,"note":""},"lang1":{"name":"اللغة الأجنبية (الأولى)","order":7,"exam":{"iso":"2027-01-04","wd":"الاثنين","date":"4 يناير","time":"9:00 – 11:00"},"query":"لغة اجنبية اولى","institute":false,"note":""},"art":{"name":"التربية الفنية","order":8,"exam":{"iso":"2027-01-04","wd":"الاثنين","date":"4 يناير","time":"11:20 – 1:00"},"query":"تربية فنية","institute":false,"note":""},"tafseer":{"name":"التفسير","order":9,"exam":{"iso":"2027-01-05","wd":"الثلاثاء","date":"5 يناير","time":"9:00 – 10:30"},"query":"تفسير","institute":false,"note":""},"history":{"name":"التاريخ","order":10,"exam":{"iso":"2027-01-05","wd":"الثلاثاء","date":"5 يناير","time":"11:00 – 12:30"},"query":"تاريخ","institute":false,"note":""},"nahw":{"name":"النحو","order":11,"exam":{"iso":"2027-01-06","wd":"الأربعاء","date":"6 يناير","time":"9:00 – 10:30"},"query":"نحو","institute":false,"note":""},"tawheed":{"name":"التوحيد","order":12,"exam":{"iso":"2027-01-06","wd":"الأربعاء","date":"6 يناير","time":"11:00 – 12:30"},"query":"توحيد","institute":false,"note":""},"lang2":{"name":"اللغة الأجنبية (الثانية)","order":13,"exam":{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","time":"9:00 – 10:30"},"query":"لغة اجنبية ثانية","institute":false,"note":""},"geo":{"name":"الجغرافيا","order":14,"exam":{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","time":"11:00 – 12:30"},"query":"جغرافيا","institute":false,"note":""},"high":{"name":"المستوى الرفيع","order":15,"exam":{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","time":"1:00 – 3:00"},"query":"مستوى رفيع","institute":true,"note":"خاص بالمعاهد النموذجية والخاصة فقط"},"adab":{"name":"الأدب والنصوص","order":16,"exam":{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","time":"9:00 – 10:30"},"query":"ادب ونصوص","institute":false,"note":""},"insha":{"name":"المطالعة والإنشاء","order":17,"exam":{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","time":"11:00 – 12:30"},"query":"مطالعة وانشاء","institute":false,"note":""},"ict":{"name":"تكنولوجيا المعلومات والاتصالات","order":18,"exam":{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","time":"1:00 – 2:30"},"query":"تكنولوجيا المعلومات","institute":true,"note":"خاص بالمعاهد النموذجية والخاصة فقط"},"balagha":{"name":"البلاغة","order":19,"exam":{"iso":"2027-01-11","wd":"الاثنين","date":"11 يناير","time":"9:00 – 10:30"},"query":"بلاغة","institute":false,"note":""},"logic":{"name":"المنطق القديم","order":20,"exam":{"iso":"2027-01-11","wd":"الاثنين","date":"11 يناير","time":"11:00 – 12:30"},"query":"منطق قديم","institute":false,"note":""}},"days":[{"iso":"2026-12-31","wd":"الخميس","date":"31 ديسمبر","slots":[{"subject":"fiqh","time":"9:00 – 10:30"},{"subject":"arood","time":"11:00 – 12:30"}],"n":1},{"iso":"2027-01-02","wd":"السبت","date":"2 يناير","slots":[{"subject":"hadith","time":"9:00 – 10:30"},{"subject":"psych","time":"11:00 – 12:30"}],"n":2},{"iso":"2027-01-03","wd":"الأحد","date":"3 يناير","slots":[{"subject":"quran","time":"9:00 – 10:30"},{"subject":"sarf","time":"11:00 – 12:30"}],"n":3},{"iso":"2027-01-04","wd":"الاثنين","date":"4 يناير","slots":[{"subject":"lang1","time":"9:00 – 11:00"},{"subject":"art","time":"11:20 – 1:00"}],"n":4},{"iso":"2027-01-05","wd":"الثلاثاء","date":"5 يناير","slots":[{"subject":"tafseer","time":"9:00 – 10:30"},{"subject":"history","time":"11:00 – 12:30"}],"n":5},{"iso":"2027-01-06","wd":"الأربعاء","date":"6 يناير","slots":[{"subject":"nahw","time":"9:00 – 10:30"},{"subject":"tawheed","time":"11:00 – 12:30"}],"n":6},{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","slots":[{"subject":"lang2","time":"9:00 – 10:30"},{"subject":"geo","time":"11:00 – 12:30"},{"subject":"high","time":"1:00 – 3:00"}],"n":7},{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","slots":[{"subject":"adab","time":"9:00 – 10:30"},{"subject":"insha","time":"11:00 – 12:30"},{"subject":"ict","time":"1:00 – 2:30"}],"n":8},{"iso":"2027-01-11","wd":"الاثنين","date":"11 يناير","slots":[{"subject":"balagha","time":"9:00 – 10:30"},{"subject":"logic","time":"11:00 – 12:30"}],"n":9}],"videos":[{"id":"vid01","subject":"fiqh","yt":"oSx5U1_TZbs","title":"المختار من الإقناع - درس 40","channel":"أزهري وأفتخر"},{"id":"vid02","subject":"fiqh","yt":"WEUguzV1JCQ","title":"المختار من الإقناع - درس 41","channel":"أزهري وأفتخر"},{"id":"vid03","subject":"fiqh","yt":"SlI8cIu3tKs","title":"دورة فقه شافعي ثانية ثانوي - ترم أول","channel":"أ/ محمد حفني"},{"id":"vid04","subject":"arood","yt":"SBgbYWe_BqE","title":"دورة العروض والقافية - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid05","subject":"hadith","yt":"DknfgfQasr8","title":"دورة الحديث - ثانية ثانوي ترم أول","channel":"Azharist"},{"id":"vid06","subject":"hadith","yt":"Y28v3QQFcy4","title":"دورة الحديث - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid07","subject":"sarf","yt":"fSrIoRQPnz0","title":"دورة الصرف - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid08","subject":"sarf","yt":"hz2SzK8-eL8","title":"دورة الصرف - ثانية ثانوي ترم أول","channel":"أ/ محمد أبو الخير"},{"id":"vid09","subject":"sarf","yt":"EjQq6F4YTKY","title":"الصرف - تانية ثانوي أزهر ترم أول","channel":"مراجعة ليلة الامتحان"},{"id":"vid10","subject":"tafseer","yt":"Zo89-Nn8iwo","title":"دورة التفسير - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid11","subject":"history","yt":"1vg49pJ4Iig","title":"مراجعة تاريخ تانية ثانوي ترم أول","channel":"مستر أحمد حمدي"},{"id":"vid12","subject":"history","yt":"LGzYETeBKvQ","title":"مراجعة تاريخ تانية ثانوي ترم أول","channel":"مراجعة نهائية"},{"id":"vid13","subject":"nahw","yt":"IjZKELXcQyM","title":"النحو لثانية ثانوي ترم 1","channel":"فرائد لغوية"},{"id":"vid14","subject":"nahw","yt":"PXmaG08gbxs","title":"مراجعة نحو وعربي - تانية ثانوي ترم أول","channel":"مراجعة النحو والعربي"},{"id":"vid15","subject":"tawheed","yt":"Jt59Zk_c14w","title":"دورة التوحيد - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid16","subject":"geo","yt":"oasVtBJZUM8","title":"جغرافيا تانية ثانوي - أزهر","channel":"المراجعة النهائية"},{"id":"vid17","subject":"geo","yt":"3Bg93R4-ea0","title":"جغرافيا تانية ثانوي (للأزهر)","channel":"مراجعة ليلة الامتحان"},{"id":"vid18","subject":"adab","yt":"2_9piptZBkQ","title":"دورة الأدب - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid19","subject":"adab","yt":"lDNRsvfmssw","title":"دورة النصوص - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid20","subject":"insha","yt":"FWLUSRe5Qsw","title":"دورة الإنشاء - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني"},{"id":"vid21","subject":"balagha","yt":"9sj-7moyix4","title":"دورة البلاغة - ثانية ثانوي ترم أول","channel":"Azharist"},{"id":"vid22","subject":"psych","yt":"ntaISGetmlg","title":"الدرس الثالث - علم نفس تانية ثانوي","channel":"شرح علم النفس"},{"id":"vid23","subject":"psych","yt":"8tscH7olf9A","title":"مراجعة نفس واجتماع تانية ثانوي ترم أول","channel":"مراجعة نهائية"}],"meta":{"title":"مراجعة ليلة الامتحان","grade":"تانية ثانوي أزهري — أدبي","year":"٢٠٢٦ / ٢٠٢٧","hijri":"١٤٤٨ هـ","term":"الترم الأول"}};
+window.CX_SEED_SEC2 = {"grade":"sec2","gradeLabel":"تانية ثانوي أزهري — أدبي","subjects":{"fiqh":{"name":"الفقه","order":1,"exam":{"iso":"2026-12-31","wd":"الخميس","date":"31 ديسمبر","time":"9:00 – 10:30"},"query":"فقه","institute":false,"note":""},"arood":{"name":"العروض والقافية","order":2,"exam":{"iso":"2026-12-31","wd":"الخميس","date":"31 ديسمبر","time":"11:00 – 12:30"},"query":"عروض وقافية","institute":false,"note":""},"hadith":{"name":"الحديث","order":3,"exam":{"iso":"2027-01-02","wd":"السبت","date":"2 يناير","time":"9:00 – 10:30"},"query":"حديث","institute":false,"note":""},"psych":{"name":"علم النفس","order":4,"exam":{"iso":"2027-01-02","wd":"السبت","date":"2 يناير","time":"11:00 – 12:30"},"query":"علم نفس","institute":false,"note":""},"quran":{"name":"القرآن الكريم","order":5,"exam":{"iso":"2027-01-03","wd":"الأحد","date":"3 يناير","time":"9:00 – 10:30"},"query":"قرآن كريم","institute":false,"note":""},"sarf":{"name":"الصرف","order":6,"exam":{"iso":"2027-01-03","wd":"الأحد","date":"3 يناير","time":"11:00 – 12:30"},"query":"صرف","institute":false,"note":""},"lang1":{"name":"اللغة الأجنبية (الأولى)","order":7,"exam":{"iso":"2027-01-04","wd":"الاثنين","date":"4 يناير","time":"9:00 – 11:00"},"query":"لغة اجنبية اولى","institute":false,"note":""},"art":{"name":"التربية الفنية","order":8,"exam":{"iso":"2027-01-04","wd":"الاثنين","date":"4 يناير","time":"11:20 – 1:00"},"query":"تربية فنية","institute":false,"note":""},"tafseer":{"name":"التفسير","order":9,"exam":{"iso":"2027-01-05","wd":"الثلاثاء","date":"5 يناير","time":"9:00 – 10:30"},"query":"تفسير","institute":false,"note":""},"history":{"name":"التاريخ","order":10,"exam":{"iso":"2027-01-05","wd":"الثلاثاء","date":"5 يناير","time":"11:00 – 12:30"},"query":"تاريخ","institute":false,"note":""},"nahw":{"name":"النحو","order":11,"exam":{"iso":"2027-01-06","wd":"الأربعاء","date":"6 يناير","time":"9:00 – 10:30"},"query":"نحو","institute":false,"note":""},"tawheed":{"name":"التوحيد","order":12,"exam":{"iso":"2027-01-06","wd":"الأربعاء","date":"6 يناير","time":"11:00 – 12:30"},"query":"توحيد","institute":false,"note":""},"lang2":{"name":"اللغة الأجنبية (الثانية)","order":13,"exam":{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","time":"9:00 – 10:30"},"query":"لغة اجنبية ثانية","institute":false,"note":""},"geo":{"name":"الجغرافيا","order":14,"exam":{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","time":"11:00 – 12:30"},"query":"جغرافيا","institute":false,"note":""},"high":{"name":"المستوى الرفيع","order":15,"exam":{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","time":"1:00 – 3:00"},"query":"مستوى رفيع","institute":true,"note":"خاص بالمعاهد النموذجية والخاصة فقط"},"adab":{"name":"الأدب والنصوص","order":16,"exam":{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","time":"9:00 – 10:30"},"query":"ادب ونصوص","institute":false,"note":""},"insha":{"name":"المطالعة والإنشاء","order":17,"exam":{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","time":"11:00 – 12:30"},"query":"مطالعة وانشاء","institute":false,"note":""},"ict":{"name":"تكنولوجيا المعلومات والاتصالات","order":18,"exam":{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","time":"1:00 – 2:30"},"query":"تكنولوجيا المعلومات","institute":true,"note":"خاص بالمعاهد النموذجية والخاصة فقط"},"balagha":{"name":"البلاغة","order":19,"exam":{"iso":"2027-01-11","wd":"الاثنين","date":"11 يناير","time":"9:00 – 10:30"},"query":"بلاغة","institute":false,"note":""},"logic":{"name":"المنطق القديم","order":20,"exam":{"iso":"2027-01-11","wd":"الاثنين","date":"11 يناير","time":"11:00 – 12:30"},"query":"منطق قديم","institute":false,"note":""}},"days":[{"iso":"2026-12-31","wd":"الخميس","date":"31 ديسمبر","slots":[{"subject":"fiqh","time":"9:00 – 10:30"},{"subject":"arood","time":"11:00 – 12:30"}],"n":1},{"iso":"2027-01-02","wd":"السبت","date":"2 يناير","slots":[{"subject":"hadith","time":"9:00 – 10:30"},{"subject":"psych","time":"11:00 – 12:30"}],"n":2},{"iso":"2027-01-03","wd":"الأحد","date":"3 يناير","slots":[{"subject":"quran","time":"9:00 – 10:30"},{"subject":"sarf","time":"11:00 – 12:30"}],"n":3},{"iso":"2027-01-04","wd":"الاثنين","date":"4 يناير","slots":[{"subject":"lang1","time":"9:00 – 11:00"},{"subject":"art","time":"11:20 – 1:00"}],"n":4},{"iso":"2027-01-05","wd":"الثلاثاء","date":"5 يناير","slots":[{"subject":"tafseer","time":"9:00 – 10:30"},{"subject":"history","time":"11:00 – 12:30"}],"n":5},{"iso":"2027-01-06","wd":"الأربعاء","date":"6 يناير","slots":[{"subject":"nahw","time":"9:00 – 10:30"},{"subject":"tawheed","time":"11:00 – 12:30"}],"n":6},{"iso":"2027-01-09","wd":"السبت","date":"9 يناير","slots":[{"subject":"lang2","time":"9:00 – 10:30"},{"subject":"geo","time":"11:00 – 12:30"},{"subject":"high","time":"1:00 – 3:00"}],"n":7},{"iso":"2027-01-10","wd":"الأحد","date":"10 يناير","slots":[{"subject":"adab","time":"9:00 – 10:30"},{"subject":"insha","time":"11:00 – 12:30"},{"subject":"ict","time":"1:00 – 2:30"}],"n":8},{"iso":"2027-01-11","wd":"الاثنين","date":"11 يناير","slots":[{"subject":"balagha","time":"9:00 – 10:30"},{"subject":"logic","time":"11:00 – 12:30"}],"n":9}],"videos":[{"id":"vid01","subject":"fiqh","yt":"oSx5U1_TZbs","title":"المختار من الإقناع - درس 40","channel":"أزهري وأفتخر","questions":[{"q":"كم عدد فرائض الوضوء عند الشافعية؟","o":["أربعة","خمسة","ستة","سبعة"],"c":2,"ex":"الفرائض ستة: النية، وغسل الوجه، وغسل اليدين، ومسح الرأس، وغسل الرجلين، والترتيب."},{"q":"ما أول ما يجب على المكلف في الصلاة؟","o":["النية","تكبيرة الإحرام","دخول الوقت","الوضوء"],"c":2,"ex":"الطهارة ودخول الوقت شرطان قبل الشروع؛ والنية مقارنة لتكبيرة الإحرام."},{"q":"أقل الصلاة المفروضة عددًا في اليوم والليلة هو:","o":["الفجر ركعتان","المغرب ثلاث","الظهر أربع","العشاء أربع"],"c":0,"ex":"الفجر ركعتان، وهو أقل الفروض عددًا."}]},{"id":"vid02","subject":"fiqh","yt":"WEUguzV1JCQ","title":"المختار من الإقناع - درس 41","channel":"أزهري وأفتخر","questions":[{"q":"من مبطلات الصلاة:","o":["الذكر القليل","الكلام العمد","البكاء من خشية الله","السكوت"],"c":1,"ex":"الكلام العمد يبطل الصلاة، أما الذكر والبكاء من خشية الله فلا يبطلانها."},{"q":"مقدار زكاة الفطر عن كل شخص:","o":["صاع من غالب قوت البلد","مدّ من القمح","درهمان","عشرة أصوع"],"c":0,"ex":"زكاة الفطر صاع من غالب قوت البلد عن كل مسلم صغير أو كبير."},{"q":"من شروط صحة الصلاة:","o":["دخول الوقت","لبس الجديد","أكل قبلها","السفر"],"c":0,"ex":"من شروطها: الطهارة، وستر العورة، ودخول الوقت، واستقبال القبلة."}]},{"id":"vid03","subject":"fiqh","yt":"SlI8cIu3tKs","title":"دورة فقه شافعي ثانية ثانوي - ترم أول","channel":"أ/ محمد حفني","questions":[{"q":"الوضوء يجب قبل:","o":["الصلاة","الأكل","النوم فقط","القراءة"],"c":0,"ex":"الوضوء شرط لصحة الصلاة ومس المصحف، ويُستحب للأكل والنوم."},{"q":"من أركان الحج:","o":["الوقوف بعرفة","زيارة المدينة","الإحرام من البيت","صيام يوم عرفة"],"c":0,"ex":"أركان الحج: الإحرام، والوقوف بعرفة، وطواف الإفاضة، والسعي، والحلق، والترتيب."},{"q":"صلاة الجماعة حكمها عند الشافعية:","o":["سنة","فرض كفاية","مكروهة","واجبة على كل أحد"],"c":1,"ex":"الجماعة فرض كفاية في الصلوات الخمس، وهي أفضل من صلاة الفرد."}]},{"id":"vid04","subject":"arood","yt":"SBgbYWe_BqE","title":"دورة العروض والقافية - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني","questions":[{"q":"«فاعلاتن» من تفاعيل أي بحر؟","o":["الطويل","الرمل","الكامل","الخفيف"],"c":1,"ex":"«فاعلاتن» تفعيلة بحر الرمل، ويتكرر في البيت ثلاث مرات."},{"q":"الشطر الأول من البيت يسمى:","o":["العجز","القافية","الصدر","الروي"],"c":2,"ex":"البيت يقوم على شطرين: الصدر وهو الأول، والعجز وهو الثاني."},{"q":"البيت التام هو ما:","o":["جاء صدره فقط","اجتمع فيه الصدر والعجز","خلا من القافية","كان موزونًا بلا معنى"],"c":1,"ex":"التام ما تم فيه الشطران معًا، ويقابله المجزوء."}]},{"id":"vid05","subject":"hadith","yt":"DknfgfQasr8","title":"دورة الحديث - ثانية ثانوي ترم أول","channel":"Azharist","questions":[{"q":"الحديث الصحيح هو:","o":["ما اتصل سنده بنقل العدل الضابط عن مثله إلى منتهاه","ما انقطع سنده","ما خالف الثقات","ما رواه مجهول"],"c":0,"ex":"الصحيح: اتصال السند، وعدالة الرواة وضبطهم، وعدم الشذوذ والعلة."},{"q":"الحديث الحسن قريب من الصحيح لكن:","o":["سنده منقطع","راويه أقل ضبطًا","لا يرويه إلا واحد","ليس بحجة"],"c":1,"ex":"الحسن ما اتصل سنده لكن راويه خفّ ضبطه عن درجة الصحيح، وهو حجة."},{"q":"سلسلة الرواة التي تصل الحديث إلى النبي ﷺ تسمى:","o":["المتن","السند","الإسناد","العلة"],"c":1,"ex":"السند هو سلسلة الرواة، والمتن هو كلام النبي ﷺ."}]},{"id":"vid06","subject":"hadith","yt":"Y28v3QQFcy4","title":"دورة الحديث - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني","questions":[{"q":"الحديث الضعيف هو:","o":["ما لم يبلغ درجة الحسن","ما رواه عدل ضابط","ما وافق القرآن","ما ثبت بالتواتر"],"c":0,"ex":"الضعيف ما اختل فيه شرط من شروط الصحيح أو الحسن ولم يبلغ الحسن."},{"q":"«المتن» في الحديث هو:","o":["أسماء الرواة","كلام النبي ﷺ الذي يُروى","تاريخ الرواية","مكان الرواية"],"c":1,"ex":"المتن هو نص الحديث نفسه بعد السند."},{"q":"الحديث المتواتر هو ما:","o":["رواه جمع كثير يُستحال تواطؤهم على الكذب","رواه واحد","انقطع سنده","خالف الثقات"],"c":0,"ex":"المتواتر ما رواه جمع كثير عن مثله إلى منتهاه، ويُفيد العلم اليقيني."}]},{"id":"vid07","subject":"sarf","yt":"fSrIoRQPnz0","title":"دورة الصرف - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني","questions":[{"q":"ما وزن الفعل «استخرج»؟","o":["افتعل","استفعل","انفعل","تفعّل"],"c":1,"ex":"«استخرج» على وزن استفعل، وهو من الأوزان الدالة على الطلب."},{"q":"ما وزن الفعل «انكسر»؟","o":["انفعل","افتعل","تفاعل","فاعل"],"c":0,"ex":"«انكسر» على وزن انفعل، ويدل غالبًا على مطاوعة الفعل."},{"q":"اسم الفاعل من «كتب» هو:","o":["كاتب","مكتوب","كتابة","كتبة"],"c":0,"ex":"اسم الفاعل على وزن فاعل: كاتب، واسم المفعول على وزن مفعول: مكتوب."}]},{"id":"vid08","subject":"sarf","yt":"hz2SzK8-eL8","title":"دورة الصرف - ثانية ثانوي ترم أول","channel":"أ/ محمد أبو الخير","questions":[{"q":"المصدر من «ضرب» هو:","o":["ضارب","مضروب","ضرب","يضرب"],"c":2,"ex":"المصدر الثلاثي الأصل وهو هنا «ضرب»."},{"q":"الفعل المبني للمجهول من «كَتَبَ» هو:","o":["كاتب","كُتِبَ","يكتب","كاتِبًا"],"c":1,"ex":"المبني للمجهول يضم أوله ويكسر ما قبل آخره: كُتِبَ."},{"q":"وزن «تعلّم» هو:","o":["تفعّل","تفاعل","افتعل","انفعل"],"c":0,"ex":"«تعلّم» على وزن تفعّل، ويدل على التكلف والمبالغة."}]},{"id":"vid09","subject":"sarf","yt":"EjQq6F4YTKY","title":"الصرف - تانية ثانوي أزهر ترم أول","channel":"مراجعة ليلة الامتحان","questions":[{"q":"اسم المفعول من «علم» هو:","o":["عالم","معلوم","علم","تعليم"],"c":1,"ex":"اسم المفعول على وزن مفعول: معلوم."},{"q":"«يستخرج» فعل:","o":["ماضٍ","مضارع","أمر","مصدر"],"c":1,"ex":"«يستخرج» مضارع، وماضيه استخرج، ومصدره استخراج."},{"q":"وزن «قاتل» هو:","o":["فاعل","مفاعل","تفاعل","فَعّل"],"c":0,"ex":"«قاتل» على وزن فاعل، ويدل على المشاركة."}]},{"id":"vid10","subject":"tafseer","yt":"Zo89-Nn8iwo","title":"دورة التفسير - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني","questions":[{"q":"أول ما نزل من القرآن الكريم هو:","o":["سورة الفاتحة","﴿اقرأ باسم ربك الذي خلق﴾","سورة المدثر","سورة الناس"],"c":1,"ex":"أول ما نزل صدر سورة العلق: ﴿اقرأ باسم ربك الذي خلق﴾."},{"q":"عدد آيات سورة الفاتحة:","o":["خمس آيات","ست آيات","سبع آيات","تسع آيات"],"c":2,"ex":"الفاتحة سبع آيات، وهي أم الكتاب."},{"q":"﴿اهدنا الصراط المستقيم﴾ معناه:","o":["أعطنا المال","وفقنا إلى الطريق الواضح","ارزقنا الصحة","اغفر لنا"],"c":1,"ex":"السؤال هنا طلب الهداية إلى الطريق الواضح الذي لا يضل صاحبه."}]},{"id":"vid11","subject":"history","yt":"1vg49pJ4Iig","title":"مراجعة تاريخ تانية ثانوي ترم أول","channel":"مستر أحمد حمدي","questions":[{"q":"غزوة بدر وقعت في السنة:","o":["الأولى للهجرة","الثانية للهجرة","الخامسة للهجرة","الثامنة للهجرة"],"c":1,"ex":"وقعت بدر الكبرى في رمضان من السنة الثانية للهجرة."},{"q":"فتح مكة كان في السنة:","o":["الثالثة للهجرة","الخامسة للهجرة","الثامنة للهجرة","العاشرة للهجرة"],"c":2,"ex":"فتح مكة في رمضان من السنة الثامنة للهجرة."},{"q":"عاصمة الدولة الأموية هي:","o":["بغداد","دمشق","القاهرة","الكوفة"],"c":1,"ex":"اتخذ الأمويون دمشق عاصمة لهم."}]},{"id":"vid12","subject":"history","yt":"LGzYETeBKvQ","title":"مراجعة تاريخ تانية ثانوي ترم أول","channel":"مراجعة نهائية","questions":[{"q":"معركة حطين قادها:","o":["قطز","صلاح الدين الأيوبي","نور الدين محمود","بيبرس"],"c":1,"ex":"قاد صلاح الدين الأيوبي معركة حطين سنة ٥٨٣هـ وانتصر فيها."},{"q":"عاصمة الدولة العباسية هي:","o":["دمشق","بغداد","سامراء فقط","مكة"],"c":1,"ex":"بناها المنصور واتخذها العباسيون عاصمة."},{"q":"الخلافة العباسية قامت سنة:","o":["١٣٢هـ","٤١هـ","٦٥٦هـ","٩٢٣هـ"],"c":0,"ex":"قامت الدولة العباسية سنة ١٣٢هـ بعد سقوط الأمويين."}]},{"id":"vid13","subject":"nahw","yt":"IjZKELXcQyM","title":"النحو لثانية ثانوي ترم 1","channel":"فرائد لغوية","questions":[{"q":"المبتدأ في الجملة الاسمية:","o":["منصوب","مرفوع","مجرور","مجزوم"],"c":1,"ex":"المبتدأ مرفوع دائمًا، وكذلك الخبر."},{"q":"«كان» وأخواتها:","o":["ترفع الاسم وتنصب الخبر","تنصب الاسم وترفع الخبر","تجزم الاسم والخبر","لا عمل لها"],"c":0,"ex":"كان ترفع المبتدأ ويسمى اسمها، وتنصب الخبر ويسمى خبرها."},{"q":"«إنّ» وأخواتها:","o":["ترفع الاسم وتنصب الخبر","تنصب الاسم وترفع الخبر","ترفع الاسم والخبر","تجزم الفعل"],"c":1,"ex":"إنّ تنصب المبتدأ اسمًا لها وترفع الخبر خبرًا لها."}]},{"id":"vid14","subject":"nahw","yt":"PXmaG08gbxs","title":"مراجعة نحو وعربي - تانية ثانوي ترم أول","channel":"مراجعة النحو والعربي","questions":[{"q":"الفاعل دائمًا:","o":["مرفوع","منصوب","مجرور","ساكن"],"c":0,"ex":"الفاعل مرفوع، وقد يُجرّ لفظًا إذا أُضيف إليه أو دخلت عليه من."},{"q":"المفعول به في «قرأ الطالب الدرسَ»:","o":["الطالب","الدرسَ","قرأ","لا مفعول"],"c":1,"ex":"«الدرسَ» مفعول به منصوب، و«الطالب» فاعل مرفوع."},{"q":"في «جاء الطالبُ»: الطالبُ:","o":["فاعل مرفوع","مفعول به منصوب","مبتدأ مرفوع","خبر"],"c":0,"ex":"«الطالبُ» فاعل مرفوع بالضمة، والفعل «جاء» لازم."}]},{"id":"vid15","subject":"tawheed","yt":"Jt59Zk_c14w","title":"دورة التوحيد - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني","questions":[{"q":"التوحيد هو:","o":["إفراد الله بالعبادة","الإيمان بالملائكة","الاجتهاد في العبادة","كثرة الذكر"],"c":0,"ex":"التوحيد إفراد الله بما يختص به من الربوبية والألوهية والأسماء والصفات."},{"q":"عدد أركان الإيمان:","o":["أربعة","خمسة","ستة","سبعة"],"c":2,"ex":"أركان الإيمان ستة: الله، وملائكته، وكتبه، ورسله، واليوم الآخر، والقدر."},{"q":"الشرك الأكبر هو:","o":["صرف العبادة لغير الله","ترك السنن","الإسراف في المباح","نسيان الذكر"],"c":0,"ex":"صرف شيء من العبادة لغير الله شرك أكبر مخرج من الملة."}]},{"id":"vid16","subject":"geo","yt":"oasVtBJZUM8","title":"جغرافيا تانية ثانوي - أزهر","channel":"المراجعة النهائية","questions":[{"q":"أطول أنهار العالم هو:","o":["الأمازون","النيل","المسيسيبي","اليانغتسي"],"c":1,"ex":"النيل أطول أنهار العالم، ويمر بمصر والسودان."},{"q":"دوائر العرض تفيد في تحديد:","o":["الزمن","المناخ والأقاليم","الليل والنهار بالتوقيت","المسافة الشرقية"],"c":1,"ex":"دوائر العرض تحدد المناخ، وخطوط الطول تحدد الزمن."},{"q":"البحر الأحمر يفصل مصر عن:","o":["ليبيا","السودان","شبه الجزيرة العربية","أوروبا"],"c":2,"ex":"يفصل البحر الأحمر بين مصر والسودان غربًا وشبه الجزيرة العربية شرقًا."}]},{"id":"vid17","subject":"geo","yt":"3Bg93R4-ea0","title":"جغرافيا تانية ثانوي (للأزهر)","channel":"مراجعة ليلة الامتحان","questions":[{"q":"مناخ السواحل المصرية على البحر المتوسط:","o":["صحراوي جاف","متوسطي معتدل","مداري","استوائي"],"c":1,"ex":"الساحل الشمالي مناخه متوسطي: شتاء ممطر معتدل وصيف حار جاف."},{"q":"أعلى قمة في مصر هي:","o":["جبل موسى","جبل كاترين","جبل سيناء","جبل علبة"],"c":1,"ex":"جبل كاترين أعلى قمم مصر، ويقع في جنوب سيناء."},{"q":"خطوط الطول تفيد في تحديد:","o":["الفرق في الزمن","المناخ","الرياح","التضاريس"],"c":0,"ex":"خطوط الطول تُحدد الفرق في الزمن بين الأماكن، ودوائر العرض تُحدد المناخ."}]},{"id":"vid18","subject":"adab","yt":"2_9piptZBkQ","title":"دورة الأدب - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني","questions":[{"q":"المتنبي شاعر من العصر:","o":["الجاهلي","الأموي","العباسي","الحديث"],"c":2,"ex":"المتنبي من شعراء العصر العباسي، واشتهر بالحكمة والفخر."},{"q":"«أمير الشعراء» لقب:","o":["حافظ إبراهيم","أحمد شوقي","البارودي","شوقي ضيف"],"c":1,"ex":"أحمد شوقي لُقّب بأمير الشعراء."},{"q":"رائد مدرسة الإحياء في الشعر العربي الحديث:","o":["محمود سامي البارودي","توفيق الحكيم","طه حسين","نجيب محفوظ"],"c":0,"ex":"البارودي رائد الإحياء، أعاد للشعر قوته وجزالة ألفاظه."}]},{"id":"vid19","subject":"adab","yt":"lDNRsvfmssw","title":"دورة النصوص - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني","questions":[{"q":"المقال فن من فنون:","o":["الشعر","النثر","المسرح","الرواية فقط"],"c":1,"ex":"المقال من فنون النثر، يقوم على فكرة واضحة وأسلوب مترابط."},{"q":"المعلقات قصائد من الشعر:","o":["الجاهلي","الأموي","العباسي","الأندلسي"],"c":0,"ex":"المعلقات من أشهر قصائد الشعر الجاهلي."},{"q":"من أغراض الشعر الجاهلي:","o":["الفخر والهجاء","المسرح","الرواية","المقال"],"c":0,"ex":"من أغراض الشعر الجاهلي: الفخر، والهجاء، والمدح، والرثاء، والغزل."}]},{"id":"vid20","subject":"insha","yt":"FWLUSRe5Qsw","title":"دورة الإنشاء - ثانية ثانوي ترم أول","channel":"أ/ محمد حفني","questions":[{"q":"أجزاء المقال الأساسية هي:","o":["المقدمة والعرض والخاتمة","العنوان فقط","الحوار والسرد","الشعر والنثر"],"c":0,"ex":"المقال يقوم على مقدمة وعرض وخاتمة مترابطة."},{"q":"الفكرة الرئيسة في الموضوع هي:","o":["أول كلمة في المقال","المعنى الجامع الذي تدور حوله الأفكار","الخاتمة","العنوان فقط"],"c":1,"ex":"الفكرة الرئيسة هي المحور الذي تدور حوله بقية الأفكار."},{"q":"من علامات الترقيم التي تُوضع في نهاية الجملة التامة:","o":["الفاصلة","النقطة","علامة الاستفهام","القوسان"],"c":1,"ex":"النقطة تُوضع في نهاية الجملة التامة المعنى."}]},{"id":"vid21","subject":"balagha","yt":"9sj-7moyix4","title":"دورة البلاغة - ثانية ثانوي ترم أول","channel":"Azharist","questions":[{"q":"أركان التشبيه:","o":["اثنان","ثلاثة","أربعة","خمسة"],"c":2,"ex":"أركانه أربعة: المشبه، والمشبه به، وأداة التشبيه، ووجه الشبه."},{"q":"الاستعارة هي تشبيه:","o":["ذُكر طرفاه","حُذف أحد طرفيه","حُذف وجه الشبه","أُضيفت الأداة"],"c":1,"ex":"الاستعارة تشبيه حُذف أحد طرفيه مع نقل المعنى."},{"q":"الكناية لفظ يُطلق ويُراد به:","o":["معناه الحرفي فقط","لازم معناه","ضده","مثل معناه"],"c":1,"ex":"الكناية يُراد بها لازم المعنى لا المعنى نفسه."}]},{"id":"vid22","subject":"psych","yt":"ntaISGetmlg","title":"الدرس الثالث - علم نفس تانية ثانوي","channel":"شرح علم النفس","questions":[{"q":"الانتباه هو:","o":["تركيز الشعور على مثير معين","نسيان المثير","تخزين المعلومات","تفسير المثير"],"c":0,"ex":"الانتباه تركيز الشعور على مثير ما مع إهمال غيره."},{"q":"من مراحل الذاكرة:","o":["التذكر والاسترجاع","الشعور واللاشعور","الدافع والحاجة","الإحساس والحركة"],"c":0,"ex":"الذاكرة تشمل الترميز والتخزين والاسترجاع والتذكر."},{"q":"الدافعية هي:","o":["القوة التي تحرك السلوك وتوجهه","مجموع القدرات","الحالة الصحية","نوع الشخصية"],"c":0,"ex":"الدافعية محرك السلوك وموجهه نحو هدف."}]},{"id":"vid23","subject":"psych","yt":"8tscH7olf9A","title":"مراجعة نفس واجتماع تانية ثانوي ترم أول","channel":"مراجعة نهائية","questions":[{"q":"الإدراك يختلف عن الإحساس لأنه:","o":["تفسير للمثيرات وإعطاؤها معنى","مجرد استقبال","عملية عضلية","نوع من النسيان"],"c":0,"ex":"الإدراك تنظيم وتفسير للمثيرات، أما الإحساس فاستقبالها."},{"q":"من عوامل الانتباه:","o":["شدة المثير وتكراره","طول النص","صعوبة الكلمات","الضجيج"],"c":0,"ex":"من عوامل الانتباه: شدة المثير، وتكراره، والحركة، والميل."},{"q":"النسيان هو:","o":["فقدان القدرة على استرجاع المعلومة","زيادة التركيز","نوع من الإدراك","دافع للتعلم"],"c":0,"ex":"النسيان فقدان مؤقت أو دائم للقدرة على الاسترجاع."}]}],"meta":{"title":"مراجعة ليلة الامتحان","grade":"تانية ثانوي أزهري — أدبي","year":"٢٠٢٦ / ٢٠٢٧","hijri":"١٤٤٨ هـ","term":"الترم الأول"}};
 
 CX_CONTENT.videos = CX_CONTENT.videos || [];
 CX_CONTENT.sheets = CX_CONTENT.gradeSheets[CX_CONFIG.currentGrade] || {};
@@ -3685,19 +3693,24 @@ var CX_FB = {
 /* ===================== باب المطوّر المخفي ===================== */
 (function () {
   "use strict";
-  var taps = [], NEED = 5, WIN = 4000;
+  var taps = [], NEED = 5, WIN = 4000, open = false;
   function adminPath() {
     try { return (CX_CONFIG && CX_CONFIG.adminPath) || "admin/index.html"; } catch (e) { return "admin/index.html"; }
   }
-  function showLink() {
-    var b = document.getElementById("cx-dev-link");
-    if (b) b.classList.remove("hidden");
+  function makeLink() {
+    var box = document.getElementById("cx-menu-box");
+    if (!box || document.getElementById("cx-dev-link")) return;
+    var b = document.createElement("button");
+    b.className = "btn";
+    b.id = "cx-dev-link";
+    b.type = "button";
+    b.textContent = "لوحة المطوّر";
+    b.addEventListener("click", function () {
+      try { if (window.cxMenuClose) window.cxMenuClose(); } catch (e) {}
+      try { window.location.href = adminPath(); } catch (e) {}
+    });
+    box.appendChild(b);
   }
-  window.cxDevOpen = function () {
-    try { window.location.href = adminPath(); } catch (e) {}
-  };
-  function unlocked() { try { return sessionStorage.getItem("cx_dev_door") === "1"; } catch (e) { return false; } }
-
   function arm() {
     var el = document.getElementById("cx-foot-brand");
     if (!el) return;
@@ -3707,14 +3720,14 @@ var CX_FB = {
       taps.push(now);
       if (taps.length >= NEED) {
         taps = [];
-        try { sessionStorage.setItem("cx_dev_door", "1"); } catch (e) {}
-        showLink();
+        open = true;
+        makeLink();
         try { if (window.cxMenu) window.cxMenu(); } catch (e) {}
       }
     });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { arm(); if (unlocked()) showLink(); });
-  else { arm(); if (unlocked()) showLink(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", arm);
+  else arm();
 })();
 
 /* ===================== مواد الصف + فيديوهاتها ===================== */
@@ -3906,7 +3919,8 @@ var CX_FB = {
     videos().forEach(function (x) { if (x.id === id) v = x; });
     if (!v) { host.innerHTML = '<div class="wrap-pad"><div class="ab-ask"><p class="small" style="margin:0">الفيديو ده مش موجود.</p></div></div>'; return; }
     var yt = ytId(v.yt);
-    V.id = id; V.marks = []; V.qs = (v.questions || []).filter(function (q) { return q && q.q; });
+    V.id = id; V.marks = []; V.title = v.title || ""; V.ans = {}; V.done = false;
+    V.qs = (v.questions || []).filter(function (q) { return q && q.q; });
 
     var pr = progress(); pr[id] = pr[id] || { watched: false, score: 0, total: V.qs.length };
     pr[id].watched = true; pr.__last = id;
@@ -3930,39 +3944,93 @@ var CX_FB = {
       }
       h += '</div>';
     } else {
+      V.ans = {}; V.done = false;
       h += '<h3 class="blk">أسئلة الفيديو (' + ar(V.qs.length) + ')</h3>';
+      h += '<p class="small" style="margin:0 2px 10px">اختار إجابة واحدة لكل سؤال. التصحيح والشرح بيظهروا على طول.</p>';
       V.qs.forEach(function (q, i) {
-        h += '<div class="ab-item"><div class="ab-q">' + ar(i + 1) + '. ' + rich(q.q) + '</div>' +
-          '<details class="no-print"><summary class="small">الإجابة</summary><div class="ab-a">' + rich(q.a || "") + '</div></details>' +
-          '<div class="bar no-print" style="margin-top:8px"><button class="btn pri" onclick="cxVidMark(' + i + ',true)">عرفتها ✓</button>' +
-          '<button class="btn danger" onclick="cxVidMark(' + i + ',false)">مش عارف ✗</button></div></div>';
+        h += '<div class="ab-item vq" id="vq' + i + '">';
+        h += '<div class="ab-q">' + ar(i + 1) + '. ' + rich(q.q) + '</div>';
+        h += '<div class="vq-opts">';
+        (q.o || []).forEach(function (op, oi) {
+          h += '<button class="vq-opt" onclick="cxVidPick(' + i + ',' + oi + ')">' +
+            '<span class="vq-l">' + ["أ", "ب", "ج", "د"][oi] + '</span><span class="vq-t">' + rich(op) + '</span></button>';
+        });
+        h += '</div>';
+        h += '<div class="vq-ex hidden" id="vqx' + i + '"></div>';
+        h += '</div>';
       });
-      h += '<div class="vid-score" id="vid-score"></div>';
-      h += '<div class="bar no-print"><button class="btn pri" onclick="cxVidFinish()">خلّصت الأسئلة</button></div>';
+      h += '<div id="vid-score" class="vid-score"></div>';
+      h += '<div id="vid-cert"></div>';
     }
     h += '</div>';
     host.innerHTML = h;
     window.scrollTo(0, 0);
   };
 
-  window.cxVidMark = function (i, ok) {
-    V.marks[i] = !!ok;
-    var done = V.marks.filter(function (x) { return typeof x === "boolean"; }).length;
-    var right = V.marks.filter(function (x) { return x === true; }).length;
-    var s = $("vid-score");
-    if (s) s.innerHTML = '<span class="small">جاوبت ' + ar(done) + ' من ' + ar(V.qs.length) + ' · صح ' + ar(right) + '</span>';
+  window.cxVidPick = function (qi, oi) {
+    if (!V.qs[qi] || V.done) return;
+    if (V.ans[qi] !== undefined) return;
+    var q = V.qs[qi];
+    V.ans[qi] = oi;
+    var box = $("vq" + qi);
+    if (!box) return;
+    var btns = box.querySelectorAll(".vq-opt");
+    Array.prototype.forEach.call(btns, function (b, k) {
+      b.disabled = true;
+      if (k === (typeof q.c === "number" ? q.c : -1)) b.classList.add("ok");
+      else if (k === oi) b.classList.add("bad");
+    });
+    var ex = $("vqx" + qi);
+    if (ex) {
+      ex.classList.remove("hidden");
+      ex.innerHTML = (oi === q.c ? '<b class="vq-right">إجابة صحيحة ✓</b> ' : '<b class="vq-wrong">إجابة غلط ✗</b> ') +
+        (q.ex ? esc(q.ex) : "");
+    }
+    var answered = Object.keys(V.ans).length;
+    var right = 0;
+    Object.keys(V.ans).forEach(function (k) { if (V.ans[k] === V.qs[k].c) right++; });
+    var sc = $("vid-score");
+    if (sc) sc.innerHTML = '<span class="small">جاوبت ' + ar(answered) + ' من ' + ar(V.qs.length) + ' · صح ' + ar(right) + '</span>';
+    if (answered === V.qs.length) window.cxVidFinish();
   };
 
   window.cxVidFinish = function () {
-    var right = V.marks.filter(function (x) { return x === true; }).length;
+    if (V.done) return;
+    V.done = true;
+    var right = 0;
+    V.qs.forEach(function (q, i) { if (V.ans[i] === q.c) right++; });
+    var pct = V.qs.length ? Math.round(right * 100 / V.qs.length) : 0;
     var pr = progress();
     pr[V.id] = { watched: true, score: right, total: V.qs.length, at: Date.now() };
     pr.__last = V.id;
     saveProgress(pr);
-    var pct = V.qs.length ? Math.round(right * 100 / V.qs.length) : 0;
-    var s = $("vid-score");
-    if (s) s.innerHTML = '<div class="vid-done"><b>نتيجتك على الفيديو: ' + ar(right) + ' من ' + ar(V.qs.length) + ' (' + ar(pct) + '٪)</b></div>';
+    var mark = pct >= 90 ? "ممتاز" : pct >= 75 ? "جيد جداً" : pct >= 60 ? "جيد" : "محتاج مراجعة";
+    var nm = "الطالب";
+    try { var d = window.__cxProfile || {}; nm = d.name || d.studentName || nm; } catch (e) {}
+    var today = "";
+    try { today = new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { today = ""; }
+    var el = $("vid-cert");
+    if (el) {
+      el.innerHTML = '<div class="ab-cert" style="margin-top:14px">' +
+        '<div class="t">شهادة إتمام فيديو</div>' +
+        '<div class="n">' + esc(nm) + '</div>' +
+        '<div class="small">' + esc(V.title || "") + '</div>' +
+        '<div class="s">' + ar(pct) + '٪</div>' +
+        '<div class="small">' + ar(right) + ' صح من ' + ar(V.qs.length) + ' · التقدير: ' + esc(mark) + '</div>' +
+        '<div class="m">' + esc(today) + '<br>مراجعة ليلة الامتحان — CODE.X © 2026</div>' +
+        '</div>' +
+        '<div class="bar no-print" style="margin-top:10px"><button class="btn pri" onclick="window.print()">اطبع الشهادة</button>' +
+        '<button class="btn" onclick="cxVidAgain()">جرّب تاني</button></div>';
+    }
+    var sc = $("vid-score");
+    if (sc) sc.innerHTML = '<div class="vid-done"><b>نتيجتك: ' + ar(right) + ' من ' + ar(V.qs.length) + ' (' + ar(pct) + '٪)</b></div>';
   };
+
+  window.cxVidAgain = function () {
+    V.done = false; V.ans = {};
+    if (window.cxVideoRoute) window.cxVideoRoute(V.id);
+  };
+
 })();
 
 
