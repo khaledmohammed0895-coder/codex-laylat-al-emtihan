@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-2340";
+  var BUILD="2026-12-29-2350";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -526,6 +526,17 @@ select option{background:#fff;color:var(--ink)}
 .vq-opt2.ok{background:#e9f6ef;border-color:#bfe3cd;color:#0a5c3e;font-weight:800}
 .vq-warn{font-size:11.5px;color:#8a5a00;background:#fdf3e0;border:1px solid #eedcb6;border-radius:9px;padding:6px 9px;margin-top:6px}
 .vq-ex{font-size:11.5px;color:var(--muted);background:#f7f4ec;border-radius:9px;padding:6px 9px;margin-top:6px;line-height:1.8}
+/* ===== استعادة نسخة احتياطية ===== */
+.bk-card{border:1px solid #eedcb6;background:#fdf8ee;border-radius:16px;padding:14px;margin-top:10px}
+.bk-h{font-size:14px;font-weight:800;color:var(--ink);margin:0 0 8px}
+.bk-line{font-size:12.5px;color:var(--ink2);margin:3px 0;line-height:1.8}
+.bk-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px}
+.bk-table th,.bk-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+.bk-table th{background:#f4efe2;color:var(--ink2);font-weight:700}
+.bk-table td.n{font-variant-numeric:tabular-nums;font-weight:700;color:var(--teal-d)}
+.bk-warn{background:#fdeaea;border:1px solid #eec7c7;color:#a83232;border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.9;margin:8px 0}
+.bk-undo{background:#e9f6ef;border:1px solid #bfe3cd;color:#0a5c3e;border-radius:12px;padding:9px 11px;font-size:12.5px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.st-nm{font-size:11.5px;color:var(--muted);margin-top:2px}
 
 </style>
   <section id="view-login" class="login">
@@ -668,9 +679,10 @@ select option{background:#fff;color:var(--ink)}
           <label class="btn" style="cursor:pointer;margin:0">استعادة من نسخة
             <input type="file" accept="application/json,.json" style="display:none" onchange="cxRestoreContent(this)">
           </label>
-          <span class="small">النسخة بتشمل كل محتوى الصف المختار: المواد والورقات والأيام.</span>
+          <span class="small">النسخة بتشمل كل محتوى الصف المختار: المواد والورقات والأيام والفيديوهات وأسئلتها.</span>
         </div>
         <div id="ct-bk-msg" class="msg"></div>
+        <div id="ct-bk-preview"></div>
         <div class="bar">
           <input id="ct-name" class="in" style="max-width:220px;margin-top:0" placeholder="اسم المادة">
           <input id="ct-id" class="in" style="max-width:180px;margin-top:0" placeholder="المعرّف (إنجليزي)" dir="ltr">
@@ -1391,6 +1403,7 @@ function cxWatchStudents() {
       nowIds[d.id] = 1;
       out.push({
         uid: d.id, email: v.email || "", phone: v.phone || "", grade: v.grade || "", vp: v.videoProgress || {},
+        name: v.name || v.displayName || "",
         verified: !!v.verified, blocked: v.blocked === true,
         sourceLabel: v.sourceLabel || (v.source && v.source.ref ? ("لينك: " + v.source.ref)
           : (v.source && v.source.utm_source ? v.source.utm_source : "مباشر / مش معروف")),
@@ -1464,7 +1477,7 @@ function cxLoadStudents(done){
     snap.forEach(function(d){
       var v=d.data()||{};
       var t=v.createdAt&&v.createdAt.toDate?v.createdAt.toDate():null;
-      out.push({uid:d.id,email:v.email||"",phone:v.phone||"",grade:v.grade||"",vp:v.videoProgress||{},verified:!!v.verified,blocked:v.blocked===true,
+      out.push({uid:d.id,email:v.email||"",phone:v.phone||"",grade:v.grade||"",vp:v.videoProgress||{},name:v.name||v.displayName||"",verified:!!v.verified,blocked:v.blocked===true,
         sourceLabel:v.sourceLabel||(v.source&&v.source.ref?("لينك: "+v.source.ref):(v.source&&v.source.utm_source?v.source.utm_source:"مباشر / مش معروف")),
         when:t?t.toLocaleString("ar-EG-u-nu-latn"):"",
         createdMs:t?t.getTime():0,
@@ -1526,7 +1539,9 @@ function cxRenderStudents(){
   list.forEach(function(st){
     var tr=document.createElement("tr");
     if(st.blocked) tr.className="row-blocked";
-    var c1=document.createElement("td"); c1.className="term"; c1.textContent=st.email||"—"; tr.appendChild(c1);
+    var c1=document.createElement("td"); c1.className="term"; c1.textContent=st.email||"—";
+    if(st.name){ var nmd=document.createElement("div"); nmd.className="st-nm"; nmd.textContent=st.name; c1.appendChild(nmd); }
+    tr.appendChild(c1);
     var c2=document.createElement("td"); c2.dir="ltr";
     if(st.phone){ c2.textContent=st.phone; }
     else { var nb=document.createElement("span"); nb.className="b-blocked"; nb.textContent="ناقص موبايل"; c2.appendChild(nb); }
@@ -1670,24 +1685,38 @@ function cxStudentDetails(st){
   card.appendChild(acts);
 
   var edh=document.createElement("h2");
-  edh.textContent="تعديل السجل";
+  edh.textContent="تعديل بيانات الطالب";
   edh.style.marginTop="14px";
   card.appendChild(edh);
   var row=document.createElement("div");
   row.className="bar";
+  row.style.flexWrap="wrap";
+  row.style.gap="8px";
+  var nl=document.createElement("input");
+  nl.id="ed-name"; nl.className="in"; nl.style.flex="1 1 200px"; nl.style.maxWidth="260px"; nl.style.marginTop="0";
+  nl.placeholder="الاسم"; nl.value=st.name||"";
+  row.appendChild(nl);
+  var ph=document.createElement("input");
+  ph.id="ed-phone"; ph.className="in"; ph.type="tel"; ph.dir="ltr";
+  ph.style.flex="1 1 150px"; ph.style.maxWidth="200px"; ph.style.marginTop="0"; ph.value=st.phone||"";
+  ph.placeholder="الموبايل";
+  row.appendChild(ph);
   var gl=document.createElement("select");
-  gl.id="ed-grade"; gl.className="sel"; gl.style.maxWidth="220px"; gl.style.margin="0";
+  gl.id="ed-grade"; gl.className="sel"; gl.style.flex="1 1 150px"; gl.style.maxWidth="210px"; gl.style.margin="0";
   CX_CONFIG.grades.forEach(function(g){
     var o=document.createElement("option"); o.value=g.id; o.textContent=g.name;
     if(g.id===st.grade) o.selected=true;
     gl.appendChild(o);
   });
   row.appendChild(gl);
-  var ph=document.createElement("input");
-  ph.id="ed-phone"; ph.className="in"; ph.type="tel"; ph.dir="ltr";
-  ph.style.maxWidth="190px"; ph.style.marginTop="0"; ph.value=st.phone||"";
-  ph.placeholder="الموبايل";
-  row.appendChild(ph);
+  var ss=document.createElement("select");
+  ss.id="ed-status"; ss.className="sel"; ss.style.flex="0 1 140px"; ss.style.maxWidth="150px"; ss.style.margin="0";
+  [['ok','شغال'],['blocked','موقوف']].forEach(function(x){
+    var o=document.createElement("option"); o.value=x[0]; o.textContent=x[1];
+    if((st.blocked?'blocked':'ok')===x[0]) o.selected=true;
+    ss.appendChild(o);
+  });
+  row.appendChild(ss);
   card.appendChild(row);
   var bar2=document.createElement("div");
   bar2.className="bar";
@@ -1695,16 +1724,14 @@ function cxStudentDetails(st){
   save.className="btn pri"; save.textContent="حفظ التعديل";
   save.addEventListener("click",function(){ cxSaveStudent(st); });
   bar2.appendChild(save);
-  if(FB.role!=="editor"){
-    var del=document.createElement("button");
-    del.className="btn danger"; del.textContent="حذف السجل";
-    del.addEventListener("click",function(){ cxDeleteStudent(st); });
-    bar2.appendChild(del);
-  }
+  var del=document.createElement("button");
+  del.className="btn danger"; del.textContent="حذف السجل";
+  del.addEventListener("click",function(){ cxDeleteStudent(st); });
+  bar2.appendChild(del);
   card.appendChild(bar2);
   var hint=document.createElement("p");
   hint.className="small";
-  hint.textContent="الحذف بيشيل سجل الطالب من قاعدة البيانات بس؛ حساب الدخول في Firebase Auth بيفضل موجود.";
+  hint.textContent="الحذف بيشيل سجل الطالب من قاعدة البيانات بعد تأكيد بالكتابة؛ حساب الدخول في Firebase Auth بيفضل موجود.";
   card.appendChild(hint);
 
   host.appendChild(card);
@@ -1773,17 +1800,25 @@ function cxSaveQuickGrade(st,g,wrap){
 /* ---------- تعديل وحذف سجل طالب ---------- */
 function cxSaveStudent(st){
   var gs=document.getElementById("ed-grade"), ph=document.getElementById("ed-phone");
-  var g=gs?gs.value:"", p=ph?String(ph.value||"").trim():"";
+  var nm=document.getElementById("ed-name"), ss=document.getElementById("ed-status");
+  var g=gs?gs.value:"", p=ph?String(ph.value||"").trim():"", n=nm?String(nm.value||"").trim():"";
+  var blocked = ss ? (ss.value==="blocked") : !!st.blocked;
   if(!g){ msg("st-msg","اختار الصف الأول.","err"); return; }
-  var changes={};
-  if(g!==st.grade) changes.grade=g;
-  if(p!==String(st.phone||"").trim()) changes.phone=p;
-  if(!Object.keys(changes).length){ msg("st-msg","مفيش حاجة اتغيرت.",""); return; }
-  var q="هتعدّل سجل "+(st.email||st.uid)+":";
-  if(changes.grade) q+="\nالصف: "+gradeName(st.grade)+" ← "+gradeName(changes.grade);
-  if(changes.phone!==undefined) q+="\nالموبايل: "+(st.phone||"مفيش")+" ← "+(changes.phone||"فاضي");
-  q+="\n\nمتأكد؟";
-  if(!confirm(q)) return;
+  if(p && p!==String(st.phone||"").trim() && !/^01[0125][0-9]{8}$/.test(p)){
+    msg("st-msg","رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.","err"); return;
+  }
+  var changes={}, lines=[];
+  if(n!==String(st.name||"")){ changes.name=n; lines.push("الاسم: "+(st.name||"فاضي")+" ← "+(n||"فاضي")); }
+  if(p!==String(st.phone||"").trim()){ changes.phone=p; lines.push("الموبايل: "+(st.phone||"مفيش")+" ← "+(p||"فاضي")); }
+  if(g!==st.grade){ changes.grade=g; lines.push("الصف: "+gradeName(st.grade)+" ← "+gradeName(g)); }
+  if(blocked!==!!st.blocked){
+    changes.blocked=blocked;
+    if(blocked){ changes.blockedAt=cxTS(); changes.blockedBy=(FB.user&&FB.user.email)||""; }
+    else { changes.blockedAt=null; changes.blockedBy=""; }
+    lines.push("الحالة: "+(st.blocked?"موقوف":"شغال")+" ← "+(blocked?"موقوف":"شغال"));
+  }
+  if(!lines.length){ msg("st-msg","مفيش حاجة اتغيرت.",""); return; }
+  if(!confirm("هتعدّل سجل "+(st.email||st.uid)+":\n\n"+lines.join("\n")+"\n\nمتأكد؟")) return;
   msg("st-msg","بيحفظ…");
   FB.db.collection("users").doc(st.uid).set(changes,{merge:true}).then(function(){
     return new Promise(function(res){ cxLoadStudents(function(){res(true);}); });
@@ -1796,8 +1831,14 @@ function cxSaveStudent(st){
 
 function cxDeleteStudent(st){
   if(FB.role!=="owner"){ cxQueueRequest("delete", st); return; }
-  var who=st.email||st.uid;
-  var t=prompt("هتحذف سجل "+who+" نهائيًا من قاعدة البيانات.\nاكتب كلمة: حذف\n\nملحوظة: حساب الدخول نفسه (Firebase Auth) بيفضل موجود.");
+  var who=st.email||st.phone||st.uid;
+  var t=prompt("هتحذف سجل الطالب ده نهائيًا من قاعدة البيانات:\n\n"+
+    (st.name?("الاسم: "+st.name+"\n"):"")+
+    "الحساب: "+who+"\n"+
+    "الصف: "+gradeName(st.grade)+"\n\n"+
+    "درجاته وتقدمه وملاحظاته بتتشال مع السجل، ومش هيقدر يفتح الورق تاني.\n"+
+    "اكتب كلمة: حذف\n\n"+
+    "ملحوظة: حساب الدخول نفسه (Firebase Auth) بيفضل موجود ومش بيتحذف من هنا.");
   if(t===null) return;
   if(String(t).trim()!=="حذف"){ msg("st-msg","ما اتحذفش — كلمة التأكيد مش مطابقة.","err"); return; }
   msg("st-msg","بيحذف…");
@@ -2159,6 +2200,7 @@ function cxLoadSubjects(){
     cxFillSheetSel();
     try{ cxFilesSubjectSel(); }catch(e){}
     try{ cxFilesLoad(); }catch(e){}
+    try{ cxBkRender(); }catch(e){}
   }).catch(function(e){ msg("ct-msg",friendly(e),"err"); });
 }
 function cxRenderSubjects(){
@@ -2784,7 +2826,11 @@ function cxBackupContent(){
   msg("ct-bk-msg","بنجهّز النسخة…");
   FB.db.collection("content").doc(g).get().then(function(d){
     var data=(d.exists&&d.data())||{};
-    var pack={grade:g, exportedAt:new Date().toISOString(), data:data};
+    /* سجل الطلبة بيتحفظ للعلم والإحصاء بس — الاستعادة بترجع المحتوى بس */
+    var students=(FB.students||[]).map(function(s){
+      return {email:s.email||"",phone:s.phone||"",name:s.name||"",grade:s.grade||"",blocked:!!s.blocked,sourceLabel:s.sourceLabel||"",createdMs:s.createdMs||0,loginMs:s.loginMs||0};
+    });
+    var pack={grade:g, exportedAt:new Date().toISOString(), counts:cxBkStats(data), students:students, data:data};
     var blob=new Blob([JSON.stringify(pack,null,1)],{type:"application/json"});
     var url=URL.createObjectURL(blob);
     var a=document.createElement("a");
@@ -2793,12 +2839,122 @@ function cxBackupContent(){
     a.download="content-"+g+"-"+t.getFullYear()+"-"+p2(t.getMonth()+1)+"-"+p2(t.getDate())+".json";
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ URL.revokeObjectURL(url); },1500);
-    msg("ct-bk-msg","اتنزّلت نسخة احتياطية لمحتوى "+gradeName(g)+" ✓","ok");
+    msg("ct-bk-msg","اتنزّلت نسخة احتياطية لمحتوى "+gradeName(g)+" ✓ (فيها "+(students.length?cxAr(students.length)+" سجل طالب":"مفيش سجلات طلبة")+")","ok");
   }).catch(function(e){ msg("ct-bk-msg",friendly(e,"read"),"err"); });
 }
+
+/* ===================== استعادة نسخة احتياطية: معاينة ← تأكيد ← تراجع ===================== */
+var CX_BK={pending:null, busy:false};
+function cxBkStats(d){
+  d=d||{};
+  var qs=0;
+  (d.videos||[]).forEach(function(v){ qs+=((v&&v.questions)||[]).length; });
+  return {
+    subjects:Object.keys(d.subjects||{}).length,
+    sheets:Object.keys(d.sheets||{}).length,
+    days:(d.days||[]).length,
+    videos:(d.videos||[]).length,
+    questions:qs,
+    reviews:(d.reviews||[]).length,
+    files:(d.files||[]).length,
+    students:(d.students||[]).length
+  };
+}
+function cxBkUndoKey(g){ return "cx_bk_undo_"+g; }
+function cxBkUndoPeek(g){
+  try{ var raw=localStorage.getItem(cxBkUndoKey(g)); if(!raw) return null; var o=JSON.parse(raw); return (o&&o.data)?o:null; }catch(e){ return null; }
+}
+function cxBkUndoClear(g){ try{ localStorage.removeItem(cxBkUndoKey(g)); }catch(e){} }
+function cxBkCancel(){
+  CX_BK.pending=null;
+  msg("ct-bk-msg","","");
+  cxBkRender();
+}
+function cxBkRender(){
+  var host=document.getElementById("ct-bk-preview");
+  if(!host) return;
+  var g=cxCtGrade();
+  var p=CX_BK.pending;
+  if(p && p.grade!==g) p=null;
+  if(!p){
+    var snap=cxBkUndoPeek(g);
+    if(!snap){ host.innerHTML=""; return; }
+    var when=snap.at?new Date(+snap.at).toLocaleString("ar-EG-u-nu-latn",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";
+    host.innerHTML='<div class="bk-undo"><div>في استعادة اتعملت'+(when?(" في "+esc(when)):"")+' — تقدر ترجع محتوى الصف زي ما كان قبلها.</div>'+
+      '<button class="btn" onclick="cxBkUndo()">تراجع عن الاستعادة</button></div>';
+    return;
+  }
+  host.innerHTML='<div class="bk-card"><div class="bk-h">مراجعة الاستعادة</div><div id="bk-body"><p class="small">بنقرا الموجود دلوقتي…</p></div></div>';
+  FB.db.collection("content").doc(g).get().then(function(d){
+    var cur=(d.exists&&d.data())||{};
+    var a=cxBkStats(cur), b=cxBkStats(p.data);
+    var when=null;
+    try{ if(p.exportedAt) when=new Date(p.exportedAt); }catch(e){ when=null; }
+    var whenTxt=(when&&!isNaN(when.getTime()))?when.toLocaleString("ar-EG-u-nu-latn",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):"مش مكتوب في الملف";
+    var rows=[["المواد","subjects"],["الورقات","sheets"],["الأيام","days"],["الفيديوهات","videos"],["أسئلة الفيديوهات","questions"],["المراجعات المجدولة","reviews"],["الملفات والمرفقات","files"]];
+    var h='<div class="bk-line">الملف: <b>'+esc(p.name)+'</b> · '+esc(cxBytes(p.size||0))+'</div>';
+    h+='<div class="bk-line">الصف: <b>'+esc(gradeName(g))+'</b> · تاريخ النسخة: <b>'+esc(whenTxt)+'</b></div>';
+    h+='<table class="bk-table"><tr><th>البند</th><th>الموجود دلوقتي</th><th>في النسخة</th></tr>';
+    rows.forEach(function(r){ h+='<tr><td>'+r[0]+'</td><td class="n">'+cxAr(a[r[1]])+'</td><td class="n">'+cxAr(b[r[1]])+'</td></tr>'; });
+    var stuN=(typeof p.students==="number")?p.students:(b.students||0);
+    h+='<tr><td>سجلات طلبة في النسخة</td><td class="n">—</td><td class="n">'+(stuN?cxAr(stuN):"—")+'</td></tr>';
+    h+='</table>';
+    h+='<div class="bk-warn">الاستعادة <strong>بتستبدل محتوى «'+esc(gradeName(g))+'» بالكامل</strong>: المواد والورقات والأيام والفيديوهات وأسئلتها والمراجعات والملفات. أي حاجة اتضافت بعد تاريخ النسخة هتتشال. حسابات الطلبة مش بتتأثر — الاستعادة للمحتوى بس.</div>';
+    h+='<div class="bar"><button class="btn pri" onclick="cxBkApply()">استبدال المحتوى</button><button class="btn" onclick="cxBkCancel()">إلغاء</button></div>';
+    h+='<div class="small" style="margin-top:6px">هيتحفظ نسخة من اللي موجود دلوقتي، ولو حصل غلط هتلاقي زر «تراجع» بعد الاستعادة على طول.</div>';
+    var body=document.getElementById("bk-body");
+    if(body) body.innerHTML=h;
+  }).catch(function(e){
+    var body=document.getElementById("bk-body");
+    if(body) body.innerHTML='<p class="msg err">'+esc(friendly(e,"read"))+'</p>';
+  });
+}
+function cxBkApply(){
+  var p=CX_BK.pending;
+  if(!p||CX_BK.busy) return;
+  if(!FB.isAdmin){ msg("ct-bk-msg","سجّل دخول الأول.","err"); return; }
+  var g=p.grade, data=p.data, name=p.name;
+  if(!confirm("استبدال محتوى «"+gradeName(g)+"» بالنسخة «"+name+"»؟\n\nاللي موجود دلوقتي هيتشال (هيتحفظ نسخة تراجع).")) return;
+  CX_BK.busy=true;
+  msg("ct-bk-msg","بيرجّع النسخة…");
+  FB.db.collection("content").doc(g).get().then(function(d){
+    var cur=(d.exists&&d.data())||{};
+    try{ localStorage.setItem(cxBkUndoKey(g), JSON.stringify({grade:g, at:Date.now(), data:cur})); }catch(e){}
+    var done=false;
+    var guard=setTimeout(function(){
+      if(done) return; done=true; CX_BK.busy=false;
+      msg("ct-bk-msg","الاستعادة واقفة — مفيش رد من السيرفر. جرّب تاني.","err");
+    },20000);
+    data.grade=g;
+    return cxWriteContent(g,data).then(function(){
+      if(done) return; done=true; clearTimeout(guard); CX_BK.busy=false;
+      CX_BK.pending=null;
+      cxAudit("restore_content", gradeName(g), "مواد: "+Object.keys(data.subjects||{}).length+" · ورقات: "+Object.keys(data.sheets||{}).length+" · من: "+name);
+      msg("ct-bk-msg","اترجعت نسخة محتوى "+gradeName(g)+" ✓","ok");
+      cxLoadSubjects(); cxLoadStudents(); cxBkRender();
+    }, function(e){
+      if(done) return; done=true; clearTimeout(guard); CX_BK.busy=false;
+      msg("ct-bk-msg",friendly(e,"write"),"err");
+    });
+  }).catch(function(e){ CX_BK.busy=false; msg("ct-bk-msg",friendly(e,"read"),"err"); });
+}
+function cxBkUndo(){
+  var g=cxCtGrade(), snap=cxBkUndoPeek(g);
+  if(!snap||!snap.data){ msg("ct-bk-msg","مفيش نسخة تراجع محفوظة.","err"); return; }
+  if(!confirm("ترجع محتوى «"+gradeName(g)+"» زي ما كان قبل الاستعادة؟")) return;
+  msg("ct-bk-msg","بيرجّع اللي كان…");
+  var data=snap.data;
+  data.grade=g;
+  cxWriteContent(g,data).then(function(){
+    cxBkUndoClear(g);
+    cxAudit("restore_content", gradeName(g), "تراجع عن استعادة");
+    msg("ct-bk-msg","رجعت النسخة اللي قبل الاستعادة ✓","ok");
+    cxLoadSubjects(); cxLoadStudents(); cxBkRender();
+  }).catch(function(e){ msg("ct-bk-msg",friendly(e,"write"),"err"); });
+}
 function cxRestoreContent(input){
-  var f=input.files&&input.files[0];
-  if(!f||!FB.isAdmin){ input.value=""; return; }
+  var f=input&&input.files&&input.files[0];
+  if(!f||!FB.isAdmin){ if(input) input.value=""; return; }
   var g=cxCtGrade();
   var rd=new FileReader();
   rd.onload=function(){
@@ -2812,34 +2968,13 @@ function cxRestoreContent(input){
       msg("ct-bk-msg","النسخة دي لصف «"+gradeName(fileGrade)+"»، والصف المختار «"+gradeName(g)+"». اختار نفس الصف الأول.","err");
       input.value=""; return;
     }
-    var n=Object.keys(data.sheets||{}).length, subs=Object.keys(data.subjects||{}).length;
-    var say="هتستبدل محتوى «"+gradeName(g)+"» بالنسخة دي: "+n+" ورقة و"+subs+" مادة"+
-      (pack&&pack.exportedAt?(" (نسخة "+String(pack.exportedAt).slice(0,10)+")"):"")+". متأكد؟";
-    if(!confirm(say)){ input.value=""; return; }
-    msg("ct-bk-msg","بيرجّع النسخة…");
-    data.grade=g;
-    var done=false;
-    var guard=setTimeout(function(){
-      if(done) return; done=true;
-      msg("ct-bk-msg","الاستعادة واقفة — مفيش رد من السيرفر. جرّب تاني.","err");
-    },20000);
-    var ok=function(){
-      if(done) return; done=true; clearTimeout(guard);
-      cxAudit("restore_content", gradeName(g), "عدد المواد: "+Object.keys(data.subjects||{}).length);
-      msg("ct-bk-msg","اترجعت نسخة محتوى "+gradeName(g)+" ✓","ok");
-      cxLoadSubjects(); cxLoadStudents();
-    };
-    var bad=function(e){
-      if(done) return; done=true; clearTimeout(guard);
-      msg("ct-bk-msg",friendly(e,"write"),"err");
-    };
-    try{
-      /* نفس مسار الكتابة اللي المحرر بيستخدمه: REST بـupdate mask،
-         لأن الـSDK بيرفض المصفوفات المتداخلة في بلوكات الورق. */
-      cxWriteContent(g,data).then(ok).catch(bad);
-    }catch(e){ bad(e); }
+    CX_BK.pending={grade:g, data:data, name:String(f.name||"backup.json"), size:(f.size||0), exportedAt:(pack&&pack.exportedAt)||"",
+                   students:((pack&&pack.students)||[]).length};
     input.value="";
+    msg("ct-bk-msg","","");
+    cxBkRender();
   };
+  rd.onerror=function(){ msg("ct-bk-msg","مش قادر أقرا الملف.","err"); input.value=""; };
   rd.readAsText(f);
 }
 
