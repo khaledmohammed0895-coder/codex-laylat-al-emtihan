@@ -543,6 +543,9 @@ var CX_CONFIG = {
 window.__cxBlocked = false;
 try { if (localStorage.getItem("cx_blocked_uid")) window.__cxBlocked = true; } catch (e) {}
 
+/* الصف الافتراضي وقت البناء — بيتحفظ قبل ما أي اختيار قديم محفوظ يغيّره */
+var CX_DEFAULT_GRADE = CX_CONFIG.currentGrade;
+
 var CX_CONTENT = {
   meta: { title: "مراجعة ليلة الامتحان", grade: "", year: "", hijri: "", term: "" },
   subjects: {},
@@ -900,6 +903,26 @@ window.cxSheetsFor = function (grade) {
       return wd + " " + ar(d.getDate()) + "/" + ar(d.getMonth() + 1) + " الساعة " + ar(h12) + ":" + ar(mm < 10 ? "0" + mm : mm) + " " + ap;
     } catch (e) { return ""; }
   }
+  var cxLockTimer = null;
+  function scheduleLockRefresh() {
+    try { if (cxLockTimer) { clearTimeout(cxLockTimer); cxLockTimer = null; } } catch (e) {}
+    var sheets = (window.cxSheetsFor ? window.cxSheetsFor(CX_CONFIG.currentGrade) : {}) || {};
+    var next = 0;
+    Object.keys(sheets).forEach(function (k) {
+      var m = relMs(sheets[k]);
+      if (m && m > Date.now() && (!next || m < next)) next = m;
+    });
+    if (!next) return;
+    var ms = (next - Date.now()) + 1200;
+    if (ms < 1000) ms = 1000;
+    if (ms > 2147000000) ms = 2147000000;   /* حد أقصى للتايمر */
+    cxLockTimer = setTimeout(function () {
+      cxLockTimer = null;
+      try { renderHome(); } catch (e) {}
+      try { if (String(location.hash).indexOf("#/s/") === 0) route(); } catch (e) {}
+    }, ms);
+  }
+
   function renderAnnounce() {
     var host = document.getElementById("announce");
     if (!host) return;
@@ -943,6 +966,28 @@ window.cxSheetsFor = function (grade) {
     }
 
     try { renderAnnounce(); } catch (e) {}
+
+    /* مش مسجّل دخول: مفيش جدول ولا ورق — بنقولها صريحة بدل ما نرسم جدول فاضي */
+    if (!window.CX_AUTHED) {
+      ["chip-first", "chip-ready", "countdown"].forEach(function (id) {
+        var c = document.getElementById(id);
+        if (c) c.textContent = "—";
+      });
+      var sr0 = document.getElementById("search-results");
+      if (sr0) sr0.innerHTML = "";
+      elDays.innerHTML = '<div class="sheet" style="text-align:center;padding:34px 22px">' +
+        '<div style="font-size:34px;line-height:1;margin-bottom:10px">🔑</div>' +
+        '<h2 style="margin:0 0 8px">الجدول والورق بعد تسجيل الدخول</h2>' +
+        '<p class="small" style="margin:0 auto 14px;max-width:520px">جدول امتحاناتك وورق المراجعة بيظهروا بعد ما تسجّل دخولك بحسابك. الورق مش متاح من غير حساب.</p>' +
+        '<div class="bar" style="justify-content:center"><button class="btn pri" onclick="cxOpenAuth(\'signin\')">تسجيل الدخول</button></div></div>';
+      var nbz0 = document.getElementById("notes");
+      if (nbz0) nbz0.innerHTML = "";
+      var bs0 = document.querySelector(".brand small");
+      if (bs0) bs0.textContent = "";
+      var sub0 = document.querySelector(".sub");
+      if (sub0) sub0.textContent = "العام الدراسي ١٤٤٨ هـ / ٢٠٢٦ – ٢٠٢٧ م";
+      return;
+    }
 
     var readySheets = (window.cxSheetsFor ? Object.keys(window.cxSheetsFor(CX_CONFIG.currentGrade)) : []);
     var cst = window.__cxContentState || "ok";
@@ -1030,6 +1075,7 @@ window.cxSheetsFor = function (grade) {
     });
     elDays.innerHTML = html;
     try { countdown(); refreshCountdowns(); } catch (e) {}
+    try { scheduleLockRefresh(); } catch (e) {}
 
     var nb = document.getElementById("notes");
     if (nb) {
@@ -1715,13 +1761,15 @@ var CX_FB = {
   /* ---------- واجهة الدخول ---------- */
   function fillGrades() {
     var s = document.getElementById("auth-grade");
+    if (s && s.options.length && CX_DEFAULT_GRADE) { s.value = CX_DEFAULT_GRADE; }
     if (!s || s.options.length) return;
     (CX_CONFIG.grades || []).forEach(function (g) {
       var o = document.createElement("option");
       o.value = g.id; o.textContent = g.name;
-      if (g.id === CX_CONFIG.currentGrade) o.selected = true;
+      if (g.id === (CX_DEFAULT_GRADE || CX_CONFIG.currentGrade)) o.selected = true;
       s.appendChild(o);
     });
+    if (CX_DEFAULT_GRADE) s.value = CX_DEFAULT_GRADE;
   }
 
   function updateAuthUI() {
@@ -2090,7 +2138,7 @@ var CX_FB = {
       (CX_CONFIG.grades || []).forEach(function (g) {
         var o = document.createElement("option");
         o.value = g.id; o.textContent = g.name;
-        if (g.id === CX_CONFIG.currentGrade) o.selected = true;
+        if (g.id === (CX_DEFAULT_GRADE || CX_CONFIG.currentGrade)) o.selected = true;
         s.appendChild(o);
       });
     }
