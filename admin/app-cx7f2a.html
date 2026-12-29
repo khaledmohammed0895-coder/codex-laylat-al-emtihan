@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1942";
+  var BUILD="2026-12-29-1946";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -221,13 +221,14 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   #st-table tr.row-blocked{background:var(--red-l)}
   #ad-list table,#ad-list tbody{display:block;width:100%}
   #ad-list thead{display:none}
-  #ad-list tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"name state" "mail mail" "role act";gap:3px 8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;background:#fff}
+  #ad-list tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"name state" "mail mail" "role role" "seen seen" "act act";gap:3px 8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;background:#fff}
   #ad-list td{display:block;border:0;padding:0;background:transparent!important;text-align:right;white-space:normal}
   #ad-list td:nth-child(1){grid-area:name;font-weight:700;font-size:13px}
   #ad-list td:nth-child(2){grid-area:mail;font-size:11.5px;color:var(--muted);word-break:break-all}
   #ad-list td:nth-child(3){grid-area:role;font-size:11.5px;color:var(--ink2)}
   #ad-list td:nth-child(4){grid-area:state;justify-self:start}
-  #ad-list td:nth-child(5){grid-area:act;justify-self:start}
+  #ad-list td:nth-child(5){grid-area:seen;font-size:11px;color:var(--muted)}
+  #ad-list td:nth-child(6){grid-area:act;justify-self:start}
   #ad-list tr.row-blocked{background:var(--red-l)}
   #au-list table,#au-list tbody{display:block;width:100%}
   #au-list thead{display:none}
@@ -745,11 +746,10 @@ var CX_ACTIONS={block:"إيقاف حساب",unblock:"إرجاع حساب",edit_s
 function cxRoleLabel(r){
   r=String(r||"").trim();
   if(r==="owner") return "مالك";
-  if(r==="editor") return "محرر";
-  return "مالك (افتراضي)";
+  return "أدمن كامل";
 }
 function cxApplyRole(){
-  var owner = FB.role!=="editor";
+  var owner = true;                 /* كل الأدمن بقوا كاملين — الفرق الوحيد هو حماية وثيقة المالك */
   var box=document.getElementById("ad-create-box"); if(box) box.classList.toggle("hidden",!owner);
   var tab=document.getElementById("tab-audit"); if(tab) tab.classList.toggle("hidden",!owner);
   var lv=document.getElementById("tab-live"); if(lv) lv.classList.toggle("hidden",!owner);
@@ -758,7 +758,7 @@ function cxApplyRole(){
   var lob=document.getElementById("tab-logouts"); if(lob) lob.classList.toggle("hidden",!owner);
   var secb=document.getElementById("tab-security"); if(secb) secb.classList.toggle("hidden",!owner);
   var note=document.getElementById("ad-note");
-  if(note) note.textContent = owner ? "" : "أنت محرر: تقدر تشوف الحسابات بس، مش تقدر تضيف أو تحذف أدمن.";
+  if(note) note.textContent = "";
 }
 function gradeName(id){for(var i=0;i<CX_CONFIG.grades.length;i++){if(CX_CONFIG.grades[i].id===id)return CX_CONFIG.grades[i].name;}return id||"—";}
 
@@ -900,7 +900,8 @@ function checkAdmin(){
     if(d.exists && av.status==="suspended"){ cxAdminSuspended(); return; }
     FB.isAdmin=d.exists;
     FB.adminName = d.exists ? (av.username || "") : "";
-    FB.role = d.exists ? (String(av.role||"").trim() || "owner") : "";
+    FB.docRole = d.exists ? (String(av.role||"").trim() || "owner") : "";
+    FB.role = "owner";              /* الصلاحيات: كل الأدمن كاملين */
     cxApplyRole();
     if(d.exists){ showApp(); } else { showLogin(); lgMsg("الحساب ده مش أدمن: مفيش وثيقة في مجموعة admins بالـuid بتاعه.","err"); FB.auth.signOut(); }
   }).catch(function(e){
@@ -1880,9 +1881,9 @@ function cxCreateAdmin(){
   var a2=second.auth();
   a2.createUserWithEmailAndPassword(u+"@"+CX_CONFIG.adminDomain,p).then(function(cred){
     var uid=cred.user.uid;
-    return FB.db.collection("admins").doc(uid).set({username:u,email:u+"@"+CX_CONFIG.adminDomain,role:"editor",createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:FB.user.email})
+    return FB.db.collection("admins").doc(uid).set({username:u,email:u+"@"+CX_CONFIG.adminDomain,role:"admin",createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:FB.user.email})
       .then(function(){ return a2.signOut(); })
-      .then(function(){ cxAudit("add_admin", u, "editor"); msg("ad-msg","اتعمل الحساب ✓ · اسم المستخدم: "+u+" — سلّمه كلمة السر اللي كتبتها.","ok"); cxRenderAdmins(); });
+      .then(function(){ cxAudit("add_admin", u, "admin"); msg("ad-msg","اتعمل الحساب ✓ · اسم المستخدم: "+u+" — سلّمه كلمة السر اللي كتبتها.","ok"); cxRenderAdmins(); });
   }).catch(function(e){ msg("ad-msg",friendly(e),"err"); });
 }
 function cxRenderAdmins(){
@@ -1897,10 +1898,12 @@ function cxRenderAdmins(){
       var empty=document.createElement("p"); empty.className="small";
       empty.textContent="مفيش قراءة للحسابات."; host.appendChild(empty); return;
     }
-    var owner = FB.role==="owner";
+    var owner = true;
+    var pr={};
+    (CX_P.allRows||[]).forEach(function(r){ pr[r.uid]=r; });
     var table=document.createElement("table");
     var thead=document.createElement("thead"), htr=document.createElement("tr");
-    var cols = owner ? ["اسم المستخدم","البريد","الدور","الحالة",""] : ["اسم المستخدم","البريد","الدور","الحالة"];
+    var cols = ["اسم المستخدم","البريد","الدور","الحالة","آخر دخول","الآن",""];
     cols.forEach(function(t){
       var th=document.createElement("th"); th.textContent=t; htr.appendChild(th);
     });
@@ -1922,6 +1925,16 @@ function cxRenderAdmins(){
       st.className=susp?"b-blocked":"b-ok";
       st.textContent=susp?"موقوف":"شغال";
       c5.appendChild(st); tr.appendChild(c5);
+      var pv=pr[v.id]||{};
+      var c6=document.createElement("td"); c6.className="small ad-seen";
+      c6.textContent = pv.loginMs ? ("آخر دخول: "+cxStamp(pv.loginMs)) : "لسه ما دخلش";
+      tr.appendChild(c6);
+      var c7=document.createElement("td"); c7.className="ad-now";
+      var on = (pv.state==="online" && pv.lastMs && (Date.now()-pv.lastMs)<90000);
+      var sp=document.createElement("span");
+      sp.className = on ? "b-ok" : "tag";
+      sp.textContent = on ? "متصل دلوقتي" : "مش متصل";
+      c7.appendChild(sp); tr.appendChild(c7);
       if(owner){
         var c4=document.createElement("td");
         if(role==="owner" || self){
@@ -1951,8 +1964,8 @@ function cxRenderAdmins(){
 }
 
 function cxRemoveAdmin(uid,username,role){
-  if(FB.role!=="owner"){ msg("ad-msg","حذف الأدمن للمالك بس — أنت محرر.","err"); return; }
-  if(String(role||"").trim()==="owner"){ msg("ad-msg","مش هينفع تحذف حساب مالك من هنا.","err"); return; }
+  /* وثيقة المالك محمية: مفيش حذف ولا تغيير دور — لا من غيره ولا منه */
+  if(String(role||"").trim()==="owner"){ msg("ad-msg","حساب المالك محمي — مش بيتحذف ولا دوره بيتغيّر.","err"); return; }
   if(FB.user && uid===FB.user.uid){ msg("ad-msg","مش هينفع تحذف حسابك أنت.","err"); return; }
   if(!confirm("تحذف حساب الأدمن «"+(username||uid)+"» نهائيًا من اللوحة؟\n\nهيتشال من مجموعة admins ومش هيقدر يفتح اللوحة.\nملحوظة: حساب الدخول نفسه (Firebase Auth) بيفضل موجود ومش بيتحذف من هنا.")) return;
   msg("ad-msg","بيحذف…");
@@ -2049,6 +2062,10 @@ setInterval(cxNetPaint,10000);
 var CX_HB_MS=60000, CX_STALE_MS=180000;
 var CX_P={started:false,timer:null,loginId:"",rows:[],stuRows:[],allRows:[],adminIds:{},admLoaded:false,admError:false,admUnsub:null,seeded:false,seen:{},unsub:null,lvTimer:null};
 
+function cxStamp(ms){
+  if(!ms) return "—";
+  try{ return new Date(ms).toLocaleString("ar-EG-u-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}); }catch(e){ return "—"; }
+}
 function cxClock(ms){
   if(!ms) return "—";
   try{ return new Date(ms).toLocaleTimeString("ar-EG-u-nu-latn",{hour:"numeric",minute:"2-digit"}); }catch(e){ return ""; }
@@ -2176,6 +2193,10 @@ function cxLiveStart(){
       });
       CX_P.allRows=rows;
       cxPresSplit();
+      if(FB.tab==="admins"){
+        var nowA=Date.now();
+        if(!CX_P.admPaint||nowA-CX_P.admPaint>5000){ CX_P.admPaint=nowA; cxRenderAdmins(); }
+      }
       var admins=CX_P.rows;
       cxNetOk();
       var me=FB.user?FB.user.uid:"", now=Date.now();
