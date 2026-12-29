@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1628";
+  var BUILD="2026-12-29-1634";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -448,21 +448,59 @@ function cxApplyRole(){
 }
 function gradeName(id){for(var i=0;i<CX_CONFIG.grades.length;i++){if(CX_CONFIG.grades[i].id===id)return CX_CONFIG.grades[i].name;}return id||"—";}
 
-function inject(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.async=true;s.onload=res;s.onerror=function(){rej(new Error("SDK_LOAD_FAILED"));};document.head.appendChild(s);});}
+var __sdkCache={};
+function inject(src){
+  if(__sdkCache[src]) return __sdkCache[src];
+  __sdkCache[src]=new Promise(function(res,rej){
+    var s=document.createElement("script");s.src=src;s.async=true;
+    s.onload=function(){ res(true); };
+    s.onerror=function(){ delete __sdkCache[src]; rej(new Error("SDK_LOAD_FAILED")); };
+    document.head.appendChild(s);
+  });
+  return __sdkCache[src];
+}
 
 document.addEventListener("click", function(){ try { if(cxAC && cxAC.state==="suspended") cxAC.resume(); } catch(e){} }, {passive:true});
 
+/* الـSDK ممكن يوصل بعد جهوزية الصفحة: بنستناه بدل ما نطلع خطأ JS */
+function cxSdkOk(){ try{ return !!(window.firebase && typeof firebase.auth==="function" && typeof firebase.firestore==="function"); }catch(e){ return false; } }
+function cxBootRetry(retry, fail){
+  var t0=Date.now();
+  (function tick(){
+    if(FB.ready && cxSdkOk()){ try{ retry(); }catch(e){} return; }
+    if(!FB.ready && !FB.__booting && (Date.now()-(FB.__lastInit||0))>1200){
+      FB.__lastInit=Date.now();
+      try{ init(); }catch(e){}
+    }
+    if(Date.now()-t0>3000){ try{ fail(); }catch(e){} return; }
+    setTimeout(tick,200);
+  })();
+}
+
 function init(){
+  if(FB.__booting) return Promise.resolve(false);
+  FB.__booting=true;
   return Promise.all([inject(SDK+"firebase-app-compat.js"),inject(SDK+"firebase-auth-compat.js"),inject(SDK+"firebase-firestore-compat.js")])
     .then(function(){
-      if(!window.firebase) throw new Error("SDK_MISSING");
+      return new Promise(function(res){
+        var t0=Date.now();
+        (function tick(){
+          if(cxSdkOk()) return res(true);
+          if(Date.now()-t0>2500) return res(false);
+          setTimeout(tick,150);
+        })();
+      });
+    })
+    .then(function(okSdk){
+      if(!okSdk || !cxSdkOk()) throw new Error("SDK_MISSING");
       if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(CX_CONFIG.firebase);
       FB.auth=firebase.auth(); FB.db=firebase.firestore(); FB.ready=true;
       FB.auth.onAuthStateChanged(function(u){
         FB.user=u||null;
         if(u){ checkAdmin(); } else { showLogin(); }
       });
-    }).catch(function(e){ FB.error=(e&&e.message)||"SDK_ERROR"; showLogin(); lgMsg("مفيش اتصال بالشبكة أو الـSDK ماحمّلش. اتأكد من النت وجرّب تاني.","err"); });
+    }).catch(function(e){ FB.error="SDK"; showLogin(); lgMsg("جاري التحميل… حاول تاني","err"); })
+      .then(function(r){ FB.__booting=false; return r; });
 }
 
 function cxAdminSuspended(){
@@ -564,7 +602,11 @@ function cxLogin(){
   var p=document.getElementById("lg-pass").value||"";
   if(!u||!p){lgMsg("اكتب اسم المستخدم وكلمة السر.","err");return;}
   if(!/^[a-z0-9._-]{3,}$/.test(u)){lgMsg("اسم المستخدم لازم حروف إنجليزية صغيرة أو أرقام (٣ حروف على الأقل).","err");return;}
-  if(!FB.ready){lgMsg(FB.error?("الخدمة مش جاهزة: "+FB.error):"بنجهّز الاتصال… جرّب تاني بعد لحظة.","err");return;}
+  if(!FB.ready || !cxSdkOk()){
+    lgMsg("بنجهّز الاتصال…","");
+    cxBootRetry(function(){ lgMsg("",""); cxLogin(); }, function(){ lgMsg("جاري التحميل… حاول تاني","err"); });
+    return;
+  }
   var btn=document.getElementById("lg-btn"); btn.disabled=true; lgMsg("بيدخل…","");
   var settled=false;
   var guard=setTimeout(function(){
