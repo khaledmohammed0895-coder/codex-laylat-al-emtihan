@@ -309,6 +309,14 @@ body.dark .note{background:#241f14;border-color:#3a3320;color:#e8dcc0}
   .subj .go{font-size:11px}
   .subj .tm{font-size:11px}
 }
+#cx-need-phone{position:fixed;inset:0;z-index:9999;background:rgba(10,32,30,.74);display:flex;align-items:center;justify-content:center;padding:18px}
+#cx-need-phone.hidden{display:none}
+#cx-need-phone .np-card{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#cx-need-phone .np-ico{font-size:34px;line-height:1}
+#cx-need-phone h3{margin:8px 0 6px;font-size:19px;color:#0d3b36}
+#cx-need-phone p{margin:0 0 14px;color:#5a6b68;font-size:13.5px;line-height:1.9}
+#cx-need-phone .in{margin:0 0 10px;text-align:center;font-size:17px;letter-spacing:1px}
+#cx-need-phone .btn{margin-top:2px}
 .exam{max-width:760px;margin:0 auto}
 .exam-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .exam-kicker{font-size:12px;color:var(--teal);font-weight:700}
@@ -965,10 +973,13 @@ window.cxSheetsFor = function (grade) {
       return;
     }
 
+    var chipsBox = document.querySelector(".chips"); if (chipsBox) chipsBox.style.display = "";
+
     try { renderAnnounce(); } catch (e) {}
 
-    /* مش مسجّل دخول: مفيش جدول ولا ورق — بنقولها صريحة بدل ما نرسم جدول فاضي */
+    /* مش مسجّل دخول: كارت الزائر، ومن غير أي محتوى */
     if (!window.CX_AUTHED) {
+      if (window.cxGuestHome) { window.cxGuestHome(); return; }
       ["chip-first", "chip-ready", "countdown"].forEach(function (id) {
         var c = document.getElementById(id);
         if (c) c.textContent = "—";
@@ -1089,6 +1100,28 @@ window.cxSheetsFor = function (grade) {
       }
     }
   }
+
+  /* كارت الزائر: بيتعرض من غير أي محتوى ولا انتظار */
+  window.cxGuestHome = function () {
+    if (window.CX_AUTHED) return;
+    window.__cxContentState = "signedout";
+    ["chip-first", "chip-ready", "countdown"].forEach(function (id) {
+      var c = document.getElementById(id);
+      if (c) c.textContent = "—";
+    });
+    var chips = document.querySelector(".chips"); if (chips) chips.style.display = "none";
+    var sr = document.getElementById("search-results"); if (sr) sr.innerHTML = "";
+    elDays.innerHTML = '<div class="sheet" style="text-align:center;padding:34px 22px">' +
+      '<div style="margin-bottom:10px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0d6e63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg></div>' +
+      '<h2 style="margin:0 0 8px">الجدول والورق بعد تسجيل الدخول</h2>' +
+      '<p class="small" style="margin:0 auto 14px;max-width:520px">جدول امتحاناتك وورق المراجعة بيظهروا بعد ما تسجّل دخولك بحسابك. الورق مش متاح من غير حساب.</p>' +
+      '<div class="bar" style="justify-content:center"><button class="btn pri" onclick="cxOpenAuth(\'signin\')">تسجيل الدخول</button></div></div>';
+    var nb = document.getElementById("notes"); if (nb) nb.innerHTML = "";
+    var bs = document.querySelector(".brand small"); if (bs) bs.textContent = "";
+    var sub = document.querySelector(".sub"); if (sub) sub.textContent = "العام الدراسي ١٤٤٨ هـ / ٢٠٢٦ – ٢٠٢٧ م";
+    var home = document.getElementById("view-home"); if (home) home.classList.remove("hidden");
+    var g = document.getElementById("gated-card"); if (g) g.classList.add("hidden");
+  };
 
   window.cxRenderContentState = function () {
     try { renderHome(); } catch (e) {}
@@ -1308,6 +1341,7 @@ window.cxSheetsFor = function (grade) {
   function gateOn() {
     document.body.classList.add("gated");
     if (window.__cxBlocked) return;
+    try { if (window.cxGuestHome) window.cxGuestHome(); } catch (e) {}
     var m = document.getElementById("auth-modal");
     if (window.cxOpenAuth && m && m.classList.contains("hidden")) window.cxOpenAuth("signin");
   }
@@ -1321,6 +1355,7 @@ window.cxSheetsFor = function (grade) {
 
   function route() {
     var hash = location.hash || "#/";
+    if (window.__cxNeedsPhone) { if (window.cxNeedPhone) window.cxNeedPhone(); return; }
     if (window.__cxBlocked || (window.cxIsBlockedCached && window.cxIsBlockedCached())) {
       window.__cxBlocked = true;
       window.__cxContentState = "blocked";
@@ -1700,8 +1735,10 @@ var CX_FB = {
         CXStore.mergeRemote({ progress: v.progress, notes: v.notes });
         if (v.grade && v.grade !== CX_CONFIG.currentGrade) { CXStore.setLevel(v.grade); }
         if (!v.grade) { window.__cxNeedsGrade = true; }
+        window.__cxNeedsPhone = !v.phone && !CX_FB.isAdmin;   /* الأدمن مش عليه بوابة الموبايل */
         if (window.cxRoute) window.cxRoute();
-        if (!v.grade && window.cxAskGrade) window.cxAskGrade();
+        if (window.__cxNeedsPhone) { if (window.cxNeedPhone) window.cxNeedPhone(); }
+        else { if (window.cxPresStart) window.cxPresStart(); if (!v.grade && window.cxAskGrade) window.cxAskGrade(); }
       }
       return true;
     }).catch(function () { return false; });
@@ -1908,7 +1945,8 @@ var CX_FB = {
 
     if (mode === "signup") {
       if (nm.length < 2) { authMsg("اكتب اسمك.", "err"); return; }
-      if (!/^[0-9+\s-]{8,}$/.test(phone)) { authMsg("رقم الموبايل مطلوب (٨ أرقام على الأقل).", "err"); return; }
+      if (!window.cxPhoneOk(phone)) { authMsg("رقم الموبايل مطلوب — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015.", "err"); return; }
+      phone = window.cxPhoneClean(phone);
       authMsg("بنعمل الحساب…", "");
       CX_FB.auth.createUserWithEmailAndPassword(em, pw).then(function (cred) {
         var u = cred.user;
@@ -2087,12 +2125,15 @@ var CX_FB = {
           lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
       }
-      return ref.update({
-        phone: p.phone || "",
-        grade: g, gradeName: gradeName(g),
+      /* تسجيل الدخول ما بيمسحش بيانات محفوظة: بنكتب بس الحقول اللي فيها قيمة */
+      var upd = {
         notifications: true, lang: "ar",
         lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
+      };
+      if (p.phone) upd.phone = p.phone;
+      if (p.name) upd.name = p.name;
+      if (p.grade) { upd.grade = p.grade; upd.gradeName = gradeName(p.grade); }
+      return ref.update(upd);
     }).then(function () { clearPending(); return true; })
       .catch(function (e) { CX_FB.error = (e && e.code) || "USERS_WRITE_FAILED"; return false; });
   }
@@ -2174,8 +2215,26 @@ var CX_FB = {
 
   function afterGoogle(u) {
     return ensureGoogleProfile(u).then(function (state) {
-      if (state === "new") { showGradePanel(); return; }
-      cxCloseAuth();
+      var check = function () {
+        if (!CX_FB.db || !u) return Promise.resolve(false);
+        var admP = (typeof checkAdmin === "function")
+          ? checkAdmin().catch(function () { return CX_FB.isAdmin; })
+          : Promise.resolve(CX_FB.isAdmin);
+        return admP.then(function () {
+          return CX_FB.db.collection("users").doc(u.uid).get().then(function (d) {
+            var v = d.exists ? (d.data() || {}) : {};
+            window.__cxProfile = v;
+            window.__cxNeedsPhone = !v.phone && !CX_FB.isAdmin;
+            if (!v.grade) window.__cxNeedsGrade = true;
+            return window.__cxNeedsPhone;
+          }).catch(function () { return false; });
+        });
+      };
+      return check().then(function (noPhone) {
+        if (noPhone) { window.cxNeedPhone(); return; }
+        if (state === "new") { showGradePanel(); return; }
+        cxCloseAuth();
+      });
     });
   }
 
@@ -2246,16 +2305,18 @@ var CX_FB = {
     phoneMsg("بنتأكد…", "");
     window.cxPhoneConf.confirm(code).then(function (cred) {
       var u = cred.user;
-      var g = (document.getElementById("auth-grade") || {}).value || CX_CONFIG.currentGrade;
+      var g = (document.getElementById("auth-grade") || {}).value || "";
       var pref = CX_FB.db.collection("users").doc(u.uid);
       return pref.get().then(function (d) {
         if (d.exists) {
-          return pref.update({ phone: u.phoneNumber, grade: g, gradeName: gradeName(g),
-            notifications: true, lang: "ar",
-            lastLoginAt: firebase.firestore.FieldValue.serverTimestamp() });
+          var pu = { phone: u.phoneNumber, notifications: true, lang: "ar",
+            lastLoginAt: firebase.firestore.FieldValue.serverTimestamp() };
+          if (g) { pu.grade = g; pu.gradeName = gradeName(g); }
+          return pref.update(pu);
         }
         return pref.set({
-          phone: u.phoneNumber, email: u.email || "", grade: g, gradeName: gradeName(g),
+          phone: u.phoneNumber, email: u.email || "", grade: g || CX_CONFIG.currentGrade,
+          gradeName: gradeName(g || CX_CONFIG.currentGrade),
           verified: true, notifications: true, lang: "ar",
           source: readSrc() || null, sourceLabel: sourceLabel(readSrc()),
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -2271,6 +2332,7 @@ var CX_FB = {
   };
 
   window.cxSignOut = function () {
+    try { if (window.cxPresStop) window.cxPresStop(); } catch (e) {}
     window.__cxBlockingNow = false;
     window.__cxBlocked = false;
     try { localStorage.removeItem("cx_blocked_uid"); } catch (e) {}
@@ -2897,6 +2959,142 @@ var CX_FB = {
   };
 })();
 
+/* ===================== بوابة رقم الموبايل ===================== */
+window.__cxNeedsPhone = false;
+window.cxPhoneClean = function (v) {
+  var t = String(v == null ? "" : v);
+  t = t.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+  t = t.replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+  t = t.replace(/[^0-9+]/g, "");
+  if (t.indexOf("+20") === 0) t = "0" + t.slice(3);
+  else if (t.indexOf("0020") === 0) t = "0" + t.slice(4);
+  else if (t.indexOf("20") === 0 && t.length === 12) t = "0" + t.slice(2);
+  return t;
+};
+window.cxPhoneOk = function (v) { return /^01[0125][0-9]{8}$/.test(window.cxPhoneClean(v)); };
+function npMsg(t, cls) {
+  var e = document.getElementById("np-msg");
+  if (e) { e.textContent = t || ""; e.className = "auth-msg " + (cls || ""); }
+}
+window.cxNeedPhone = function () {
+  if (window.CX_FB && CX_FB.isAdmin) { window.__cxNeedsPhone = false; return; }
+  window.__cxNeedsPhone = true;
+  var d = document.getElementById("cx-need-phone");
+  if (!d) return;
+  d.classList.remove("hidden");
+  var i = document.getElementById("np-phone");
+  if (i) {
+    if (!i.value) { var pr = window.__cxProfile || {}; if (pr.phone) i.value = pr.phone; }
+    try { i.focus(); } catch (e) {}
+  }
+  if (window.cxPresStop) { try { window.cxPresStop(); } catch (e) {} }
+};
+window.cxSavePhone = function () {
+  var inp = document.getElementById("np-phone");
+  var v = window.cxPhoneClean((inp || {}).value || "");
+  if (!window.cxPhoneOk(v)) { npMsg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015.", "err"); return; }
+  if (!CX_FB.db || !CX_FB.user) { npMsg("مفيش اتصال — جرّب تاني.", "err"); return; }
+  npMsg("بنحفظ…", "");
+  var ref = CX_FB.db.collection("users").doc(CX_FB.user.uid);
+  var done = function () {
+    window.__cxNeedsPhone = false;
+    var pr = window.__cxProfile || {}; pr.phone = v; window.__cxProfile = pr;
+    var d = document.getElementById("cx-need-phone"); if (d) d.classList.add("hidden");
+    npMsg("", "");
+    if (window.cxPresStart) window.cxPresStart();
+    if (window.__cxNeedsGrade && window.cxAskGrade) { window.cxAskGrade(); return; }
+    if (window.cxRoute) window.cxRoute();
+  };
+  ref.update({ phone: v }).then(done).catch(function (e) {
+    var c = (e && e.code) || "";
+    if (c.indexOf("not-found") !== -1) {
+      ref.set({ phone: v }, { merge: true }).then(done).catch(function (e2) {
+        npMsg("مش قادر أحفظ الرقم — " + ((e2 && e2.code) || "خطأ"), "err");
+      });
+      return;
+    }
+    npMsg("مش قادر أحفظ الرقم — " + (c || "خطأ"), "err");
+  });
+};
+
+/* ===================== حضور الطالب (presence/{uid}) ===================== */
+var CX_PRES = { on: false, timer: null, lastWrite: 0, sig: "" };
+function cxPresDoing() {
+  var h = location.hash || "#/";
+  if (h.indexOf("#/exam/") === 0) return { doing: "exam", sheetId: decodeURIComponent(h.slice(7)) };
+  if (h.indexOf("#/s/") === 0) return { doing: "sheet", sheetId: decodeURIComponent(h.slice(4)) };
+  return { doing: "browsing", sheetId: "" };
+}
+window.cxPresDoing = cxPresDoing;
+function cxPresWrite(force) {
+  if (!CX_PRES.on || !CX_FB.db || !CX_FB.user) return Promise.resolve();
+  if (document.visibilityState !== "visible" && !force) return Promise.resolve();
+  var now = Date.now();
+  var pr = window.__cxProfile || {}, d = cxPresDoing();
+  var sh = null;
+  try { if (d.sheetId && window.CXStore && CXStore.getSheet) sh = CXStore.getSheet(d.sheetId); } catch (e) {}
+  var stitle = (sh && (sh.title || sh.name)) || "";
+  var sig = d.doing + "|" + d.sheetId;
+  var changed = (sig !== CX_PRES.sig);
+  if (!force && !changed && (now - CX_PRES.lastWrite) < 5000) return Promise.resolve();
+  CX_PRES.lastWrite = now;
+  CX_PRES.sig = sig;
+  try {
+    return CX_FB.db.collection("presence").doc(CX_FB.user.uid).set({
+      uid: CX_FB.user.uid, kind: "student",
+      name: pr.name || CX_FB.user.displayName || "",
+      email: CX_FB.user.email || "",
+      grade: pr.grade || CX_CONFIG.currentGrade || "",
+      doing: d.doing, sheetId: d.sheetId, sheetTitle: stitle, state: "online",
+      lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).catch(function () {});
+  } catch (e) { return Promise.resolve(); }
+}
+function cxPresTimer() {
+  if (CX_PRES.timer) clearInterval(CX_PRES.timer);
+  CX_PRES.timer = setInterval(function () { if (document.visibilityState === "visible") cxPresWrite(); }, 60000);
+}
+window.cxPresStart = function () {
+  if (CX_PRES.on || window.__cxNeedsPhone) return;
+  if (!CX_FB.db || !CX_FB.user) return;
+  CX_PRES.on = true;
+  cxPresWrite(true);
+  cxPresTimer();
+};
+window.cxPresStop = function () {
+  if (!CX_PRES.on) return Promise.resolve();
+  CX_PRES.on = false;
+  if (CX_PRES.timer) { clearInterval(CX_PRES.timer); CX_PRES.timer = null; }
+  try {
+    return CX_FB.db.collection("presence").doc(CX_FB.user.uid)
+      .set({ state: "offline", lastSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+      .catch(function () {});
+  } catch (e) { return Promise.resolve(); }
+};
+document.addEventListener("visibilitychange", function () {
+  if (!CX_PRES.on) return;
+  if (document.visibilityState === "visible") { cxPresWrite(true); cxPresTimer(); }
+  else if (CX_PRES.timer) { clearInterval(CX_PRES.timer); CX_PRES.timer = null; }
+});
+window.addEventListener("hashchange", function () { if (CX_PRES.on) cxPresWrite(); });
+window.addEventListener("online", function () { if (CX_PRES.on) cxPresWrite(true); });
+/* الزائر: الكارت يترسم من أول لحظة، حتى لو Firebase نفسه ما اتحمّلش */
+setTimeout(function () { try { if (window.cxGuestHome) window.cxGuestHome(); } catch (e) {} }, 600);
+document.addEventListener("DOMContentLoaded", function () {
+  try { if (!window.CX_AUTHED) window.cxGuestHome(); } catch (e) {}
+});
+
 </script>
+<div id="cx-need-phone" class="hidden" dir="rtl">
+  <div class="np-card">
+    <div class="np-ico"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0d6e63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div>
+    <h3>محتاجين رقم موبايلك</h3>
+    <p>عشان نقدر نوصلك ونساعدك لو حصلت مشكلة، اكتب رقم الموبايل بتاعك (١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015). الحساب مش هيفتح غير لما الرقم يتسجل.</p>
+    <input id="np-phone" class="in" type="tel" inputmode="tel" dir="ltr" maxlength="16" placeholder="01xxxxxxxxx" autocomplete="tel">
+    <button class="btn pri wide" onclick="cxSavePhone()">حفظ وكمّل</button>
+    <div id="np-msg" class="auth-msg"></div>
+    <button class="btn" style="margin-top:10px" onclick="cxSignOut()">خروج</button>
+  </div>
+</div>
 </body>
 </html>
