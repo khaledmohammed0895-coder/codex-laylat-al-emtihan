@@ -484,6 +484,7 @@ body.cx-levels #level-picker{display:block}
     <button class="btn" onclick="location.hash='#/settings';cxMenuClose()">الإعدادات</button>
     <button class="btn" id="admin-link" onclick="location.hash='#/admin';cxMenuClose()">لوحة التحكم</button>
     <button class="btn" id="theme-btn" onclick="cxToggleTheme()">ليلي / نهاري</button>
+    <button class="btn hidden" id="cx-dev-link" onclick="cxDevOpen()">لوحة المطوّر</button>
     <button class="btn pri" id="auth-btn" onclick="cxOpenAuth('signin');cxMenuClose()">دخول</button>
     <span id="auth-who" class="auth-who"></span>
   </div>
@@ -530,7 +531,7 @@ body.cx-levels #level-picker{display:block}
       <div class="small" style="margin-bottom:12px">هنبلغك أول ما ينزل. تقدر تغيّر صفك من هنا.</div>
       <button class="btn pri" onclick="cxGradeSwitch()">غيّر الصف</button>
     </div>
-    <div class="cx-foot">تصميم&amp;تطوير eng.khaled Mohammed<br>CODE.X©2026</div>
+    <div class="cx-foot" id="cx-foot-brand">تصميم&amp;تطوير eng.khaled Mohammed<br>CODE.X©2026</div>
    </div>
    <div class="cx-pane hidden" data-pane="exams">
     <div class="sect">
@@ -3680,6 +3681,41 @@ var CX_FB = {
   };
 })();
 
+
+/* ===================== باب المطوّر المخفي ===================== */
+(function () {
+  "use strict";
+  var taps = [], NEED = 5, WIN = 4000;
+  function adminPath() {
+    try { return (CX_CONFIG && CX_CONFIG.adminPath) || "admin/index.html"; } catch (e) { return "admin/index.html"; }
+  }
+  function showLink() {
+    var b = document.getElementById("cx-dev-link");
+    if (b) b.classList.remove("hidden");
+  }
+  window.cxDevOpen = function () {
+    try { window.location.href = adminPath(); } catch (e) {}
+  };
+  function unlocked() { try { return sessionStorage.getItem("cx_dev_door") === "1"; } catch (e) { return false; } }
+
+  function arm() {
+    var el = document.getElementById("cx-foot-brand");
+    if (!el) return;
+    el.addEventListener("click", function () {
+      var now = Date.now();
+      taps = taps.filter(function (t) { return now - t < WIN; });
+      taps.push(now);
+      if (taps.length >= NEED) {
+        taps = [];
+        try { sessionStorage.setItem("cx_dev_door", "1"); } catch (e) {}
+        showLink();
+        try { if (window.cxMenu) window.cxMenu(); } catch (e) {}
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { arm(); if (unlocked()) showLink(); });
+  else { arm(); if (unlocked()) showLink(); }
+})();
 
 /* ===================== مواد الصف + فيديوهاتها ===================== */
 (function () {
