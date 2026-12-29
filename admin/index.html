@@ -594,16 +594,12 @@ function cxRenderStudents(){
     c4.appendChild(badge); tr.appendChild(c4);
     var c5=document.createElement("td"); c5.className="small"; c5.textContent=st.sourceLabel||"—"; tr.appendChild(c5);
     var c6=document.createElement("td"); c6.className="small";
-    if(st.createdMs){ c6.textContent=cxFull(st.createdMs); }
-    else{
-      c6.textContent="مش مسجل";
-      var uids=document.createElement("div"); uids.className="small"; uids.style.opacity=".7"; uids.textContent=st.uid; c6.appendChild(uids);
-    }
+    c6.textContent=st.createdMs?cxFull(st.createdMs):"مش مسجل";
     tr.appendChild(c6);
     var c6b=document.createElement("td"); c6b.className="small";
     c6b.textContent=st.loginMs?cxFull(st.loginMs):"مش مسجل";
     if(st.loginMs && (Date.now()-st.loginMs) < 86400000){
-      var tg=document.createElement("span"); tg.className="tag"; tg.style.marginInlineStart="6px"; tg.textContent="داخل النهاردة";
+      var tg=document.createElement("div"); tg.className="tag"; tg.style.marginTop="4px"; tg.style.display="inline-block"; tg.textContent="داخل النهاردة";
       c6b.appendChild(tg);
     }
     tr.appendChild(c6b);
@@ -695,10 +691,21 @@ function cxStudentDetails(st){
     tr.appendChild(a); tr.appendChild(b); t.appendChild(tr);
   });
   card.appendChild(t);
+  var acts=document.createElement("div");
+  acts.className="bar";
+  var blk=document.createElement("button");
+  blk.className=st.blocked?"btn okbtn":"btn danger";
+  blk.textContent=st.blocked?"إلغاء الإيقاف":"إيقاف الحساب";
+  blk.addEventListener("click",function(){
+    host.textContent="";
+    cxToggleBlock(st.uid, st.email||"", !st.blocked);
+  });
+  acts.appendChild(blk);
   var close=document.createElement("button");
-  close.className="btn"; close.textContent="قفل"; close.style.marginTop="8px";
+  close.className="btn"; close.textContent="قفل";
   close.addEventListener("click",function(){ host.textContent=""; });
-  card.appendChild(close);
+  acts.appendChild(close);
+  card.appendChild(acts);
   host.appendChild(card);
 }
 
@@ -880,10 +887,26 @@ function cxRestoreContent(input){
       (pack&&pack.exportedAt?(" (نسخة "+String(pack.exportedAt).slice(0,10)+")"):"")+". متأكد؟";
     if(!confirm(say)){ input.value=""; return; }
     msg("ct-bk-msg","بيرجّع النسخة…");
-    FB.db.collection("content").doc(g).set(data).then(function(){
+    data.grade=g;
+    var done=false;
+    var guard=setTimeout(function(){
+      if(done) return; done=true;
+      msg("ct-bk-msg","الاستعادة واقفة — مفيش رد من السيرفر. جرّب تاني.","err");
+    },20000);
+    var ok=function(){
+      if(done) return; done=true; clearTimeout(guard);
       msg("ct-bk-msg","اترجعت نسخة محتوى "+gradeName(g)+" ✓","ok");
       cxLoadSubjects(); cxLoadStudents();
-    }).catch(function(e){ msg("ct-bk-msg",friendly(e,"write"),"err"); });
+    };
+    var bad=function(e){
+      if(done) return; done=true; clearTimeout(guard);
+      msg("ct-bk-msg",friendly(e,"write"),"err");
+    };
+    try{
+      /* نفس مسار الكتابة اللي المحرر بيستخدمه: REST بـupdate mask،
+         لأن الـSDK بيرفض المصفوفات المتداخلة في بلوكات الورق. */
+      cxWriteContent(g,data).then(ok).catch(bad);
+    }catch(e){ bad(e); }
     input.value="";
   };
   rd.readAsText(f);
