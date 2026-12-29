@@ -559,6 +559,33 @@ body.gated .cx-nav{display:none!important}
 .cx-grade-b.on{border-color:#0e6f6b;background:#eaf6f4;box-shadow:0 0 0 2px rgba(14,111,107,.13)}
 .cx-grade-b.on .cx-grade-tick{opacity:1}
 .cx-grade-b[disabled]{opacity:.55;cursor:default}
+/* ===== تخفيف الاسكرول: بنرسم اللي على الشاشة بس ===== */
+.day{content-visibility:auto;contain-intrinsic-size:auto 92px;transition:border-color .16s,box-shadow .16s}
+.day-body .subj{content-visibility:auto;contain-intrinsic-size:auto 58px}
+.sheet .qa{content-visibility:auto;contain-intrinsic-size:auto 90px}
+#cx-more{height:1px}
+/* ===== تابات المادة ===== */
+.cx-subtabs{display:flex;gap:8px;margin:14px 0 6px}
+.cx-subtabs button{font-family:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--cx-line,#ece5d6);background:#fff;
+  color:#5c574d;border-radius:999px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.cx-subtabs button b{font-size:11.5px;font-weight:800;background:#f1ebdd;color:#0a5c3e;border-radius:999px;padding:1px 7px}
+.cx-subtabs button.on{background:#0e7a52;border-color:#0a5c3e;color:#fff}
+.cx-subtabs button.on b{background:rgba(255,255,255,.22);color:#fff}
+.cx-sq-top{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--cx-line,#ece5d6);
+  border-radius:14px;padding:10px 13px;margin:8px 0 4px;font-size:13px}
+/* ===== إشعارات الطالب ===== */
+#cx-notifs{margin:0 0 12px}
+#cx-notifs .nf{position:relative;margin-bottom:8px;padding-inline-end:30px}
+#cx-notifs .nf .announce-tx b{display:block;margin-bottom:2px}
+#cx-notifs .nf-x{position:absolute;top:6px;left:8px;background:#fff;border:1px solid #f0d79a;color:#8a6a1f;border-radius:999px;
+  width:24px;height:24px;font-size:12px;line-height:1;cursor:pointer;font-family:inherit;padding:0}
+/* ===== شاشة الصيانة ===== */
+#cx-maint{position:fixed;inset:0;z-index:99990;background:rgba(10,32,30,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+#cx-maint .mt-card{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:24px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#cx-maint .mt-ico{font-size:34px;line-height:1}
+#cx-maint h3{margin:10px 0 6px;font-size:19px;color:#0d3b36}
+#cx-maint p{margin:0;color:#5a6b68;font-size:13.5px;line-height:1.9}
+
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -1283,7 +1310,7 @@ window.cxSheetsFor = function (grade) {
     var a = CX_CONTENT.announcement;
     var txt = (a && a.on && typeof a.text === "string") ? a.text.replace(/^\s+|\s+$/g, "") : "";
     var att = (a && a.on && a.att && a.att.data) ? a.att : null;
-    if (!txt && !att) { host.classList.add("hidden"); host.innerHTML = ""; return; }
+    if (!txt && !att) { host.classList.add("hidden"); host.innerHTML = ""; try { cxNotifPaint(); } catch (e) {} return; }
     host.classList.remove("hidden");
     var attHtml = "";
     if (att) {
@@ -1292,11 +1319,135 @@ window.cxSheetsFor = function (grade) {
           '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>' +
           esc(att.name || "ملف PDF") + ' · افتح</button></div>';
       } else {
-        attHtml = '<div class="announce-att"><img alt="" src="' + esc(att.data) + '" onclick="cxOpenAnnAtt()"></div>';
+        attHtml = '<div class="announce-att"><img alt="" loading="lazy" decoding="async" src="' + esc(att.data) + '" onclick="cxOpenAnnAtt()"></div>';
       }
     }
     host.innerHTML = '<div class="announce-in"><span class="announce-ico">إعلان</span>' +
       '<div class="announce-tx">' + esc(txt) + attHtml + '</div></div>';
+    try { cxNotifPaint(); } catch (e) {}
+  }
+
+  /* ===== إشعارات الطالب (notifs) — بتظهر فوق الجدول بنفس شكل الإعلان ===== */
+  var CX_NF = { loaded: false, loading: false, rows: [], shown: [] };
+
+  function cxNotifBox() {
+    var a = document.getElementById("announce");
+    if (!a || !a.parentNode) return null;
+    var h = document.getElementById("cx-notifs");
+    if (!h) {
+      h = document.createElement("div");
+      h.id = "cx-notifs";
+      a.parentNode.insertBefore(h, a.nextSibling);
+    }
+    return h;
+  }
+
+  function cxNotifPaint() {
+    var host = cxNotifBox();
+    if (!host) return;
+    var uid = (CX_FB.user && CX_FB.user.uid) || "";
+    if (!uid) { host.innerHTML = ""; host.classList.add("hidden"); return; }
+    var rows = (CX_NF.rows || []).filter(function (n) {
+      return (n.readBy || []).indexOf(uid) === -1;
+    }).slice(0, 3);
+    if (!rows.length) { host.innerHTML = ""; host.setAttribute("data-sig", ""); host.classList.add("hidden"); return; }
+    var __sig = rows.map(function (n) { return n.id; }).join(",");
+    if (host.getAttribute("data-sig") === __sig && host.innerHTML) return;
+    host.setAttribute("data-sig", __sig);
+    CX_NF.shown = rows;
+    var h = "";
+    rows.forEach(function (n, i) {
+      h += '<div class="announce-in nf"><span class="announce-ico">إشعار</span>' +
+        '<div class="announce-tx">' + (n.title ? ('<b>' + esc(n.title) + '</b>') : '') + esc(n.body || '') + '</div>' +
+        '<button class="nf-x" type="button" onclick="cxNotifRead(' + i + ')" title="تم">✕</button></div>';
+    });
+    host.innerHTML = h;
+    host.classList.remove("hidden");
+    if (!CX_NF.loaded) cxNotifLoad();
+  }
+
+  function cxNotifLoad() {
+    if (CX_NF.loading || CX_NF.loaded) return;
+    var uid = (CX_FB.user && CX_FB.user.uid) || "";
+    if (!uid || !CX_FB.db) return;
+    CX_NF.loading = true;
+    var db = CX_FB.db;
+    var p1 = db.collection("notifs").where("audience", "==", "all").limit(20).get().catch(function () { return null; });
+    var p2 = db.collection("notifs").where("to", "array-contains", uid).limit(20).get().catch(function () { return null; });
+    Promise.all([p1, p2]).then(function (rs) {
+      var out = [], seen = {};
+      rs.forEach(function (snap) {
+        if (!snap) return;
+        snap.forEach(function (d) {
+          if (seen[d.id]) return;
+          seen[d.id] = 1;
+          var v = d.data() || {};
+          v.id = d.id;
+          var ms = (v.at && v.at.toDate) ? v.at.toDate().getTime() : 0;
+          out.push({ id: v.id, title: v.title || "", body: v.body || "", readBy: v.readBy || [], ms: ms });
+        });
+      });
+      out.sort(function (a, b) { return (b.ms || 0) - (a.ms || 0); });
+      CX_NF.rows = out.slice(0, 20);
+      CX_NF.loaded = true;
+      CX_NF.loading = false;
+      try { cxNotifPaint(); } catch (e) {}
+    }).catch(function () { CX_NF.loading = false; CX_NF.loaded = true; });
+  }
+
+  window.cxNotifRead = function (i) {
+    var n = (CX_NF.shown || [])[i];
+    var uid = (CX_FB.user && CX_FB.user.uid) || "";
+    if (!n) return;
+    CX_NF.rows = (CX_NF.rows || []).filter(function (x) { return x.id !== n.id; });
+    try { cxNotifPaint(); } catch (e) {}
+    if (!uid || !CX_FB.db) return;
+    try {
+      CX_FB.db.collection("notifs").doc(n.id).update({
+        readBy: firebase.firestore.FieldValue.arrayUnion(uid)
+      }).catch(function () {});
+    } catch (e) {}
+  };
+
+  window.cxNotifRefresh = function () { CX_NF.loaded = false; CX_NF.loading = false; cxNotifLoad(); };
+
+  window.cxNotifPaint = cxNotifPaint;
+
+  /* ===== رسم الأيام على دفعات: اللي على الشاشة الأول والباقي مع الاسكرول ===== */
+  var CX_DAYS = { queue: [], io: null };
+  function cxDaysFlush(el) {
+    if (!CX_DAYS.queue.length) return;
+    var sent = document.getElementById("cx-more");
+    var next = CX_DAYS.queue.splice(0, 8);
+    var tmp = document.createElement("div");
+    tmp.innerHTML = next.join("");
+    while (tmp.firstChild) el.insertBefore(tmp.firstChild, sent || null);
+    try { countdown(); refreshCountdowns(); } catch (e) {}
+    if (!CX_DAYS.queue.length) {
+      if (CX_DAYS.io) { try { CX_DAYS.io.disconnect(); } catch (e) {} CX_DAYS.io = null; }
+      if (sent && sent.parentNode) sent.parentNode.removeChild(sent);
+    }
+  }
+  function cxDaysMount(el, pre, cards, cut) {
+    if (!el) return;
+    if (CX_DAYS.io) { try { CX_DAYS.io.disconnect(); } catch (e) {} CX_DAYS.io = null; }
+    var first = cards.slice(0, cut);
+    CX_DAYS.queue = cards.slice(cut);
+    el.innerHTML = pre + first.join("");
+    if (!CX_DAYS.queue.length) return;
+    var sent = document.createElement("div");
+    sent.id = "cx-more";
+    el.appendChild(sent);
+    if (typeof IntersectionObserver !== "function") {
+      while (CX_DAYS.queue.length) cxDaysFlush(el);
+      return;
+    }
+    CX_DAYS.io = new IntersectionObserver(function (es) {
+      for (var i = 0; i < es.length; i++) {
+        if (es[i].isIntersecting) { cxDaysFlush(el); break; }
+      }
+    }, { rootMargin: "700px 0px" });
+    CX_DAYS.io.observe(sent);
   }
 
   function renderHome() {
@@ -1400,7 +1551,9 @@ window.cxSheetsFor = function (grade) {
         '<span>خلصت ' + ar(done) + ' من ' + arPlural(total, W_SHEET) + ' · باقي ' + arPlural(total - done, W_SHEET) + '</span></div>' +
         '<div class="prog-bar"><i style="width:' + pct + '%"></i></div></div>';
     }
+    var dayCards = [];
     days.forEach(function (d) {
+      var __ds = html.length;
       var readyCount = d.slots.filter(function (s) { return CXStore.hasSheet(s.subject) && !isLocked(CXStore.getSheet(s.subject)); }).length;
       var isReady = readyCount > 0;
       var open = location.hash === "#/d/" + d.n ? " open" : "";
@@ -1440,8 +1593,14 @@ window.cxSheetsFor = function (grade) {
       }
       html += '  </div>';
       html += '</div>';
+      dayCards.push(html.slice(__ds));
+      html = html.slice(0, __ds);
     });
-    elDays.innerHTML = html;
+    var __cut = 8;
+    for (var __k = 0; __k < dayCards.length; __k++) {
+      if (dayCards[__k].indexOf('class="day open"') !== -1) { __cut = Math.max(8, __k + 1); break; }
+    }
+    cxDaysMount(elDays, html, dayCards, __cut);
     try { countdown(); refreshCountdowns(); } catch (e) {}
     try { scheduleLockRefresh(); } catch (e) {}
 
@@ -3940,52 +4099,66 @@ var CX_FB = {
 
     var ex = sb.exam || {};
     var list = vidsFor(id);
-    var h = '<div class="wrap-pad">';
-    h += '<div class="vid-head"><button class="btn" onclick="location.hash=\'#/\'">→ رجوع</button>' +
-      '<span class="small">' + esc((CX_CONTENT.gradeLabel || "")) + '</span></div>';
-    h += '<h2 style="font-size:19px;font-weight:800;margin:4px 0 0">' + esc(sb.name || id) + '</h2>';
-    h += '<div class="subj-meta">' + (ex.wd ? ('الامتحان: ' + esc(ex.wd) + '، ' + esc(ex.date)) : 'الموعد لسه') +
-      (ex.time ? (' · <span dir="ltr">' + esc(ex.time) + '</span>') : '') + '</div>';
-    if (sb.note) h += '<div class="subj-note">' + esc(sb.note) + '</div>';
+    var qlist = [];
+    list.forEach(function (v) {
+      (v.questions || []).forEach(function (q) {
+        if (q && q.q) qlist.push({ vid: v.id, vtitle: v.title || "فيديو", q: q });
+      });
+    });
+    window.__CXSQ = qlist;
+    window.__CXSQ_RIGHT = 0;
 
-    h += '<h3 class="blk">فيديوهات (' + ar(list.length) + ')</h3>';
+    var head = '<div class="wrap-pad">';
+    head += '<div class="vid-head"><button class="btn" onclick="location.hash=\'#/\'">→ رجوع</button>' +
+      '<span class="small">' + esc((CX_CONTENT.gradeLabel || "")) + '</span></div>';
+    head += '<h2 style="font-size:19px;font-weight:800;margin:4px 0 0">' + esc(sb.name || id) + '</h2>';
+    head += '<div class="subj-meta">' + (ex.wd ? ('الامتحان: ' + esc(ex.wd) + '، ' + esc(ex.date)) : 'الموعد لسه') +
+      (ex.time ? (' · <span dir="ltr">' + esc(ex.time) + '</span>') : '') + '</div>';
+    if (sb.note) head += '<div class="subj-note">' + esc(sb.note) + '</div>';
+    head += '<div class="cx-subtabs" id="cx-subtabs">' +
+      '<button type="button" data-tab="videos" onclick="cxSubTab(\'videos\')">فيديوهات <b>' + ar(list.length) + '</b></button>' +
+      '<button type="button" data-tab="qs" onclick="cxSubTab(\'qs\')">أسئلة <b>' + ar(qlist.length) + '</b></button></div>';
+    head += '</div>';
+
+    /* ----- تاب الفيديوهات ----- */
+    var hv = '<div class="wrap-pad">';
     if (list.length) {
-      h += '<div class="vid-list">';
+      hv += '<div class="vid-list">';
       list.forEach(function (v) {
-        h += '<a class="vid-row" href="#/v/' + encodeURIComponent(v.id) + '">' +
+        hv += '<a class="vid-row" href="#/v/' + encodeURIComponent(v.id) + '">' +
           '<span class="vid-play"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>' +
           '<span class="vid-t">' + esc(v.title || "فيديو") +
           (v.channel ? '<span class="vid-ch"> · ' + esc(v.channel) + '</span>' : '') + '</span>' +
           '<span class="vid-b">' + (((v.questions || []).length) ? (ar((v.questions || []).length) + ' سؤال') : 'بدون أسئلة') + '</span></a>';
       });
-      h += '</div>';
-      h += '<p class="small" style="margin:8px 2px 0">الفيديوهات دي من قنوات على يوتيوب، مش من الأزهر. ذاكر منها ومعاك كتابك.</p>';
+      hv += '</div>';
+      hv += '<p class="small" style="margin:8px 2px 0">الفيديوهات دي من قنوات على يوتيوب، مش من الأزهر. ذاكر منها ومعاك كتابك.</p>';
     } else {
-      h += '<div class="ab-ask"><p class="small" style="margin:0 0 10px">مفيش فيديوهات متسجّلة للمادة دي لسه.</p>';
+      hv += '<div class="ab-ask"><p class="small" style="margin:0 0 10px">مفيش فيديوهات متسجّلة للمادة دي لسه.</p>';
       if (sb.query) {
-        h += '<a class="subj-yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' +
+        hv += '<a class="subj-yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' +
           encodeURIComponent(sb.query + " تانية ثانوي أزهري") + '">' +
           '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M10 15.5v-7l6 3.5-6 3.5z"/><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.8 12 4.8 12 4.8s-5.8 0-7.6.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.8.4 7.6.4 7.6.4s5.8 0 7.6-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' +
           'دوّر على يوتيوب: ' + esc(sb.query) + '</a>';
       }
-      h += '</div>';
+      hv += '</div>';
     }
 
     var myFiles = filesFor(id);
-    h += '<h3 class="blk">ملفات ومذكرات (' + ar(myFiles.length) + ')</h3>';
+    hv += '<h3 class="blk">ملفات ومذكرات (' + ar(myFiles.length) + ')</h3>';
     if (myFiles.length) {
-      h += '<div class="flist">';
+      hv += '<div class="flist">';
       myFiles.forEach(function (f) {
         var isPdf = (f.kind === "pdf");
-        h += '<button class="frow" onclick="cxFileOpen(\'' + esc(String(f.id || "")) + '\')">' +
-          (isPdf ? '<span class="fico">PDF</span>' : '<img class="fthumb" alt="" src="' + esc(f.data) + '">') +
+        hv += '<button class="frow" onclick="cxFileOpen(\'' + esc(String(f.id || "")) + '\')">' +
+          (isPdf ? '<span class="fico">PDF</span>' : '<img class="fthumb" alt="" loading="lazy" decoding="async" src="' + esc(f.data) + '">') +
           '<span class="ft"><span class="fn">' + esc(f.title || f.name || "ملف") + '</span>' +
           '<span class="fs">' + (isPdf ? "PDF" : "صورة") + ' · ' + esc(fsize(f.size || 0)) + '</span></span>' +
           '<span class="fopen">' + (isPdf ? "افتح / نزّل" : "اعرض") + '</span></button>';
       });
-      h += '</div>';
+      hv += '</div>';
     } else {
-      h += '<p class="small" style="margin:0 2px">مفيش ملفات على المادة دي لسه.</p>';
+      hv += '<p class="small" style="margin:0 2px">مفيش ملفات على المادة دي لسه.</p>';
     }
 
     var sheets = {};
@@ -3996,18 +4169,85 @@ var CX_FB = {
       if (sh.subject === id) sheetId = sid;
     });
     if (!sheetId && sheets[id]) sheetId = id;
+    hv += '<h3 class="blk">ورقة المراجعة</h3>';
     if (sheetId) {
-      h += '<h3 class="blk">ورقة المراجعة</h3><div class="bar"><button class="btn pri" onclick="location.hash=\'#/s/' +
-        encodeURIComponent(sheetId) + '\'">افتح الورقة</button></div>';
+      hv += '<div class="bar"><button class="btn pri" onclick="location.hash=\'#/s/' + encodeURIComponent(sheetId) + '\'">افتح الورقة</button></div>';
     } else {
-      h += '<h3 class="blk">ورقة المراجعة</h3><p class="small" style="margin:0 2px">الورقة دي لسه محتاجة كتابك — مش بنكتب محتوى من غير المصدر الرسمي.</p>';
+      hv += '<p class="small" style="margin:0 2px">الورقة دي لسه محتاجة كتابك — مش بنكتب محتوى من غير المصدر الرسمي.</p>';
     }
-    h += '</div>';
-    host.innerHTML = h;
-    syncToggle();
+    hv += '</div>';
+
+    /* ----- تاب الأسئلة ----- */
+    var hq = '<div class="wrap-pad">';
+    if (!qlist.length) {
+      hq += '<div class="ab-ask"><p class="small" style="margin:0">مفيش أسئلة على المادة دي لسه. الفيديوهات موجودة في تاب «فيديوهات».</p></div>';
+    } else {
+      hq += '<div class="cx-sq-top"><b>تدريب سريع</b><span id="cx-sq-score">٠ صح من ' + ar(qlist.length) + '</span></div>';
+      var lastV = "";
+      qlist.forEach(function (row, k) {
+        if (row.vid !== lastV) { hq += '<h3 class="blk">' + esc(row.vtitle) + '</h3>'; lastV = row.vid; }
+        hq += '<div class="ab-item vq" id="sq-' + k + '">';
+        hq += '<div class="ab-q">' + ar(k + 1) + '. ' + esc(row.q.q) + '</div>';
+        hq += '<div class="vq-opts">';
+        (row.q.o || []).forEach(function (op, oi) {
+          hq += '<button type="button" class="vq-opt" onclick="cxSubPick(' + k + ',' + oi + ')">' +
+            '<span class="vq-l">' + ["أ", "ب", "ج", "د"][oi] + '</span><span class="vq-t">' + esc(op) + '</span></button>';
+        });
+        hq += '</div><div class="vq-ex hidden" id="sqx-' + k + '"></div></div>';
+      });
+      hq += '<p class="small" style="margin:10px 2px 0">الإجابات هنا للتدريب — بتفضل زي ما هي وأنت بتتنقل بين التابات. درجتك الرسمية بتتحفظ لما تخلّص أسئلة الفيديو من صفحته.</p>';
+    }
+    hq += '</div>';
+
+    host.innerHTML = head + '<div id="cx-sub-body"><div id="cx-sub-videos">' + hv + '</div>' +
+      '<div id="cx-sub-qs" class="hidden">' + hq + '</div></div>';
+    cxSubTab("videos");
     document.title = (sb.name || "مادة") + " — مراجعة ليلة الامتحان";
     window.scrollTo(0, 0);
   };
+
+  window.cxSubTab = function (t) {
+    var v = document.getElementById("cx-sub-videos");
+    var q = document.getElementById("cx-sub-qs");
+    if (!v || !q) return;
+    v.classList.toggle("hidden", t !== "videos");
+    q.classList.toggle("hidden", t !== "qs");
+    var btns = document.querySelectorAll("#cx-subtabs button");
+    Array.prototype.forEach.call(btns, function (b) {
+      b.classList.toggle("on", b.getAttribute("data-tab") === t);
+    });
+    var top = document.getElementById("cx-subtabs");
+    if (top) {
+      try {
+        var y = top.getBoundingClientRect().top + window.pageYOffset - 64;
+        if (window.pageYOffset > y) window.scrollTo(0, y < 0 ? 0 : y);
+      } catch (e) {}
+    }
+  };
+
+  window.cxSubPick = function (k, oi) {
+    var row = (window.__CXSQ || [])[k];
+    if (!row) return;
+    var box = document.getElementById("sq-" + k);
+    if (!box || box.getAttribute("data-done") === "1") return;
+    box.setAttribute("data-done", "1");
+    var q = row.q;
+    var btns = box.querySelectorAll(".vq-opt");
+    Array.prototype.forEach.call(btns, function (b, i) {
+      b.disabled = true;
+      if (i === (typeof q.c === "number" ? q.c : -1)) b.classList.add("ok");
+      else if (i === oi) b.classList.add("bad");
+    });
+    var ex = document.getElementById("sqx-" + k);
+    if (ex) {
+      ex.classList.remove("hidden");
+      ex.innerHTML = (oi === q.c ? '<b class="vq-right">إجابة صحيحة ✓</b> ' : '<b class="vq-wrong">إجابة غلط ✗</b> ') +
+        (q.ex ? esc(q.ex) : "");
+    }
+    if (oi === q.c) window.__CXSQ_RIGHT = (window.__CXSQ_RIGHT || 0) + 1;
+    var sc = document.getElementById("cx-sq-score");
+    if (sc) sc.textContent = ar(window.__CXSQ_RIGHT || 0) + " صح من " + ar((window.__CXSQ || []).length);
+  };;
 
   /* ===== ملفات ومذكرات: عرض الصور والـPDF ===== */
   function fsize(n) {
@@ -5004,6 +5244,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function paint(){
     try{ paintReviews(); }catch(e){}
+    try{ if (window.cxNotifPaint) window.cxNotifPaint(); }catch(e){}
     var t=$("cx-title-tx"); if(t) t.textContent=gradeShort();
     var g=$("cx-greet");
     if(g){ var u=userName(); var gtx=document.getElementById("cx-greet-tx");
@@ -5059,6 +5300,9 @@ document.addEventListener("DOMContentLoaded", function () {
       var hideInst = !!window.__cxHideInst;
       if (hideInst) list = list.filter(function(x){ return !x.institute; });
       list.sort(function(a,b){ return (a.order-b.order)||String(a.name).localeCompare(String(b.name),"ar"); });
+      var __sig = (hideInst ? "1" : "0") + "|" + list.map(function(x){ return [x.id,x.name,x.wd,x.date,x.time,x.institute?1:0].join("~"); }).join("|");
+      if (__sig === grid.__cxSig) return;
+      grid.__cxSig = __sig;
       grid.textContent="";
       if(cnt) cnt.textContent=String(list.length);
       if(!list.length){
@@ -5120,7 +5364,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("hashchange",function(){ setTimeout(paint,60); });
   document.addEventListener("DOMContentLoaded",paint);
   setTimeout(paint,80); setTimeout(paint,600); setTimeout(paint,1600);
-  setInterval(paint, 5000);
+  setInterval(function(){ if (document.visibilityState === "visible") paint(); }, 5000);
 })();
 
 </script>
@@ -5213,5 +5457,38 @@ document.addEventListener("DOMContentLoaded", function () {
   refreshBanner();
 })();
 </script>
+<script>
+/* إعدادات التطبيق من meta/app: رقم الدعم + إيقاف مؤقت (صيانة) */
+(function () {
+  var tries = 0, done = false;
+  function showMaint(msg) {
+    if (document.getElementById("cx-maint")) return;
+    var d = document.createElement("div");
+    d.id = "cx-maint";
+    d.innerHTML = '<div class="mt-card"><div class="mt-ico">🛠️</div><h3>التطبيق بيتحدّث دلوقتي</h3><p></p></div>';
+    d.querySelector("p").textContent = msg || "بنعمل تحديث سريع — جرّب تفتح تاني بعد شوية.";
+    document.body.appendChild(d);
+    try { document.body.style.overflow = "hidden"; } catch (e) {}
+  }
+  function load() {
+    try {
+      if (!window.firebase || !firebase.apps || !firebase.apps.length) return false;
+      if (done) return true;
+      done = true;
+      firebase.firestore().collection("meta").doc("app").get().then(function (d) {
+        var v = (d.exists && d.data()) || {};
+        if (v.support && window.CX_CONFIG) { try { CX_CONFIG.support = String(v.support); } catch (e) {} }
+        if (v.maintOn === true) showMaint(String(v.maintMsg || ""));
+      }).catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+  var t = setInterval(function () {
+    tries++;
+    if (load() || tries > 40) clearInterval(t);
+  }, 400);
+})();
+</script>
+
 </body>
 </html>
