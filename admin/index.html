@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة إدارة مراجعة ليلة الامتحان</title>
 <meta name="theme-color" content="#0d6e63">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="إدارة المراجعة">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <style>
 :root{--teal:#0d6e63;--teal-d:#0a4f47;--ink:#16211f;--ink2:#3c4a48;--muted:#6b7a78;--line:#e2e8e7;--bg:#f4f7f6;--amber:#e8b23a;--red:#b3261e;--red-l:#fdf1f0;--ok:#0d6e63}
 *{box-sizing:border-box}
@@ -57,25 +64,37 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   .card{padding:14px}
   h1{font-size:19px}
   .brandrow{gap:8px}
-  table{font-size:11.5px;min-width:560px;table-layout:auto}
-  th,td{padding:5px 4px;white-space:nowrap;overflow-wrap:normal}
-  #st-table,#ct-subs{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;display:block}
-  .card{overflow:hidden}
-  th:nth-child(1),td:nth-child(1){width:30%}
-  th:nth-child(2),td:nth-child(2){width:20%}
-  th:nth-child(3),td:nth-child(3){width:16%}
-  th:nth-child(4),td:nth-child(4){width:16%}
-  th:nth-child(5),td:nth-child(5){width:76px}
-  .btn{padding:5px 6px;font-size:11.5px;white-space:nowrap}
-  th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){display:none}
+  table{font-size:11.5px;table-layout:auto;width:100%}
+  th,td{padding:6px 5px;white-space:normal}
+  #st-table{overflow-x:visible}
+  th:nth-child(2),td:nth-child(2),
+  th:nth-child(5),td:nth-child(5),
+  th:nth-child(6),td:nth-child(6),
+  th:nth-child(7),td:nth-child(7){display:none}
+  td:nth-child(1){white-space:nowrap;overflow-wrap:normal;word-break:keep-all;font-size:11px}
+  td:nth-child(3){font-size:11px}
+  td:nth-child(4) .b-ok,td:nth-child(4) .b-blocked{padding:1px 4px;font-size:10.5px;white-space:nowrap}
+  .btn{padding:4px 5px;font-size:11px;white-space:nowrap}
+  .newbadge{min-width:16px;height:16px;line-height:16px;font-size:10px}
 }
 .b-blocked{background:#fdecea;color:#b3261e;border:1px solid #f6c9c4;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
 .b-ok{background:#e8f5f0;color:#0d6e63;border:1px solid #bfe3d8;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
 .row-blocked{background:#fff7f6}
 .btn.okbtn{background:#0d6e63;color:#fff}
+/* ===== إشعارات ومباشر ===== */
+.newbadge{display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;background:#e8b23a;color:#3a2a00;border-radius:999px;font-size:11px;font-weight:800;padding:0 5px;margin-inline-start:6px;vertical-align:middle}
+.toasts{position:fixed;inset-inline-start:14px;bottom:14px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:min(92vw,360px)}
+.toast{background:#0f1a19;color:#eaf6f3;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;transition:opacity .35s,transform .35s}
+.toast.out{opacity:0;transform:translateY(8px)}
+.toast .t1{font-size:13px;font-weight:800;margin-bottom:2px}
+.toast .t2{font-size:12px;opacity:.9;line-height:1.7}
+.livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0d6e63;margin-inline-end:5px;box-shadow:0 0 0 0 rgba(13,110,99,.5);animation:cxpulse 2s infinite}
+@keyframes cxpulse{0%{box-shadow:0 0 0 0 rgba(13,110,99,.45)}70%{box-shadow:0 0 0 7px rgba(13,110,99,0)}100%{box-shadow:0 0 0 0 rgba(13,110,99,0)}}
+.row-new td{background:#effaf6!important}
 </style>
 </head>
 <body>
+<div class="toasts" id="cx-toasts"></div>
 
 <header class="top">
   <div class="wrap">
@@ -86,6 +105,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <span class="badge-admin">CODE.X</span>
+        <button id="btn-notify" class="btn hidden" onclick="cxAskNotify()">تفعيل الإشعارات</button>
         <button id="btn-out" class="btn hidden" onclick="cxSignOut()">خروج</button>
       </div>
     </div>
@@ -119,15 +139,16 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   <!-- ============ DASHBOARD ============ -->
   <section id="view-app" class="hidden">
     <div class="tabs">
-      <button id="tab-students" class="on" onclick="cxTab('students')">الطلبة</button>
+      <button id="tab-students" class="on" onclick="cxTab('students')">الطلبة<span id="tab-badge" class="newbadge hidden">٠</span></button>
       <button id="tab-content" onclick="cxTab('content')">المحتوى</button>
       <button id="tab-admins" onclick="cxTab('admins')">الحسابات</button>
     </div>
 
     <div id="pane-students">
       <div class="card">
-        <h2>الطلبة المسجلين</h2>
+        <h2><span class="livedot"></span>الطلبة المسجلين</h2>
         <p class="small" id="st-summary">…</p>
+        <p class="small" id="st-live">بيتحدّث لوحده — أي حساب جديد يظهر هنا من غير ما تدوس تحديث.</p>
         <div class="bar">
           <select id="st-grade" onchange="cxRenderStudents()" style="max-width:230px"></select>
           <button class="btn" onclick="cxLoadStudents()">تحديث</button>
@@ -199,12 +220,14 @@ var CX_CONFIG = {
 };
 
 var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-var FB = { ready:false, auth:null, db:null, user:null, isAdmin:false, students:[], subjects:{}, error:"" };
+var FB = { ready:false, auth:null, db:null, user:null, isAdmin:false, students:[], subjects:{}, error:"", unsub:null, tab:"students" };
 
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function gradeName(id){for(var i=0;i<CX_CONFIG.grades.length;i++){if(CX_CONFIG.grades[i].id===id)return CX_CONFIG.grades[i].name;}return id||"—";}
 
 function inject(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.async=true;s.onload=res;s.onerror=function(){rej(new Error("SDK_LOAD_FAILED"));};document.head.appendChild(s);});}
+
+document.addEventListener("click", function(){ try { if(cxAC && cxAC.state==="suspended") cxAC.resume(); } catch(e){} }, {passive:true});
 
 function init(){
   return Promise.all([inject(SDK+"firebase-app-compat.js"),inject(SDK+"firebase-auth-compat.js"),inject(SDK+"firebase-firestore-compat.js")])
@@ -257,7 +280,7 @@ function showApp(){
   document.getElementById("view-login").classList.add("hidden");
   document.getElementById("view-app").classList.remove("hidden");
   document.getElementById("btn-out").classList.remove("hidden");
-  cxFillGrades(); cxLoadStudents(); cxLoadSubjects(); cxRenderAdmins();
+  cxFillGrades(); cxUnseenSet(cxUnseen); cxNotifyState(); cxRegisterSW(); cxWatchStudents(); cxLoadSubjects(); cxRenderAdmins();
 }
 
 function cxLogin(){
@@ -279,7 +302,198 @@ function cxLogin(){
     .catch(function(e){ settled=true; clearTimeout(guard); btn.disabled=false; lgMsg(friendly(e),"err"); });
 }
 
-function cxSignOut(){ if(FB.auth) FB.auth.signOut(); }
+function cxSignOut(){ cxStopWatch(); if(FB.auth) FB.auth.signOut(); }
+
+
+/* ===================== إشعارات + متابعة مباشرة ===================== */
+var LS_UNSEEN = "cx_admin_unseen";
+var cxUnseen = 0;
+try { cxUnseen = parseInt(localStorage.getItem(LS_UNSEEN) || "0", 10) || 0; } catch (e) { cxUnseen = 0; }
+var cxSW = null, cxAC = null;
+
+function cxAr(n) {
+  return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
+}
+
+function cxUnseenSet(n) {
+  cxUnseen = Math.max(0, n | 0);
+  try {
+    if (cxUnseen) localStorage.setItem(LS_UNSEEN, String(cxUnseen));
+    else localStorage.removeItem(LS_UNSEEN);
+  } catch (e) {}
+  var b = document.getElementById("tab-badge");
+  if (b) { b.textContent = cxAr(cxUnseen); b.classList.toggle("hidden", cxUnseen <= 0); }
+}
+
+/* صوت قصير — بيتجاهل نفسه لو المتصفح مانع الصوت قبل أي لمسة من المستخدم */
+function cxBeep() {
+  try {
+    if (!cxAC) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      cxAC = new AC();
+    }
+    if (cxAC.state === "suspended") cxAC.resume();
+    var t0 = cxAC.currentTime;
+    [880, 1180].forEach(function (f, i) {
+      var o = cxAC.createOscillator(), g = cxAC.createGain();
+      o.type = "sine";
+      o.frequency.value = f;
+      var at = t0 + i * 0.16;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.16, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.14);
+      o.connect(g); g.connect(cxAC.destination);
+      o.start(at); o.stop(at + 0.16);
+    });
+  } catch (e) {}
+}
+
+function cxToast(title, body) {
+  var host = document.getElementById("cx-toasts");
+  if (!host) return;
+  var el = document.createElement("div");
+  el.className = "toast";
+  var t = document.createElement("div"); t.className = "t1"; t.textContent = title;
+  var d = document.createElement("div"); d.className = "t2"; d.textContent = body;
+  el.appendChild(t); el.appendChild(d);
+  el.addEventListener("click", function () { cxTab("students"); if (el.parentNode) el.parentNode.removeChild(el); });
+  host.appendChild(el);
+  setTimeout(function () {
+    el.classList.add("out");
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 420);
+  }, 9000);
+  while (host.children.length > 4) host.removeChild(host.firstChild);
+}
+
+function cxRegisterSW() {
+  if (!("serviceWorker" in navigator)) return Promise.resolve(null);
+  if (!/^https?:/.test(location.protocol)) return Promise.resolve(null);
+  return navigator.serviceWorker.register("sw.js", { scope: "./" }).then(function (r) {
+    cxSW = r;
+    return navigator.serviceWorker.ready;
+  }).then(function (r) { cxSW = r; return r; }).catch(function () { return null; });
+}
+
+function cxNotifyState() {
+  var btn = document.getElementById("btn-notify");
+  if (!btn) return;
+  if (!("Notification" in window)) { btn.classList.add("hidden"); return; }
+  if (Notification.permission === "granted") { btn.classList.add("hidden"); return; }
+  btn.classList.remove("hidden");
+  if (Notification.permission === "denied") {
+    btn.textContent = "الإشعارات مرفوضة من المتصفح";
+    btn.disabled = true;
+  } else {
+    btn.textContent = "تفعيل الإشعارات";
+    btn.disabled = false;
+  }
+}
+
+function cxAskNotify() {
+  if (!("Notification" in window)) {
+    cxToast("الإشعارات مش مدعومة", "المتصفح ده مش بيدعم إشعارات الويب — التنبيه هيظهر جوه الصفحة بس.");
+    return;
+  }
+  cxRegisterSW().then(function () {
+    try {
+      Notification.requestPermission().then(function () {
+        cxNotifyState();
+        if (Notification.permission === "granted") cxToast("الإشعارات اتفعّلت", "هيوصلك تنبيه على الجهاز لما طالب جديد يسجّل.");
+        else if (Notification.permission === "denied") cxToast("الإشعارات مرفوضة", "تقدر تسمح بيها من إعدادات الموقع في المتصفح.");
+      }).catch(function () { cxNotifyState(); });
+    } catch (e) { cxNotifyState(); }
+  });
+}
+
+function cxDeviceNotify(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  var opts = {
+    body: body, icon: "icon-192.png", badge: "icon-192.png",
+    tag: "cx-new-user", renotify: true, dir: "rtl", lang: "ar", data: { url: "./" }
+  };
+  try { if (cxSW && cxSW.showNotification) { cxSW.showNotification(title, opts); return; } } catch (e) {}
+  try { new Notification(title, opts); } catch (e) {}
+}
+
+/* وقت نسبي بالعربي */
+function cxCount(n, one, two, few, many) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n <= 10) return cxAr(n) + " " + few;
+  return cxAr(n) + " " + many;
+}
+function cxAgo(d) {
+  var s = (Date.now() - d.getTime()) / 1000;
+  if (s < 60) return "دلوقتي";
+  var m = Math.floor(s / 60);
+  if (m < 60) return "من " + cxCount(m, "دقيقة", "دقيقتين", "دقايق", "دقيقة");
+  var h = Math.floor(m / 60);
+  if (h < 24) return "من " + cxCount(h, "ساعة", "ساعتين", "ساعات", "ساعة");
+  var dd = Math.floor(h / 24);
+  if (dd < 30) return "من " + cxCount(dd, "يوم", "يومين", "أيام", "يوم");
+  return d.toLocaleDateString("ar-EG");
+}
+
+function cxStopWatch() {
+  if (FB.unsub) { try { FB.unsub(); } catch (e) {} FB.unsub = null; }
+}
+
+/* مستمع حي على مجموعة users: أول قراءة بتتسجل بصمت، وبعدها بس بيتبعت تنبيه */
+function cxWatchStudents() {
+  if (!FB.isAdmin || !FB.db) return;
+  if (FB.unsub) return;
+  var seeded = false, known = {};
+  FB.unsub = FB.db.collection("users").onSnapshot(function (snap) {
+    var out = [], nowIds = {};
+    snap.forEach(function (d) {
+      var v = d.data() || {};
+      var t = v.createdAt && v.createdAt.toDate ? v.createdAt.toDate() : null;
+      var lg = v.lastLoginAt && v.lastLoginAt.toDate ? v.lastLoginAt.toDate() : null;
+      nowIds[d.id] = 1;
+      out.push({
+        uid: d.id, email: v.email || "", phone: v.phone || "", grade: v.grade || "",
+        verified: !!v.verified, blocked: v.blocked === true,
+        sourceLabel: v.sourceLabel || (v.source && v.source.ref ? ("لينك: " + v.source.ref)
+          : (v.source && v.source.utm_source ? v.source.utm_source : "مباشر / مش معروف")),
+        when: t ? t.toLocaleString("ar-EG") : "",
+        createdMs: t ? t.getTime() : 0,
+        login: lg ? cxAgo(lg) : "",
+        loginMs: lg ? lg.getTime() : 0
+      });
+    });
+    out.sort(function (a, b) { return (b.createdMs - a.createdMs) || 0; });
+    FB.students = out;
+    if (!seeded) {
+      seeded = true; known = nowIds;             /* أول تحميل: تسجيل صامت */
+    } else {
+      var fresh = [];
+      Object.keys(nowIds).forEach(function (id) { if (!known[id]) fresh.push(id); });
+      known = nowIds;
+      if (fresh.length) {
+        var byId = {};
+        out.forEach(function (s) { byId[s.uid] = s; });
+        var head = fresh.slice(0, 3);
+        head.forEach(function (id) {
+          var st = byId[id] || {};
+          var who = st.email || st.phone || "حساب جديد";
+          var g = gradeName(st.grade);
+          cxToast("طالب جديد سجّل", who + " · " + g);
+          cxBeep();
+          cxDeviceNotify("طالب جديد سجّل", who + " · " + g);
+        });
+        if (fresh.length > head.length) {
+          cxToast("فيه " + cxAr(fresh.length - head.length) + " حساب جديد كمان", "افتح تاب الطلبة تشوفهم.");
+        }
+        if (FB.tab !== "students") cxUnseenSet(cxUnseen + fresh.length);
+      }
+    }
+    msg("st-msg", "");
+    cxRenderStudents();
+  }, function (e) {
+    msg("st-msg", friendly(e, "read"), "err");
+  });
+}
 
 /* ---------- الطلبة ---------- */
 function cxFillGrades(){
@@ -331,7 +545,7 @@ function cxRenderStudents(){
   }
   var table=document.createElement("table");
   var thead=document.createElement("thead"), htr=document.createElement("tr");
-  ["البريد","الموبايل","الصف","الحالة","المصدر","التسجيل",""].forEach(function(t){
+  ["البريد","الموبايل","الصف","الحالة","المصدر","التسجيل","آخر دخول",""].forEach(function(t){
     var th=document.createElement("th"); th.textContent=t; htr.appendChild(th);
   });
   thead.appendChild(htr); table.appendChild(thead);
@@ -349,6 +563,14 @@ function cxRenderStudents(){
     c4.appendChild(badge); tr.appendChild(c4);
     var c5=document.createElement("td"); c5.className="small"; c5.textContent=st.sourceLabel||"—"; tr.appendChild(c5);
     var c6=document.createElement("td"); c6.textContent=st.when||"—"; tr.appendChild(c6);
+    var c6b=document.createElement("td"); c6b.className="small";
+    c6b.textContent=st.login||"—";
+    if(st.loginMs && (Date.now()-st.loginMs) < 86400000){
+      var tg=document.createElement("span"); tg.className="tag"; tg.style.marginInlineStart="6px"; tg.textContent="داخل النهاردة";
+      c6b.appendChild(tg);
+    }
+    tr.appendChild(c6b);
+    if(st.createdMs && (Date.now()-st.createdMs) < 600000) tr.className=(tr.className?tr.className+" ":"")+"row-new";
     var c7=document.createElement("td");
     var btn=document.createElement("button");
     btn.className=st.blocked?"btn okbtn":"btn danger";
@@ -570,11 +792,13 @@ function cxRenderAdmins(){
 }
 
 function cxTab(name){
+  FB.tab=name;
   ["students","content","admins"].forEach(function(k){
     document.getElementById("pane-"+k).classList.add("hidden");
     var b=document.getElementById("tab-"+k); if(b) b.classList.toggle("on",k===name);
   });
   document.getElementById("pane-"+name).classList.remove("hidden");
+  if(name==="students"){ cxUnseenSet(0); cxWatchStudents(); }
   if(name==="content") cxLoadSubjects();
   if(name==="admins") cxRenderAdmins();
 }
