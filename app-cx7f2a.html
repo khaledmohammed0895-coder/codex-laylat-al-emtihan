@@ -369,6 +369,29 @@ main.wrap{padding-bottom:96px}
 .cx-card .nm{font-size:15px;font-weight:800;color:var(--cx-ink);line-height:1.5}
 .cx-card .dt{font-size:12px;color:var(--cx-muted);margin-top:6px}
 .credit,.foot{display:none!important}
+.wrap-pad{padding:0 2px 10px}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+@media(max-width:430px){.pay-grid{grid-template-columns:1fr}}
+.pay-card{background:var(--cx-card);border:1px solid var(--cx-line);border-radius:16px;padding:12px 12px 13px;display:flex;flex-direction:column;gap:7px}
+.pay-card.on{border-color:var(--cx-green)}
+.pay-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pay-t{font-weight:800;font-size:14.5px}
+.pay-chip{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:#efece4;color:#7d776c}
+.pay-chip.on{background:var(--cx-green-l);color:var(--cx-green-d)}
+.pay-sub{font-size:12.5px;color:var(--cx-muted);line-height:1.7;min-height:44px}
+.pay-card .btn{width:100%;margin:0;font-size:13px;padding:9px 10px}
+.ab-item{background:var(--cx-card);border:1px solid var(--cx-line);border-radius:14px;padding:12px 14px;margin:0 0 9px}
+.ab-q{font-weight:700;font-size:14px;line-height:1.85}
+.ab-a{margin-top:8px;padding-top:8px;border-top:1px dashed var(--cx-line);color:var(--cx-green-d);font-size:13.5px;line-height:1.85}
+.ab-ask{background:var(--cx-card);border:1px solid var(--cx-line);border-radius:16px;padding:16px;margin:0 0 12px}
+.ab-ask .cx-days{font-size:30px}
+.ab-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.ab-bar .btn{margin:0;font-size:13px;padding:9px 12px}
+.ab-cert{border:2px solid var(--cx-green);border-radius:18px;padding:20px 18px;text-align:center;background:var(--cx-card)}
+.ab-cert .t{font-weight:800;font-size:15px;color:var(--cx-green-d)}
+.ab-cert .n{font-size:20px;font-weight:800;margin:10px 0 2px}
+.ab-cert .s{font-size:34px;font-weight:800;color:var(--cx-green);line-height:1.2;margin:8px 0 2px}
+.ab-cert .m{font-size:12.5px;color:var(--cx-muted);margin-top:10px;line-height:1.9}
 .cx-search{position:relative}
 .cx-search-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--cx-muted);display:flex}
 .cx-ic{vertical-align:-3px}
@@ -521,6 +544,8 @@ body.cx-levels #level-picker{display:block}
 
   <!-- ============ EXAM (تجريبي بمؤقت) ============ -->
   <section id="view-exam" class="hidden"></section>
+  <section id="view-bank" class="hidden"></section>
+  <section id="view-assist" class="hidden"></section>
 
   <!-- ============ ADMIN ============ -->
   <section id="view-admin" class="hidden"></section>
@@ -1451,6 +1476,9 @@ window.cxSheetsFor = function (grade) {
 
   function route() {
     var hash = location.hash || "#/";
+    var __vB = document.getElementById("view-bank"), __vA = document.getElementById("view-assist");
+    if (__vB) __vB.classList.add("hidden");
+    if (__vA) __vA.classList.add("hidden");
     if (window.__cxNeedsPhone) { if (window.cxNeedPhone) window.cxNeedPhone(); return; }
     if (window.__cxBlocked || (window.cxIsBlockedCached && window.cxIsBlockedCached())) {
       window.__cxBlocked = true;
@@ -1475,6 +1503,27 @@ window.cxSheetsFor = function (grade) {
     if (viewExam) viewExam.classList.add("hidden");
     if (window.cxExamStop && hash.indexOf("#/exam/") !== 0) window.cxExamStop();
 
+    if (hash.indexOf("#/bank") === 0 || hash.indexOf("#/assist") === 0) {
+      document.body.classList.remove("sheet-view");
+      viewHome.classList.add("hidden");
+      viewDay.classList.add("hidden");
+      viewSheet.classList.add("hidden");
+      if (viewAdmin) viewAdmin.classList.add("hidden");
+      if (viewSettings) viewSettings.classList.add("hidden");
+      if (viewQuiz) viewQuiz.classList.add("hidden");
+      if (viewExam) viewExam.classList.add("hidden");
+      if (hash.indexOf("#/bank") === 0) {
+        var vb = document.getElementById("view-bank");
+        if (vb) { vb.classList.remove("hidden"); if (window.cxRenderBank) window.cxRenderBank(); }
+        document.title = "بنك الأسئلة — مراجعة ليلة الامتحان";
+      } else {
+        var va = document.getElementById("view-assist");
+        if (va) { va.classList.remove("hidden"); if (window.cxRenderAssist) window.cxRenderAssist(); }
+        document.title = "المساعد الذكي — مراجعة ليلة الامتحان";
+      }
+      window.scrollTo(0, 0);
+      return;
+    }
     if (hash.indexOf("#/settings") === 0) {
       document.body.classList.remove("sheet-view");
       if (viewSettings) viewSettings.classList.remove("hidden");
@@ -2622,6 +2671,11 @@ var CX_FB = {
     h += '</tbody></table>';
     h += '<p class="small">التنبيهات واللغة بيتحفظوا كتفضيل في حسابك. الواجهة والورق عربي دلوقتي، والإنجليزي هيتضاف بعدين، ومفيش إشعارات push لسه — التفضيل محفوظ لحد ما تتضاف.</p>';
 
+    h += '<h3 class="blk">المزايا المدفوعة</h3>';
+    h += '<p class="small" style="margin:0 0 10px">المزايا دي بتتفتح من صفحة المطوّر، ومفيش أي دفع جوه التطبيق.</p>';
+    h += '<div class="pay-grid">' + cxPaidCard("bank", "بنك الأسئلة", "كل أسئلة الورق في مكان واحد، بالإجابة، تفتحها براحتك.", "#/bank") +
+         cxPaidCard("assist", "المساعد الذكي", "أسئلة متكيّفة مع مستواك، وسؤال جديد بدل كل غلطة، وشهادة في الآخر.", "#/assist") + '</div>';
+
     h += '<h3 class="blk">الدعم والتواصل</h3>';
     h += '<p class="small" style="margin:0 0 8px">لو حصلت مشكلة أو عندك سؤال، كلّم الدعم على الرقم ده:</p>';
     h += '<div class="bar"><a class="btn pri" href="tel:' + esc(supportNum()) + '">اتصل بالدعم: ' + esc(supportNum()) + '</a></div>';
@@ -2648,6 +2702,28 @@ var CX_FB = {
     host.innerHTML = h;
     loadProfile();
   };
+
+  function cxPaidOn(key) {
+    var d = window.__cxProfile || {};
+    var p = d.paid;
+    if (p === true) return true;
+    if (p && typeof p === "object") return p[key] === true;
+    if (typeof d.paidBank === "boolean" && key === "bank") return d.paidBank;
+    if (typeof d.paidAssist === "boolean" && key === "assist") return d.paidAssist;
+    return false;
+  }
+  window.cxPaidOn = cxPaidOn;
+
+  function cxPaidCard(key, title, sub, href) {
+    var on = cxPaidOn(key);
+    var h = '<div class="pay-card' + (on ? " on" : "") + '">';
+    h += '<div class="pay-top"><span class="pay-t">' + esc(title) + '</span><span class="pay-chip' + (on ? " on" : "") + '">' + (on ? "مفتوح" : "مقفول") + '</span></div>';
+    h += '<div class="pay-sub">' + esc(sub) + '</div>';
+    if (on) h += '<button class="btn pri wide" onclick="location.hash=\'' + href + '\'">افتح</button>';
+    else h += '<button class="btn wide" disabled>يفتح من صفحة المطوّر</button>';
+    h += '</div>';
+    return h;
+  }
 
   function loadProfile() {
     if (!CX_FB.user || !CX_FB.db) return;
@@ -3197,6 +3273,256 @@ var CX_FB = {
     render();
   };
 })();
+
+/* ===================== بنك الأسئلة + المساعد الذكي ===================== */
+(function () {
+  "use strict";
+
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  function rich(s) { return String(s == null ? "" : s); }
+  function curGrade() { try { return CX_CONFIG.currentGrade; } catch (e) { return ""; } }
+  function allSheets() {
+    try { return (window.cxSheetsFor ? window.cxSheetsFor(curGrade()) : {}) || {}; } catch (e) { return {}; }
+  }
+  function getSheet(id) {
+    try { return (window.CXStore && CXStore.getSheet) ? CXStore.getSheet(id) : null; } catch (e) { return null; }
+  }
+  function qaOf(id) {
+    var sh = getSheet(id), out = [];
+    if (!sh) return out;
+    (sh.blocks || []).forEach(function (b) {
+      if (b.kind === "qa") (b.items || []).forEach(function (it) {
+        if (it && it.q) out.push({ q: it.q, a: it.a || "" });
+      });
+    });
+    return out;
+  }
+  function sheetTitle(id) { var sh = getSheet(id); return sh ? (sh.title || id) : id; }
+  function paid(key) { try { return !!(window.cxPaidOn && window.cxPaidOn(key)); } catch (e) { return false; } }
+  function studentName() {
+    var d = window.__cxProfile || {};
+    var n = d.name || d.studentName || d.displayName || "";
+    if (!n) { try { n = (window.CX_FB && CX_FB.user && (CX_FB.user.displayName || "")) || ""; } catch (e) {} }
+    return n || "الطالب";
+  }
+  function todayAr() {
+    try { return new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function shuffled(a) {
+    var x = a.slice();
+    for (var i = x.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = x[i]; x[i] = x[j]; x[j] = t; }
+    return x;
+  }
+  function lockBox(title) {
+    return '<div class="ab-ask"><div class="pay-top"><span class="pay-t">' + esc(title) +
+      '</span><span class="pay-chip">مقفول</span></div>' +
+      '<p class="small" style="margin:10px 0 12px">الميزة دي بتتفتح من صفحة المطوّر.</p>' +
+      '<button class="btn pri wide" onclick="location.hash=\'#/settings\'">الإعدادات</button></div>';
+  }
+
+  /* ---------------- بنك الأسئلة ---------------- */
+  var bankFilter = "";
+
+  window.cxBankFilter = function (id) { bankFilter = id || ""; window.cxRenderBank(); };
+
+  window.cxRenderBank = function () {
+    var host = $("view-bank");
+    if (!host) return;
+    if (!window.CX_AUTHED) { host.innerHTML = ""; return; }
+    if (!paid("bank")) { host.innerHTML = '<div class="wrap-pad">' + lockBox("بنك الأسئلة") + '</div>'; return; }
+
+    var ids = Object.keys(allSheets());
+    var total = 0, per = {};
+    ids.forEach(function (id) { per[id] = qaOf(id).length; total += per[id]; });
+
+    var h = '<div class="wrap-pad">';
+    h += '<div class="cx-sect-h" style="margin-top:6px">بنك الأسئلة (<span>' + ar(total) + '</span>)</div>';
+    if (!total) {
+      h += '<div class="ab-ask"><p class="small" style="margin:0">بنك الأسئلة لسه فاضي للصف ده. أول ما الورق ينزل، الأسئلة بتظهر هنا لوحدها.</p></div></div>';
+      host.innerHTML = h;
+      return;
+    }
+    h += '<div class="ab-bar no-print"><button class="btn' + (bankFilter ? "" : " pri") + '" onclick="cxBankFilter(\'\')">كل المواد (' + ar(total) + ')</button>';
+    ids.forEach(function (id) {
+      if (!per[id]) return;
+      h += '<button class="btn' + (bankFilter === id ? " pri" : "") + '" onclick="cxBankFilter(\'' + esc(id).replace(/'/g, "") + '\')">' +
+        esc(sheetTitle(id)) + ' (' + ar(per[id]) + ')</button>';
+    });
+    h += '</div>';
+
+    var show = bankFilter && per[bankFilter] ? [bankFilter] : ids;
+    show.forEach(function (id) {
+      var qs = qaOf(id);
+      if (!qs.length) return;
+      h += '<h3 class="blk">' + esc(sheetTitle(id)) + ' — ' + ar(qs.length) + ' سؤال</h3>';
+      qs.forEach(function (q, i) {
+        h += '<div class="ab-item"><div class="ab-q">' + ar(i + 1) + '. ' + rich(q.q) + '</div>' +
+          '<details class="no-print"><summary class="small">الإجابة</summary><div class="ab-a">' + rich(q.a) + '</div></details></div>';
+      });
+    });
+    h += '<div class="bar no-print" style="margin-top:10px"><button class="btn" onclick="location.hash=\'#/assist\'">جرّب المساعد الذكي</button>' +
+      '<button class="btn" onclick="window.print()">اطبع الأسئلة</button></div>';
+    h += '</div>';
+    host.innerHTML = h;
+  };
+
+  /* ---------------- المساعد الذكي: محرك بنك أسئلة متكيّف ---------------- */
+  var SESSION = 12;
+  var as = null;
+
+  function poolSheets() {
+    var ids = Object.keys(allSheets()), out = [];
+    ids.forEach(function (id) { var qs = qaOf(id); if (qs.length) out.push({ id: id, qs: qs }); });
+    return out;
+  }
+
+  function buildState(pool, label) {
+    var topics = pool.map(function (t) {
+      var n = t.qs.length;
+      var b1 = Math.max(1, Math.round(n / 3)), b2 = Math.max(b1, Math.round(2 * n / 3));
+      return {
+        id: t.id, title: sheetTitle(t.id), qs: shuffled(t.qs),
+        tier: [0, Math.min(b1, n - 1), Math.min(b2, n - 1)],
+        level: 1, asked: 0, right: 0, used: {}
+      };
+    });
+    return {
+      stage: "run", label: label, topics: topics, i: 0, right: 0, wrong: [],
+      items: [], cur: null, startedAt: Date.now()
+    };
+  }
+
+  function pickNext() {
+    /* الموضوع الأضعف بياخد السؤال الجاي، والمستوى بيحدد الصعوبة جوه الورقة */
+    var cands = as.topics.filter(function (t) { return t.asked < t.qs.length; });
+    if (!cands.length) return null;
+    cands.sort(function (a, b) {
+      var ra = a.asked ? a.right / a.asked : 0.5, rb = b.asked ? b.right / b.asked : 0.5;
+      if (ra !== rb) return ra - rb;
+      return a.asked - b.asked;
+    });
+    var t = cands[0], start = t.tier[t.level], n = t.qs.length, picked = -1;
+    for (var k = 0; k < n; k++) {
+      var idx = (start + k) % n;
+      if (!t.used[idx]) { picked = idx; break; }
+    }
+    if (picked < 0) return null;
+    t.used[picked] = 1;
+    return { topic: t, idx: picked, q: t.qs[picked] };
+  }
+
+  function nextQuestion() {
+    if (as.i >= SESSION) { as.stage = "done"; window.cxRenderAssist(); return; }
+    as.cur = pickNext();
+    if (!as.cur) { as.stage = "done"; }
+    window.cxRenderAssist();
+  }
+
+  window.cxAsStart = function (sheetId) {
+    var pool = poolSheets();
+    if (sheetId) pool = pool.filter(function (t) { return t.id === sheetId; });
+    if (!pool.length) { window.cxRenderAssist(); return; }
+    as = buildState(pool, sheetId ? sheetTitle(sheetId) : "كل المواد");
+    nextQuestion();
+  };
+
+  window.cxAsAnswer = function (ok) {
+    if (!as || as.stage !== "run" || !as.cur) return;
+    var t = as.cur.topic;
+    t.asked++;
+    if (ok) { t.right++; as.right++; if (t.level < 2) t.level++; }
+    else {
+      as.wrong.push({ q: as.cur.q.q, a: as.cur.q.a, title: t.title });
+      if (t.level > 0) t.level--;
+      /* بدل الغلطة: المستوى بينزل، والسؤال الجاي من نفس الورقة على مستوى أسهل */
+    }
+    as.i++;
+    nextQuestion();
+  };
+
+  window.cxAsQuit = function () { as = null; location.hash = "#/"; };
+
+  window.cxRenderAssist = function () {
+    var host = $("view-assist");
+    if (!host) return;
+    if (!window.CX_AUTHED) { host.innerHTML = ""; return; }
+    if (!paid("assist")) { host.innerHTML = '<div class="wrap-pad">' + lockBox("المساعد الذكي") + '</div>'; return; }
+
+    var h = '<div class="wrap-pad">';
+
+    if (!as) {
+      var pool = poolSheets();
+      h += '<div class="cx-sect-h" style="margin-top:6px">المساعد الذكي</div>';
+      h += '<div class="ab-ask"><p class="small" style="margin:0 0 4px">' + ar(SESSION) + ' سؤال بيتغيّروا على مستواك: كل ما تجاوب صح بيصعّب، وكل غلطة بينزل لمستوى أسهل ويجيب سؤال تاني بدالها.</p></div>';
+      if (!pool.length) {
+        h += '<div class="ab-ask"><p class="small" style="margin:0">لسه مفيش أسئلة للصف ده. أول ما الورق ينزل، المساعد بيشتغل لوحده.</p></div></div>';
+        host.innerHTML = h;
+        return;
+      }
+      h += '<h3 class="blk">تذاكر أنهي مادة؟</h3><div class="ab-bar">';
+      h += '<button class="btn pri" onclick="cxAsStart(\'\')">كل المواد</button>';
+      pool.forEach(function (t) {
+        h += '<button class="btn" onclick="cxAsStart(\'' + esc(t.id).replace(/'/g, "") + '\')">' + esc(sheetTitle(t.id)) + '</button>';
+      });
+      h += '</div></div>';
+      host.innerHTML = h;
+      return;
+    }
+
+    if (as.stage === "run" && as.cur) {
+      var pct = Math.round((as.i) * 100 / SESSION);
+      h += '<div class="ab-ask">';
+      h += '<div class="pay-top"><span class="small">' + esc(as.label) + '</span><span class="small">سؤال ' + ar(as.i + 1) + ' من ' + ar(SESSION) + '</span></div>';
+      h += '<div class="exam-prog" style="margin:8px 0 12px"><span style="width:' + pct + '%"></span></div>';
+      h += '<div class="ab-q" style="font-size:15.5px">' + rich(as.cur.q.q) + '</div>';
+      h += '<div class="bar no-print" style="margin-top:14px"><button class="btn pri" onclick="cxAsAnswer(true)">عرفتها ✓</button>' +
+        '<button class="btn danger" onclick="cxAsAnswer(false)">مش عارف ✗</button></div>';
+      h += '</div>';
+      if (as.wrong.length) {
+        h += '<h3 class="blk">اللي غلطت فيه (' + ar(as.wrong.length) + ')</h3>';
+        as.wrong.forEach(function (w) {
+          h += '<div class="ab-item"><div class="ab-q">' + rich(w.q) + '</div><div class="ab-a">' + rich(w.a) + '</div></div>';
+        });
+      }
+      h += '<div class="bar no-print"><button class="btn" onclick="cxAsQuit()">→ ارجع</button></div>';
+      h += '</div>';
+      host.innerHTML = h;
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    /* الشهادة */
+    var total = as.i || 1, pct2 = Math.round(as.right * 100 / total);
+    var mark = pct2 >= 90 ? "ممتاز" : pct2 >= 75 ? "جيد جداً" : pct2 >= 60 ? "جيد" : "محتاج مراجعة";
+    h += '<div class="ab-cert">';
+    h += '<div class="t">شهادة إتمام مراجعة</div>';
+    h += '<div class="n">' + esc(studentName()) + '</div>';
+    h += '<div class="small">' + esc(as.label) + '</div>';
+    h += '<div class="s">' + ar(pct2) + '٪</div>';
+    h += '<div class="small">' + ar(as.right) + ' صح من ' + ar(total) + ' · التقدير: ' + esc(mark) + '</div>';
+    h += '<div class="m">التاريخ: ' + esc(todayAr()) + '<br>مراجعة ليلة الامتحان — CODE.X © 2026</div>';
+    h += '</div>';
+    if (as.wrong.length) {
+      h += '<h3 class="blk no-print">راجع دول قبل ما تقفل</h3>';
+      as.wrong.forEach(function (w) {
+        h += '<div class="ab-item no-print"><div class="ab-q">' + rich(w.q) + '</div><div class="ab-a">' + rich(w.a) + '</div></div>';
+      });
+    }
+    h += '<div class="bar no-print" style="margin-top:12px"><button class="btn pri" onclick="window.print()">اطبع الشهادة</button>' +
+      '<button class="btn" onclick="cxAsStart(\'\')">جلسة تانية</button><button class="btn" onclick="cxAsQuit()">→ ارجع</button></div>';
+    h += '</div>';
+    host.innerHTML = h;
+    window.scrollTo(0, 0);
+  };
+})();
+
 
 /* ===================== بوابة رقم الموبايل ===================== */
 window.__cxNeedsPhone = false;
