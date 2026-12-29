@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-29-1450";
+  var BUILD="2026-12-29-1515";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -146,6 +146,14 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   #st-table td:nth-child(3)::before{content:"الصف: ";color:var(--muted)}
   #st-table td:nth-child(6)::before{content:"التسجيل: ";color:var(--muted)}
   #st-table tr.row-blocked{background:var(--red-l)}
+  #au-list table,#au-list tbody{display:block;width:100%}
+  #au-list thead{display:none}
+  #au-list tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"act time" "who who" "tgt tgt";gap:2px 8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;background:#fff}
+  #au-list td{display:block;border:0;padding:0;background:transparent!important;text-align:right;white-space:normal}
+  #au-list td:nth-child(1){grid-area:time;font-size:11px;color:var(--muted)}
+  #au-list td:nth-child(2){grid-area:who;font-size:11px;color:var(--muted);word-break:break-all}
+  #au-list td:nth-child(3){grid-area:act;font-size:12.5px;font-weight:700}
+  #au-list td:nth-child(4){grid-area:tgt;font-size:11.5px;color:var(--ink2)}
   #st-table td:nth-child(4) .b-ok,#st-table td:nth-child(4) .b-blocked{padding:1px 6px;font-size:11px;white-space:nowrap}
   .btn{padding:4px 5px;font-size:11px;white-space:nowrap}
   .newbadge{min-width:16px;height:16px;line-height:16px;font-size:10px}
@@ -215,6 +223,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
       <button id="tab-students" class="on" onclick="cxTab('students')">الطلبة<span id="tab-badge" class="newbadge hidden">٠</span></button>
       <button id="tab-content" onclick="cxTab('content')">المحتوى</button>
       <button id="tab-admins" onclick="cxTab('admins')">الحسابات</button>
+      <button id="tab-audit" class="hidden" onclick="cxTab('audit')">السجل</button>
     </div>
 
     <div id="pane-students">
@@ -298,11 +307,27 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
       <div class="card">
         <h2>حسابات الأدمن</h2>
         <p class="small">أنت اللي بتعمل الحسابات هنا. اسم المستخدم بيتحوّل تلقائياً لبريد <code dir="ltr">اسم@admin.codex.app</code>، وبيتكتب في مجموعة <code>admins</code>.</p>
-        <input id="ad-user" class="in" placeholder="اسم المستخدم الجديد" dir="ltr">
-        <input id="ad-pass" class="in" type="password" placeholder="كلمة سر قوية (٨ حروف على الأقل)" dir="ltr">
-        <button class="btn pri wide" onclick="cxCreateAdmin()">إنشاء حساب أدمن</button>
+        <div id="ad-create-box">
+          <input id="ad-user" class="in" placeholder="اسم المستخدم الجديد" dir="ltr">
+          <input id="ad-pass" class="in" type="password" placeholder="كلمة سر قوية (٨ حروف على الأقل)" dir="ltr">
+          <button class="btn pri wide" onclick="cxCreateAdmin()">إنشاء حساب أدمن</button>
+        </div>
+        <p class="small" id="ad-note" style="margin-top:8px"></p>
         <div id="ad-msg" class="msg"></div>
         <div id="ad-list"></div>
+      </div>
+    </div>
+
+    <div id="pane-audit" class="hidden">
+      <div class="card">
+        <h2>سجل العمليات</h2>
+        <p class="small">كل عملية بيعملها أي أدمن بتتسجل هنا: مين عملها، إمتى، وإيه اللي اتعمل.</p>
+        <div class="bar">
+          <input id="au-q" class="in" style="max-width:240px;margin-top:0;flex:1 1 160px" placeholder="فلتر باسم الأدمن أو بريده" oninput="cxRenderAudit()">
+          <button class="btn" onclick="cxRenderAudit()">تحديث</button>
+        </div>
+        <div id="au-msg" class="msg"></div>
+        <div id="au-list"></div>
       </div>
     </div>
 
@@ -336,6 +361,38 @@ var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 var FB = { ready:false, auth:null, db:null, user:null, isAdmin:false, students:[], subjects:{}, error:"", unsub:null, tab:"students" };
 
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function cxAudit(action,target,detail){
+  /* fire-and-forget: أي فشل هنا ما بيوقفش العملية الأصلية ولا بيغيّر نتيجتها */
+  try{
+    if(!FB.db||!FB.user) return;
+    FB.db.collection("audit").add({
+      at: firebase.firestore.FieldValue.serverTimestamp(),
+      uid: FB.user.uid,
+      email: FB.user.email||"",
+      action: String(action||""),
+      target: String(target==null?"":target),
+      detail: String(detail==null?"":detail)
+    }).catch(function(){});
+  }catch(e){}
+}
+var CX_ACTIONS={block:"إيقاف حساب",unblock:"إرجاع حساب",edit_student:"تعديل بيانات طالب",
+  delete_student:"حذف سجل طالب",save_subject:"حفظ مادة",delete_subject:"حذف مادة",
+  save_sheet:"حفظ ورقة",delete_sheet:"حذف ورقة",restore_content:"استعادة نسخة محتوى",
+  banner_send:"إرسال رسالة للطلبة",banner_stop:"إيقاف الرسالة",
+  schedule_set:"جدولة فتح ورقة",schedule_clear:"إلغاء جدولة ورقة",
+  add_admin:"إضافة أدمن",remove_admin:"حذف أدمن"};
+function cxRoleLabel(r){
+  if(r==="owner") return "مالك";
+  if(r==="editor") return "محرر";
+  return "مالك (افتراضي)";
+}
+function cxApplyRole(){
+  var owner = FB.role!=="editor";
+  var box=document.getElementById("ad-create-box"); if(box) box.classList.toggle("hidden",!owner);
+  var tab=document.getElementById("tab-audit"); if(tab) tab.classList.toggle("hidden",!owner);
+  var note=document.getElementById("ad-note");
+  if(note) note.textContent = owner ? "" : "أنت محرر: تقدر تشوف الحسابات بس، مش تقدر تضيف أو تحذف أدمن.";
+}
 function gradeName(id){for(var i=0;i<CX_CONFIG.grades.length;i++){if(CX_CONFIG.grades[i].id===id)return CX_CONFIG.grades[i].name;}return id||"—";}
 
 function inject(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.async=true;s.onload=res;s.onerror=function(){rej(new Error("SDK_LOAD_FAILED"));};document.head.appendChild(s);});}
@@ -359,6 +416,8 @@ function checkAdmin(){
   if(!FB.user||!FB.db){ showLogin(); return; }
   FB.db.collection("admins").doc(FB.user.uid).get().then(function(d){
     FB.isAdmin=d.exists;
+    FB.role = d.exists ? ((d.data()||{}).role || "owner") : "";
+    cxApplyRole();
     if(d.exists){ showApp(); } else { showLogin(); lgMsg("الحساب ده مش أدمن: مفيش وثيقة في مجموعة admins بالـuid بتاعه.","err"); FB.auth.signOut(); }
   }).catch(function(e){
     showLogin();
@@ -756,6 +815,7 @@ function cxToggleBlock(uid,email,block){
         : n>1 ? "تم إرجاع الحساب ✓ (" + (n===2 ? "سجلين" : cxAr(n) + " " + (n<=10 ? "سجلات" : "سجل")) + " بنفس الإيميل)"
         : "تم إرجاع الحساب ✓";
     }
+    cxAudit(block?"block":"unblock", mail||uid, (FB.user&&FB.user.email)||"");
     cxLoadStudents(function(){ msg("st-msg",said,"ok"); });
   }).catch(function(e){ msg("st-msg",friendly(e,"write"),"err"); });
 }
@@ -832,10 +892,12 @@ function cxStudentDetails(st){
   save.className="btn pri"; save.textContent="حفظ التعديل";
   save.addEventListener("click",function(){ cxSaveStudent(st); });
   bar2.appendChild(save);
-  var del=document.createElement("button");
-  del.className="btn danger"; del.textContent="حذف السجل";
-  del.addEventListener("click",function(){ cxDeleteStudent(st); });
-  bar2.appendChild(del);
+  if(FB.role!=="editor"){
+    var del=document.createElement("button");
+    del.className="btn danger"; del.textContent="حذف السجل";
+    del.addEventListener("click",function(){ cxDeleteStudent(st); });
+    bar2.appendChild(del);
+  }
   card.appendChild(bar2);
   var hint=document.createElement("p");
   hint.className="small";
@@ -891,12 +953,14 @@ function cxSaveStudent(st){
   FB.db.collection("users").doc(st.uid).set(changes,{merge:true}).then(function(){
     return new Promise(function(res){ cxLoadStudents(function(){res(true);}); });
   }).then(function(){
+    cxAudit("edit_student", st.email||st.uid, JSON.stringify(changes));
     var host=document.getElementById("st-details"); if(host) host.textContent="";
     msg("st-msg","تم تعديل السجل ✓","ok");
   }).catch(function(e){ msg("st-msg",friendly(e,"write"),"err"); });
 }
 
 function cxDeleteStudent(st){
+  if(FB.role!=="owner"){ msg("st-msg","حذف سجل الطالب للمالك بس — أنت محرر.","err"); return; }
   var who=st.email||st.uid;
   var t=prompt("هتحذف سجل "+who+" نهائيًا من قاعدة البيانات.\nاكتب كلمة: حذف\n\nملحوظة: حساب الدخول نفسه (Firebase Auth) بيفضل موجود.");
   if(t===null) return;
@@ -905,6 +969,7 @@ function cxDeleteStudent(st){
   FB.db.collection("users").doc(st.uid).delete().then(function(){
     return new Promise(function(res){ cxLoadStudents(function(){res(true);}); });
   }).then(function(){
+    cxAudit("delete_student", st.email||st.uid, "");
     var host=document.getElementById("st-details"); if(host) host.textContent="";
     msg("st-msg","اتحذف السجل ✓ — حساب الدخول لسه موجود في Firebase Auth ومش بيتحذف من هنا.","ok");
   }).catch(function(e){ msg("st-msg",friendly(e,"write"),"err"); });
@@ -933,6 +998,7 @@ function cxBroadcast(mode){
   });
   chain.then(function(){
     if(!bad.length){
+      cxAudit(mode==="off"?"banner_stop":"banner_send", ok.map(gradeName).join("، "), mode==="off"?"":text);
       msg("bc-msg",(mode==="off"?"اتوقف البانر ✓":"اتبعتت ✓")+" — "+ok.map(gradeName).join("، "),"ok");
     }else{
       msg("bc-msg","نجح في: "+(ok.length?ok.map(gradeName).join("، "):"مفيش")+" — فشل في: "+bad.join(" | "),"err");
@@ -955,9 +1021,13 @@ function cxFillSheetSel(){
   });
 }
 
+function cxFieldSeg(id){
+  /* أي معرّف مش مُعرِّف بسيط بيتحط بين علامتي تنصيص عكسيتين في مسار الحقل */
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(id) ? id : ("`" + id + "`");
+}
 function cxWriteSheetField(g,id,field,value){
   return FB.user.getIdToken().then(function(tok){
-    var path="sheets."+id+"."+field;
+    var path="sheets."+cxFieldSeg(id)+"."+field;
     var url="https://firestore.googleapis.com/v1/projects/"+CX_CONFIG.firebase.projectId+
             "/databases/(default)/documents/content/"+encodeURIComponent(g)+
             "?updateMask.fieldPaths="+encodeURIComponent(path);
@@ -972,8 +1042,8 @@ function cxScheduleSheet(on){
   var sel=document.getElementById("sc-sheet"), when=document.getElementById("sc-when");
   var id=sel?sel.value:"", g=cxCtGrade();
   if(!id){ msg("sc-msg","اختار ورقة الأول.","err"); return; }
-  if(!/^[A-Za-z0-9_]+$/.test(id)){
-    msg("sc-msg","معرّف الورقة («"+id+"») فيه حروف مش مسموحة في مسار الحقل — مش هينفع أجدولها من هنا.","err"); return;
+  if(!id || /[`]/.test(id)){
+    msg("sc-msg","معرّف الورقة («"+id+"») مش صالح لمسار الحقل — مش هينفع أجدولها من هنا.","err"); return;
   }
   var val=null, d=null;
   if(on){
@@ -990,6 +1060,7 @@ function cxScheduleSheet(on){
   if(!confirm(q)) return;
   msg("sc-msg","بيحفظ…");
   cxWriteSheetField(g,id,"releaseAt",val).then(function(){
+    cxAudit(on?"schedule_set":"schedule_clear", gradeName(g)+" · "+nm, on?d.toLocaleString("ar-EG"):"");
     msg("sc-msg", on ? ("اتجدولت ✓ — هتفتح "+d.toLocaleString("ar-EG")) : "اتفتحت فورًا ✓ (الجدولة اتشالت)","ok");
   }).catch(function(e){ msg("sc-msg","فشل الحفظ — "+((e&&e.message)?e.message:"خطأ"),"err"); });
 }
@@ -1035,9 +1106,14 @@ function cxRenderSubjects(){
     var c3=document.createElement("td"); c3.className="small";
     c3.textContent=sub.hasSheet?"ورقة موجودة":"مفيش ورقة"; tr.appendChild(c3);
     var c4=document.createElement("td");
-    var btn=document.createElement("button"); btn.className="btn danger"; btn.textContent="حذف";
-    btn.addEventListener("click",function(){ cxDelSubject(id); });
-    c4.appendChild(btn); tr.appendChild(c4);
+    if(FB.role!=="editor"){
+      var btn=document.createElement("button"); btn.className="btn danger"; btn.textContent="حذف";
+      btn.addEventListener("click",function(){ cxDelSubject(id); });
+      c4.appendChild(btn);
+    }else{
+      c4.className="small"; c4.textContent="—";
+    }
+    tr.appendChild(c4);
     tbody.appendChild(tr);
   });
   table.appendChild(tbody); host.appendChild(table);
@@ -1105,10 +1181,12 @@ function cxAddSubject(){
   if(!n||!id){msg("ct-msg","اكتب الاسم والمعرّف.","err");return;}
   msg("ct-msg","بيحفظ…");
   cxEditContent(function(data){ data.subjects[id]={name:n,order:99}; }).then(function(){
+    cxAudit("save_subject", id, n+" · "+gradeName(cxCtGrade()));
     msg("ct-msg","اتضافت في محتوى "+gradeName(cxCtGrade())+" ✓","ok"); cxLoadSubjects();
   }).catch(function(e){ msg("ct-msg",friendly(e),"err"); });
 }
 function cxDelSubject(id){
+  if(FB.role!=="owner"){ msg("ct-msg","حذف المادة للمالك بس — أنت محرر.","err"); return; }
   if(!confirm("تحذف المادة «"+id+"» من محتوى "+gradeName(cxCtGrade())+"؟"))return;
   msg("ct-msg","بيحفظ…");
   cxEditContent(function(data){
@@ -1116,6 +1194,7 @@ function cxDelSubject(id){
     delete data.sheets[id];
     data.needsBook=(data.needsBook||[]).filter(function(x){return x!==id;});
   }).then(function(){
+    cxAudit("delete_subject", id, gradeName(cxCtGrade()));
     msg("ct-msg","اتحذفت ✓","ok"); cxLoadSubjects();
   }).catch(function(e){ msg("ct-msg",friendly(e),"err"); });
 }
@@ -1129,6 +1208,7 @@ function cxAddSheet(){
     data.needsBook=(data.needsBook||[]).filter(function(x){return x!==o.id;});
     if(!data.subjects[o.id]) data.subjects[o.id]={name:o.title||o.id,order:99};
   }).then(function(){
+    cxAudit("save_sheet", o.id, (o.title||"")+" · "+gradeName(cxCtGrade()));
     msg("ct-json-msg","اتحفظت في محتوى "+gradeName(cxCtGrade())+" ✓","ok"); cxLoadSubjects();
   }).catch(function(e){ msg("ct-json-msg",friendly(e),"err"); });
 }
@@ -1181,6 +1261,7 @@ function cxRestoreContent(input){
     },20000);
     var ok=function(){
       if(done) return; done=true; clearTimeout(guard);
+      cxAudit("restore_content", gradeName(g), "عدد المواد: "+Object.keys(data.subjects||{}).length);
       msg("ct-bk-msg","اترجعت نسخة محتوى "+gradeName(g)+" ✓","ok");
       cxLoadSubjects(); cxLoadStudents();
     };
@@ -1211,48 +1292,138 @@ function cxCreateAdmin(){
   var a2=second.auth();
   a2.createUserWithEmailAndPassword(u+"@"+CX_CONFIG.adminDomain,p).then(function(cred){
     var uid=cred.user.uid;
-    return FB.db.collection("admins").doc(uid).set({username:u,email:u+"@"+CX_CONFIG.adminDomain,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:FB.user.email})
+    return FB.db.collection("admins").doc(uid).set({username:u,email:u+"@"+CX_CONFIG.adminDomain,role:"editor",createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:FB.user.email})
       .then(function(){ return a2.signOut(); })
-      .then(function(){ msg("ad-msg","اتعمل الحساب ✓ · اسم المستخدم: "+u+" — سلّمه كلمة السر اللي كتبتها.","ok"); cxRenderAdmins(); });
+      .then(function(){ cxAudit("add_admin", u, "editor"); msg("ad-msg","اتعمل الحساب ✓ · اسم المستخدم: "+u+" — سلّمه كلمة السر اللي كتبتها.","ok"); cxRenderAdmins(); });
   }).catch(function(e){ msg("ad-msg",friendly(e),"err"); });
 }
 function cxRenderAdmins(){
   if(!FB.isAdmin) return;
   var host=document.getElementById("ad-list");
+  if(!host) return;
   FB.db.collection("admins").get().then(function(snap){
     var rows=[];
-    snap.forEach(function(d){ rows.push(d.data()||{id:d.id}); });
+    snap.forEach(function(d){ var v=d.data()||{}; v.id=d.id; rows.push(v); });
     host.textContent="";
     if(!rows.length){
       var empty=document.createElement("p"); empty.className="small";
       empty.textContent="مفيش قراءة للحسابات."; host.appendChild(empty); return;
     }
+    var owner = FB.role!=="editor";
     var table=document.createElement("table");
     var thead=document.createElement("thead"), htr=document.createElement("tr");
-    ["اسم المستخدم","البريد","الدور"].forEach(function(t){
+    var cols = owner ? ["اسم المستخدم","البريد","الدور",""] : ["اسم المستخدم","البريد","الدور"];
+    cols.forEach(function(t){
+      var th=document.createElement("th"); th.textContent=t; htr.appendChild(th);
+    });
+    thead.appendChild(htr); table.appendChild(thead);
+    var tbody=document.createElement("tbody");
+    rows.forEach(function(v){
+      var role = v.role || "owner";
+      var tr=document.createElement("tr");
+      var c1=document.createElement("td"); c1.className="term";
+      c1.textContent=(v.username||v.id||"—")+((FB.user&&v.id===FB.user.uid)?" (أنت)":"");
+      tr.appendChild(c1);
+      var c2=document.createElement("td"); c2.dir="ltr"; c2.textContent=v.email||"—"; tr.appendChild(c2);
+      var c3=document.createElement("td"); c3.textContent=cxRoleLabel(role); tr.appendChild(c3);
+      if(owner){
+        var c4=document.createElement("td");
+        if(role==="owner" || (FB.user&&v.id===FB.user.uid)){
+          c4.className="small"; c4.textContent="—";
+        }else{
+          var b=document.createElement("button"); b.className="btn danger"; b.textContent="حذف";
+          b.addEventListener("click",function(){ cxRemoveAdmin(v.id, v.username||v.email||v.id, role); });
+          c4.appendChild(b);
+        }
+        tr.appendChild(c4);
+      }
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody); host.appendChild(table);
+  }).catch(function(){
+    host.textContent="";
+    var p=document.createElement("p"); p.className="small";
+    p.textContent="تعذّرت قراءة الحسابات."; host.appendChild(p);
+  });
+}
+
+function cxRemoveAdmin(uid,username,role){
+  if(FB.role!=="owner"){ msg("ad-msg","حذف الأدمن للمالك بس — أنت محرر.","err"); return; }
+  if(role==="owner"){ msg("ad-msg","مش هينفع تحذف حساب مالك من هنا.","err"); return; }
+  if(FB.user && uid===FB.user.uid){ msg("ad-msg","مش هينفع تحذف حسابك أنت.","err"); return; }
+  if(!confirm("تحذف حساب الأدمن «"+(username||uid)+"»؟ هيتشال من مجموعة admins ومش هيقدر يفتح اللوحة.")) return;
+  msg("ad-msg","بيحذف…");
+  FB.db.collection("admins").doc(uid).delete().then(function(){
+    cxAudit("remove_admin", username||uid, role||"");
+    msg("ad-msg","اتشال من الأدمن ✓ — حساب الدخول نفسه في Firebase Auth لسه موجود.","ok");
+    cxRenderAdmins();
+  }).catch(function(e){ msg("ad-msg",friendly(e,"write"),"err"); });
+}
+
+function cxRenderAudit(){
+  var host=document.getElementById("au-list");
+  if(!host) return;
+  if(FB.role==="editor"){ host.textContent=""; return; }
+  var q=((document.getElementById("au-q")||{}).value||"").trim().toLowerCase();
+  var done=function(rows){
+    host.textContent="";
+    if(q){
+      rows=rows.filter(function(r){
+        return (String(r.email||"")+" "+String(r.uid||"")+" "+String(r.actor||"")).toLowerCase().indexOf(q)!==-1;
+      });
+    }
+    if(!rows.length){
+      var e=document.createElement("p"); e.className="small";
+      e.textContent=q?"مفيش عمليات مطابقة للفلتر.":"مفيش عمليات مسجلة لسه.";
+      host.appendChild(e); msg("au-msg",""); return;
+    }
+    var table=document.createElement("table");
+    var thead=document.createElement("thead"), htr=document.createElement("tr");
+    ["الوقت","مين عملها","العملية","على إيه"].forEach(function(t){
       var th=document.createElement("th"); th.textContent=t; htr.appendChild(th);
     });
     thead.appendChild(htr); table.appendChild(thead);
     var tbody=document.createElement("tbody");
     rows.forEach(function(v){
       var tr=document.createElement("tr");
-      var c1=document.createElement("td"); c1.className="term"; c1.textContent=v.username||v.id||"—"; tr.appendChild(c1);
-      var c2=document.createElement("td"); c2.dir="ltr"; c2.textContent=v.email||"—"; tr.appendChild(c2);
-      var c3=document.createElement("td"); c3.textContent=v.role||"admin"; tr.appendChild(c3);
+      var c1=document.createElement("td"); c1.className="small"; c1.textContent=v._when||"—"; tr.appendChild(c1);
+      var c2=document.createElement("td"); c2.className="small"; c2.dir="ltr"; c2.textContent=v.email||v.uid||"—"; tr.appendChild(c2);
+      var c3=document.createElement("td"); c3.textContent=cxAuditName(v.action); tr.appendChild(c3);
+      var c4=document.createElement("td"); c4.className="small";
+      c4.textContent=(v.target||"—")+(v.detail?(" · "+v.detail):"");
+      tr.appendChild(c4);
       tbody.appendChild(tr);
     });
     table.appendChild(tbody); host.appendChild(table);
-  }).catch(function(){
-    var host2=document.getElementById("ad-list");
-    host2.textContent="";
-    var p=document.createElement("p"); p.className="small";
-    p.textContent="تعذّرت قراءة الحسابات."; host2.appendChild(p);
-  });
+    msg("au-msg","");
+  };
+  var collect=function(snap){
+    var rows=[];
+    snap.forEach(function(d){
+      var v=d.data()||{};
+      var t=(v.at&&v.at.toDate)?v.at.toDate():null;
+      v._ms=t?t.getTime():0;
+      v._when=t?cxFull(t.getTime()):"—";
+      rows.push(v);
+    });
+    rows.sort(function(a,b){return (b._ms||0)-(a._ms||0);});
+    done(rows);
+  };
+  msg("au-msg","بيقرأ…");
+  FB.db.collection("audit").orderBy("at","desc").limit(100).get().then(collect)
+    .catch(function(){
+      /* لو الترتيب مش متاح، بنقرا ونرتب على الجهاز */
+      FB.db.collection("audit").limit(100).get().then(collect)
+        .catch(function(e){ msg("au-msg","مش قادر أقرا السجل — "+friendly(e),"err"); });
+    });
+}
+function cxAuditName(a){
+  return CX_ACTIONS[a] || (a||"—");
 }
 
 function cxTab(name){
   FB.tab=name;
-  ["students","content","admins"].forEach(function(k){
+  ["students","content","admins","audit"].forEach(function(k){
     document.getElementById("pane-"+k).classList.add("hidden");
     var b=document.getElementById("tab-"+k); if(b) b.classList.toggle("on",k===name);
   });
@@ -1260,6 +1431,7 @@ function cxTab(name){
   if(name==="students"){ cxUnseenSet(0); cxWatchStudents(); }
   if(name==="content") cxLoadSubjects();
   if(name==="admins") cxRenderAdmins();
+  if(name==="audit") cxRenderAudit();
 }
 
 /* ---------- تشغيل ---------- */
