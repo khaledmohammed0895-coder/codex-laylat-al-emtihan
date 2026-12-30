@@ -562,6 +562,7 @@ tr:last-child td{border-bottom:0}
   var CONTENT = null, CURGRADE = "";
 
   /* ---------------- اللي دخلوا: قايمة كل اللي دخلوا التطبيق ---------------- */
+  var RC_ROWS = [], RC_PRES = {}, RC_USERS = {}, RC_WIRED = false;
   function gradeName(g) {
     var id = String(g || "");
     if (!id) return "—";
