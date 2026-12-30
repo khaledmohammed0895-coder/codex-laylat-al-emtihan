@@ -1465,7 +1465,9 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       var col = A.FB.db.collection("notifs");
       Promise.all([
         col.where("audience", "==", "all").limit(30).get().catch(function () { return null; }),
-        col.where("to", "array-contains", A.FB.user.uid).limit(30).get().catch(function () { return null; })
+        col.where("to", "array-contains", A.FB.user.uid).limit(30).get().catch(function () { return null; }),
+        /* إشعارات الصف: بتوصل لأي طالب في الصف، حتى اللي سجل بعد ما الإشعار اتبعت */
+        (G.grade ? col.where("grade", "==", G.grade).limit(40).get().catch(function () { return null; }) : Promise.resolve(null))
       ]).then(function (res) {
         var rows = [], seen = {};
         res.forEach(function (snap) {

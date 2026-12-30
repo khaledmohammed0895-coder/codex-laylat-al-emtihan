@@ -1176,23 +1176,17 @@ tr:last-child td{border-bottom:0}
       var sel = $("ct-grade");
       if (sel && sel.selectedOptions && sel.selectedOptions[0]) gname = String(sel.selectedOptions[0].textContent || "");
     } catch (e) {}
-    return FB.db.collection("users").where("grade", "==", grade).get().then(function (snap) {
-      var to = [];
-      snap.forEach(function (d) {
-        var v = d.data() || {};
-        var em = String(v.email || "").toLowerCase();
-        if (em && em.indexOf("@" + CONFIG.domain) > -1) return;
-        if (String(v.role || "") === "admin") return;
-        to.push(d.id);
-      });
+    /* الإشعار مربوط بالصف نفسه (grade) مش بقايمة أرقام، فأي طالب يسجل بعد كده
+       بيلاقي إشعارات صفه اللي فاتت. to بتفضل موجودة فاضية لأن القواعد بتطلبها. */
+    try {
       return FB.db.collection("notifs").add({
         title: "تم تنزيل ملف: " + String(title || "ملف"),
         body: (gname ? gname + " · " : "") + kindTxt + (size ? (" · " + flSize(size)) : ""),
-        audience: "grade", grade: grade, to: to.slice(0, 5000), readBy: [],
+        audience: "grade", grade: grade, to: [], readBy: [],
         at: flTS(), by: (FB.user && FB.user.email) || "",
         action: "files", fileId: String(fileId || "")
-      });
-    }).catch(function () { return null; });
+      }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
   }
   window.cxDeleteFile = function (id) {
     if (!id) return;
