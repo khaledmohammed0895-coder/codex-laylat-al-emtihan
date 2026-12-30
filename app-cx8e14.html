@@ -879,7 +879,7 @@ body.dark .cx-fg-btn:hover{background:#1b2b34;border-color:var(--cx-green);color
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           </div>
           <div class="pi-h" id="ph-wait-title">طلبك وصل لصاحب التطبيق</div>
-          <div class="pi-p" id="ph-wait-sub">يرجى الانتظار هنا لبضع دقائق لإرسال كود التحقق الخاص بك على واتساب.</div>
+          <div class="pi-p" id="ph-wait-sub">يرجى الانتظار هنا في هذه الصفحة الآن لاستلام رمز التحقق الخاص بك.</div>
           <div class="cx-wait-num"><b dir="ltr" id="ph-wait-phone"></b></div>
           <div id="ph-wait-msg" class="auth-msg"></div>
           <button type="button" id="ph-wait-retry" class="btn pri wide hidden" style="margin-top:14px" onclick="cxLoginRetry()">جرّب تاني</button>
@@ -893,8 +893,12 @@ body.dark .cx-fg-btn:hover{background:#1b2b34;border-color:var(--cx-green);color
           <div class="pi-ic good">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           </div>
-          <div class="pi-h" id="ph-code-title">اكتب كود التحقق</div>
-          <div class="pi-p" id="ph-code-sub">اكتب كود التحقق اللي وصلك على واتساب.</div>
+          <div class="pi-h" id="ph-code-title">الكود بتاعك وصل</div>
+          <div class="pi-p" id="ph-code-sub">ده كودك — انسخه واحفظه، وهتحتاجه كل مرة تدخل.</div>
+          <div class="cx-code-row">
+            <div class="pi-code" id="ph-code-show" dir="ltr"></div>
+            <button type="button" class="btn" id="ph-copy" onclick="cxCopyCode()">كوبي</button>
+          </div>
           <input id="ph-code" class="in pi-code-in" type="text" inputmode="numeric" maxlength="6" placeholder="اكتب الكود هنا" dir="ltr" autocomplete="one-time-code" aria-label="الكود" onkeydown="if(event.key==='Enter'){cxLoginSubmitCode();}">
           <button type="button" class="btn pri wide cx-btn-lg" onclick="cxLoginSubmitCode()">متابعة</button>
           <div id="ph-code-msg" class="auth-msg"></div>
@@ -999,6 +1003,86 @@ var CX_LEVELS = {
 };
 CX_CONTENT.levels = CX_LEVELS;
 
+/* ---------- إجابات الأسئلة: مبتنزلش غير بعد ميعاد فتح الورقة ----------
+   الورق المجدول إجاباته مش في content/{grade}؛ بتتحفظ في content/{grade}__ans_{sheetId}
+   وقراءتها مسموحة بعد releaseAt بس (قاعدة Firestore). */
+var CX_ANS = { byGrade: {}, tried: {} };
+
+function cxAnsStrip(grade, data) {
+  var out = {};
+  Object.keys(data || {}).forEach(function (k) { out[k] = data[k]; });
+  var sheets = (data && data.sheets) || {};
+  var keep = CX_ANS.byGrade[grade] || {};
+  var ns = {};
+  Object.keys(sheets).forEach(function (sid) {
+    var sh = sheets[sid];
+    if (!sh || typeof sh !== "object" || !sh.releaseAt) { ns[sid] = sh; return; }
+    var copy = {};
+    Object.keys(sh).forEach(function (k) { copy[k] = sh[k]; });
+    var arrs = {};
+    copy.blocks = (sh.blocks || []).map(function (b, i) {
+      if (!b || b.kind !== "qa" || !Array.isArray(b.items)) return b;
+      var bb = {};
+      Object.keys(b).forEach(function (k) { bb[k] = b[k]; });
+      var arr = [];
+      bb.items = b.items.map(function (it) {
+        var c = {};
+        Object.keys(it || {}).forEach(function (k) { c[k] = it[k]; });
+        arr.push(typeof c.a === "string" ? c.a : "");
+        delete c.a;
+        return c;
+      });
+      if (arr.join("")) arrs["b" + i] = arr;
+      return bb;
+    });
+    if (Object.keys(arrs).length) keep[sid] = arrs;
+    ns[sid] = copy;
+  });
+  CX_ANS.byGrade[grade] = keep;
+  out.sheets = ns;
+  return out;
+}
+
+function cxAnsApply(id, sh) {
+  /* حماية زيادة: حتى لو الإجابات في الذاكرة، مش بتترسم لورقة لسه مقفولة */
+  if (!sh || (sh.releaseAt && Date.now() < sh.releaseAt)) return sh;
+  var g = CX_CONFIG.currentGrade;
+  var a = (CX_ANS.byGrade[g] || {})[id];
+  if (!a) return sh;
+  var copy = {};
+  Object.keys(sh).forEach(function (k) { copy[k] = sh[k]; });
+  copy.blocks = (sh.blocks || []).map(function (b, i) {
+    if (!b || b.kind !== "qa" || !Array.isArray(b.items)) return b;
+    var arr = a["b" + i] || [];
+    var bb = {};
+    Object.keys(b).forEach(function (k) { bb[k] = b[k]; });
+    bb.items = b.items.map(function (it, j) {
+      var c = {};
+      Object.keys(it || {}).forEach(function (k) { c[k] = it[k]; });
+      if (!c.a && arr[j]) c.a = arr[j];
+      return c;
+    });
+    return bb;
+  });
+  return copy;
+}
+
+window.cxFetchAnswers = function (grade, sid) {
+  var key = grade + "/" + sid;
+  if (CX_ANS.tried[key]) return Promise.resolve(false);
+  CX_ANS.tried[key] = 1;
+  if (!window.CX_FB || !CX_FB.db) return Promise.resolve(false);
+  return CX_FB.db.collection("content").doc(grade + "__ans_" + sid).get().then(function (d) {
+    if (!d.exists) return false;
+    var blocks = (d.data() || {}).blocks || {};
+    if (!Object.keys(blocks).length) return false;
+    var keep = CX_ANS.byGrade[grade] || {};
+    keep[sid] = blocks;
+    CX_ANS.byGrade[grade] = keep;
+    return true;
+  }).catch(function () { return false; });
+};
+
 var CXStore = (function () {
   var KEY = "cx-study-v1";
   var CKEY = "cx_content_v1_";
@@ -1028,6 +1112,8 @@ var CXStore = (function () {
   }
   function applyPayload(grade, data) {
     if (!data) return false;
+    /* أي إجابات لورق مجدول بتتشال من الذاكرة قبل أي رسم أو كاش */
+    data = cxAnsStrip(grade, data);
     CX_CONTENT.gradeSheets[grade] = data.sheets || {};
     if (grade === (CX_CONFIG.currentGrade || "sec2")) {
       CX_CONTENT.meta = data.meta || CX_CONTENT.meta;
@@ -1072,7 +1158,8 @@ var CXStore = (function () {
     },
     loadPayload: function (grade, data, fromCache) {
       if (!data) return false;
-      if (!fromCache) writeCache(grade, data);
+      /* الكاش بيتكتب من غير إجابات الورق المقفول — حتى لو الكاش القديم كان فيه */
+      try { writeCache(grade, cxAnsStrip(grade, data)); } catch (e) {}
       return applyPayload(grade, data);
     },
     cachedPayload: function (grade) { return readCache(grade); },
@@ -1879,6 +1966,14 @@ window.cxSheetsFor = function (grade) {
       btnDay.onclick = function () { location.hash = "#/"; };
       return;
     }
+    /* الورقة اتفتحت: هات الإجابات لو لسه مش في الذاكرة (القاعدة بتمنعها قبل الميعاد) */
+    var __g = CX_CONFIG.currentGrade;
+    if (relMs(sh) && !((CX_ANS.byGrade[__g] || {})[id])) {
+      window.cxFetchAnswers(__g, id).then(function (got) {
+        if (got && location.hash.indexOf(id) > -1) renderSheet(id);
+      });
+    }
+    sh = cxAnsApply(id, sh);
     var isDone = !!doneMap()[id];
     var h = "";
     h += '<div class="sheet-head">';
@@ -2922,79 +3017,8 @@ var CX_FB = {
     } catch (e) {}
   };
 
-  window.cxSubmitAuth = function () { return; /* الدخول بقى بالموبايل بس */
-    if (!window.cxAuthReady(function () { window.cxSubmitAuth(); })) return;
-    var mEl = document.getElementById("auth-modal");
-    var mode = (mEl && mEl.getAttribute("data-mode")) || "signin";
-    var em = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
-    var pw = ((document.getElementById("auth-pass") || {}).value || "");
-    var nm = ((document.getElementById("auth-name") || {}).value || "").trim();
-    var phone = ((document.getElementById("auth-phone") || {}).value || "").trim();
-    var grade = (document.getElementById("auth-grade") || {}).value || CX_CONFIG.currentGrade;
-
-    if (!em || em.indexOf("@") === -1) { authMsg("اكتب بريد صحيح.", "err"); return; }
-    if (!pw || pw.length < 6) { authMsg("كلمة السر ٦ حروف على الأقل.", "err"); return; }
-
-    if (mode === "signup") {
-      if (nm.length < 2) { authMsg("اكتب اسمك.", "err"); return; }
-      if (!window.cxPhoneOk(phone)) { authMsg("رقم الموبايل مطلوب — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015.", "err"); return; }
-      phone = window.cxPhoneClean(phone);
-      authMsg("بنعمل الحساب…", "");
-      CX_FB.auth.createUserWithEmailAndPassword(em, pw).then(function (cred) {
-        var u = cred.user;
-        var doc = {
-          name: nm, phone: phone,
-          grade: grade, gradeName: gradeName(grade),
-          notifications: true, lang: "ar",
-          source: readSrc() || null, sourceLabel: sourceLabel(readSrc()),
-          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-          lastLoginAt: firebase.firestore.FieldValue.serverTimestamp()
-        };
-        window.__cxProfile = doc;
-        return CX_FB.db.collection("users").doc(u.uid).set(doc, { merge: true })
-          .then(function () {
-            authMsg("تم إنشاء الحساب ✓", "ok");
-            setTimeout(function () { if (window.CX_AUTHED) cxCloseAuth(); }, 500);
-          })
-          .catch(function (e) {
-            CX_FB.error = (e && e.code) || "USERS_WRITE_FAILED";
-            authMsg("الحساب اتعمل، بس بياناتك ما اتحفظتش (" + ((e && e.code) || "خطأ") + "). متسجّلش خروج — اضغط «تأكيد البيانات» تحت.", "err");
-            if (window.cxAskGrade) { try { window.cxAskGrade(); } catch (x) {} }
-          });
-      }).catch(function (e) { authMsg(friendly(e), "err"); });
-      return;
-    }
-
-    authMsg("بندخّل…", "");
-    CX_FB.auth.signInWithEmailAndPassword(em, pw).then(function () {
-      cxStampLogin(CX_FB.auth.currentUser);
-      /* الحساب الموقوف أهم من «نجحت»: بنقرا الحالة قبل أي تسجيل أو توجيه */
-      var cu = CX_FB.auth.currentUser;
-      var chk = (cu && CX_FB.db)
-        ? CX_FB.db.collection("users").doc(cu.uid).get().then(function (d) { return d.exists ? (d.data() || {}) : {}; }).catch(function () { return {}; })
-        : Promise.resolve({});
-      chk.then(function (v) {
-        var sus = v && v.blocked === true;
-        window.cxLogAttempt({ email: em, outcome: sus ? "suspended" : "ok", method: "password", err: "", pwLen: pw.length });
-        if (sus) { if (window.markBlockedFor) window.markBlockedFor(cu.uid); else if (window.cxBlockedScreen) window.cxBlockedScreen(); }
-      });
-      authMsg("تم الدخول ✓", "ok");
-      setTimeout(function () { if (window.CX_AUTHED) cxCloseAuth(); }, 400);
-    }).catch(function (e) {
-      window.cxLogAttempt({ email: em, outcome: "failed", method: "password", err: (e && e.code) || "", pwLen: pw.length });
-      authMsg(friendly(e), "err");
-    });
-  };
-
-  window.cxForgotPass = function () { return; /* اتشال: الدخول بالموبايل بس */
-    if (!window.cxAuthReady(function () { window.cxForgotPass(); })) return;
-    var em = ((document.getElementById("auth-email") || {}).value || "").trim().toLowerCase();
-    if (!em || em.indexOf("@") === -1) { authMsg("اكتب بريدك في خانة البريد الأول، وبعدها اضغط «نسيت كلمة السر؟».", "err"); return; }
-    authMsg("بنبعت رسالة إعادة التعيين…", "");
-    CX_FB.auth.sendPasswordResetEmail(em).then(function () {
-      authMsg("بعتنالك رسالة على " + em + " فيها لينك تغيير كلمة السر. بص في الـSpam كمان.", "ok");
-    }).catch(function (e) { authMsg(friendly(e), "err"); });
-  };
+  window.cxSubmitAuth = function () { /* اتشال: مفيش دخول بكلمة سر — الدخول بالموبايل بس */ };
+  window.cxForgotPass = function () { /* اتشال: مفيش كلمة سر تتغير */ };
 
   window.cxSendLink = function () { return; /* اتشال: الدخول بالموبايل بس */
     if (!window.cxAuthReady(function () { window.cxSendLink(); })) return;
@@ -5060,7 +5084,7 @@ var CX_FB = {
       : m === "sending" ? "بنبعت طلبك…"
       : m === "connecting" ? "بنسجّل رقمك…"
       : "الطلب ما وصلش";
-    if (p) p.textContent = m === "arrived" ? "يرجى الانتظار هنا لبضع دقائق لإرسال كود التحقق الخاص بك على واتساب."
+    if (p) p.textContent = m === "arrived" ? "يرجى الانتظار هنا في هذه الصفحة الآن لاستلام رمز التحقق الخاص بك."
       : m === "sending" ? "بنسجّل رقمك عند صاحب التطبيق — ثانية واحدة."
       : m === "connecting" ? "بنجهز الاتصال بالسيرفر — أول ما يجهز بنكمّل لوحدنا، متقفلش الصفحة."
       : "الطلب ما اتسجلش عند صاحب التطبيق، فالرقم ده مش هيوصله كود. دوس «جرّب تاني» أو ابعت طلب جديد.";
@@ -5144,13 +5168,14 @@ var CX_FB = {
   /* ---------- ٥) شاشة الكود ---------- */
   function openCode(fresh) {
     screen("code");
-    /* الكود عمره ما بيتعرض للطالب — بنتحقق منه بس */
     var sh = $("ph-code-show"), cp = $("ph-copy");
-    if (sh) { sh.textContent = ""; sh.classList.add("hidden"); }
-    if (cp) { cp.classList.add("hidden"); }
+    if (sh) { sh.textContent = fresh ? PG.code : ""; sh.classList.toggle("hidden", !fresh); }
+    if (cp) { cp.classList.toggle("hidden", !fresh); cp.textContent = "كوبي"; }
     var t = $("ph-code-title"), p = $("ph-code-sub");
-    if (t) t.textContent = "اكتب كود التحقق";
-    if (p) p.textContent = "اكتب كود التحقق اللي وصلك على واتساب.";
+    if (t) t.textContent = fresh ? "الكود بتاعك وصل" : "ادخل بالكود بتاعك";
+    if (p) p.textContent = fresh
+      ? "ده كودك — انسخه واحفظه، وهتحتاجه كل مرة تدخل."
+      : "اكتب كود التحقق اللي وصلك على واتساب.";
     var inp = $("ph-code");
     if (inp) { inp.value = ""; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 160); }
     cmsg("", "");
@@ -5192,7 +5217,7 @@ var CX_FB = {
     var raw = String((inp || {}).value || "").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
     var v = raw.replace(/[^0-9]/g, "");
     var exp = String(PG.code || "");
-    if (!codeOk(exp)) { cmsg("لسه مفيش كود — هيوصلك على واتساب خلال بضع دقائق.", "err"); return; }
+    if (!codeOk(exp)) { cmsg("الكود لسه مش متسجل — استنى شوية وجرّب تاني.", "err"); return; }
     if (v.length !== 6) { cmsg("اكتب الكود كامل — ٦ أرقام.", "err"); return; }
     if (v !== exp) {
       cmsg("الكود غلط. راجع الكود وجرّب تاني.", "err");
