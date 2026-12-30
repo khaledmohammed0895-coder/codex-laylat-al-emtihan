@@ -85,6 +85,8 @@ a{color:var(--blue);text-decoration:none}
 .f3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 @media(max-width:700px){.f3{grid-template-columns:1fr}}
 table{width:100%;border-collapse:collapse;font-size:13px}
+#st-list{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#st-list table{min-width:660px}
 th,td{padding:9px 8px;border-bottom:1px solid #eef2f7;text-align:right;vertical-align:middle}
 th{background:#eef5fd;color:#2b4a6b;font-weight:800;font-size:12.5px}
 tr:last-child td{border-bottom:0}
@@ -217,7 +219,7 @@ tr:last-child td{border-bottom:0}
           <h2>الطلبة</h2>
           <p class="sub">كل حساب اتفتح على التطبيق، وحالة رقمه.</p>
           <div class="row" style="margin-bottom:10px">
-            <input id="st-q" class="in" style="max-width:240px" placeholder="دور بالاسم أو الرقم" oninput="cxRenderStudents()">
+            <input id="st-q" class="in" style="max-width:240px" placeholder="دور بالاسم أو الرقم أو الإيميل" oninput="cxRenderStudents()">
             <button class="btn" onclick="cxLoadStudents()">تحديث</button>
           </div>
           <div id="st-msg" class="msg"></div>
@@ -848,6 +850,7 @@ tr:last-child td{border-bottom:0}
         var v = d.data() || {};
         rows.push({
           uid: d.id, name: String(v.name || ""), phone: String(v.phone || ""),
+          email: String(v.email || ""),
           grade: String(v.grade || ""), status: String(v.phoneStatus || ""),
           blocked: v.blocked === true,
           last: v.lastLoginAt && v.lastLoginAt.toMillis ? v.lastLoginAt.toMillis() : 0
@@ -862,15 +865,17 @@ tr:last-child td{border-bottom:0}
     var q = String(($("st-q") || {}).value || "").trim();
     var rows = STUDENTS.filter(function (r) {
       if (!q) return true;
-      return (r.name.indexOf(q) > -1) || (r.phone.indexOf(q) > -1);
+      var qq = q.toLowerCase();
+      return (r.name.indexOf(q) > -1) || (r.phone.indexOf(q) > -1) ||
+        String(r.email || "").toLowerCase().indexOf(qq) > -1;
     });
     if (!rows.length) { host.innerHTML = '<div class="empty">مفيش طلبة.</div>'; return; }
-    var h = '<table><thead><tr><th>الاسم</th><th>الرقم</th><th>الصف</th><th>الحالة</th><th>آخر دخول</th><th></th></tr></thead><tbody>';
+    var h = '<table><thead><tr><th>الاسم</th><th>الرقم</th><th>الإيميل</th><th>الصف</th><th>الحالة</th><th>آخر دخول</th><th></th></tr></thead><tbody>';
     rows.forEach(function (r) {
       var tag = r.blocked ? '<span class="tag bad">محجوب</span>'
         : r.status === "approved" ? '<span class="tag ok">موافق</span>'
         : r.status === "rejected" ? '<span class="tag bad">مرفوض</span>' : '<span class="tag wait">مستني</span>';
-      h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td>" + esc(r.grade || "—") + "</td><td>" + tag +
+      h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") + "</td><td>" + esc(r.grade || "—") + "</td><td>" + tag +
         "</td><td>" + esc(r.last ? stamp(r.last) : "—") + "</td><td><div class=\"row\">" +
         '<button class="btn" data-act="student" data-uid="' + esc(r.uid) + '" data-status="approved">موافقة</button>' +
         '<button class="btn" data-act="student" data-uid="' + esc(r.uid) + '" data-status="rejected">رفض</button>' +
