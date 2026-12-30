@@ -254,7 +254,7 @@ tr:last-child td{border-bottom:0}
           <h2>ملفات الصف</h2>
           <p class="sub">ارفع PDF أو صورة أو أي ملف، وهيظهر لطلبة الصف المختار فوق في التطبيق على طول. الحد الأقصى ٧ ميجا للملف. الصور الكبيرة بتتصغّر تلقائي قبل الرفع.</p>
           <div style="margin-bottom:8px"><input id="fl-title" class="fl-in" placeholder="عنوان الملف (مثال: مراجعة الباب الأول)" maxlength="80"></div>
-          <div style="margin-bottom:8px"><input id="fl-file" class="fl-in" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt"></div>
+          <div style="margin-bottom:8px"><input id="fl-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"><label for="fl-file" id="fl-pick" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:12px;border:1.5px dashed var(--line2);background:#fff;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;box-sizing:border-box">📎 اختار ملف من الموبايل</label><div id="fl-name" style="margin-top:6px;text-align:center;font-size:12.5px;color:var(--muted)">مفيش ملف مختار</div></div>
           <div id="fl-msg" class="msg"></div>
           <div id="fl-bar" class="fl-bar hidden"><i id="fl-fill"></i></div>
           <div class="row" style="margin-bottom:10px">
@@ -1085,6 +1085,15 @@ tr:last-child td{border-bottom:0}
     };
     img.src = url;
   }
+  (function () {
+    var inp = document.getElementById("fl-file"), nm = document.getElementById("fl-name");
+    if (!inp || !nm) return;
+    inp.addEventListener("change", function () {
+      var f = inp.files && inp.files[0];
+      nm.textContent = f ? (f.name + " · " + flSize(f.size)) : "مفيش ملف مختار";
+      nm.style.color = f ? "#1f7a3d" : "var(--muted)";
+    });
+  })();
   window.cxUploadFile = function () {
     if (FL_BUSY) return;
     var g = CURGRADE || ($("ct-grade") || {}).value || "";
