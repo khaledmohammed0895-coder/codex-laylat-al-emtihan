@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-30-3200";
+  var BUILD="2026-12-30-3400";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -711,20 +711,8 @@ select option{background:#fff;color:var(--ink)}
       <div class="cx-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
       <div class="cx-pill">ADMINS PANEL</div>
 
-      <label class="lg-lab" for="lg-user">اسم المستخدم</label>
-      <div class="lg-field">
-        <span class="lg-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></span>
-        <input id="lg-user" class="in" placeholder="Username" autocomplete="username" dir="ltr">
-      </div>
-
-      <label class="lg-lab" for="lg-pass">كلمة المرور</label>
-      <div class="lg-field">
-        <span class="lg-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
-        <input id="lg-pass" class="in" type="password" placeholder="Password" autocomplete="current-password" dir="ltr">
-      </div>
-
-      <label class="lg-remember"><input type="checkbox" id="lg-remember" checked> <span>تذكر بيانات الدخول</span></label>
-      <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">Login 🔓</button>
+      <p class="small" style="text-align:center;margin:16px 0 12px;line-height:1.95">الدخول بحساب Google المالك بس.<br>مفيش اسم مستخدم ولا كلمة سر.</p>
+      <button class="btn pri wide" id="lg-btn" onclick="cxLogin()">الدخول بحساب Google</button>
       <div class="lg-ver" id="lg-ver"></div>
       <div id="lg-busy" class="cx-busy hidden"><span class="cx-spin"></span></div>
       <div id="lg-retry" class="hidden" style="margin-top:8px"><button class="btn wide" onclick="cxLoginResume()">جرّب تاني</button></div>
@@ -785,12 +773,13 @@ select option{background:#fff;color:var(--ink)}
   <div class="subpane" id="sub-admins-accounts">
 <div class="card">
         <h2>حسابات الأدمن</h2>
-        <p class="small">أنت اللي بتعمل الحسابات هنا. اسم المستخدم بيتحوّل تلقائياً لبريد <code dir="ltr">اسم@admin.codex.app</code>، وبيتكتب في مجموعة <code>admins</code>.</p>
+        <p class="small">مفيش حسابات بكلمة سر خلاص. الأدمن بيدخل بحساب Google بتاعه، وإنت اللي بتضيفه هنا بالـUID.</p>
         <div id="ad-create-box">
-          <input id="ad-user" class="in" placeholder="اسم المستخدم الجديد" dir="ltr">
-          <input id="ad-pass" class="in" type="password" placeholder="كلمة سر قوية (٨ حروف على الأقل)" dir="ltr">
-          <button class="btn pri wide" onclick="cxCreateAdmin()">إنشاء حساب أدمن</button>
+          <input id="ad-uid" class="in" placeholder="UID بتاع حساب Google" dir="ltr">
+          <input id="ad-name" class="in" placeholder="اسم للعرض (اختياري)" dir="ltr">
+          <button class="btn pri wide" onclick="cxCreateAdmin()">إضافة أدمن</button>
         </div>
+        <p class="small" style="margin-top:8px">هتلاقي الـUID في Firebase Console ← Authentication ← Users، بعد ما الشخص يدخل بحساب Google مرة واحدة.</p>
         <p class="small" id="ad-note" style="margin-top:8px"></p>
         <div id="ad-msg" class="msg"></div>
         <div id="ad-list"></div>
@@ -1308,13 +1297,8 @@ function cxWaitForSdk(onReady, onFail){
   CX_WAIT.timer=setInterval(tick,1000);
 }
 function cxLoginResume(){
-  var q=CX_WAIT.pending;
-  if(!q) return;
+  if(!CX_WAIT.pending) return;
   CX_WAIT.pending=null;
-  try{
-    document.getElementById("lg-user").value=q.u;
-    document.getElementById("lg-pass").value=q.p;
-  }catch(e){}
   cxLogin();
 }
 function cxLoginFailed(){
@@ -1542,16 +1526,6 @@ function cxAtEnv(){
   try{ lang=String(navigator.language||"").slice(0,24); }catch(e){}
   return {ua:ua,platform:platform,screen:scr,lang:lang};
 }
-function cxAtIp(cb){
-  var done=false;
-  var t=setTimeout(function(){ if(!done){ done=true; cb(""); } },2000);
-  try{
-    fetch("https://api.ipify.org?format=json",{cache:"no-store"})
-      .then(function(r){ return r.json(); })
-      .then(function(j){ if(done) return; done=true; clearTimeout(t); cb(String((j&&j.ip)||"").slice(0,64)); })
-      .catch(function(){ if(done) return; done=true; clearTimeout(t); cb(""); });
-  }catch(e){ if(!done){ done=true; clearTimeout(t); cb(""); } }
-}
 function cxLogAttempt(o){
   try{
     if(!FB.db) return;
@@ -1567,47 +1541,53 @@ function cxLogAttempt(o){
       ua:env.ua, platform:cxAtBrowser(env.ua, env.platform), screen:env.screen, lang:env.lang,
       ip:"", app:"admin"
     };
-    cxAtIp(function(ip){ rec.ip=ip||""; try{ FB.db.collection("loginAttempts").add(rec).catch(function(){}); }catch(e){} });
+    try{ FB.db.collection("loginAttempts").add(rec).catch(function(){}); }catch(e){}
   }catch(e){}
 }
 
 
 function cxLogin(){
-  try{ cxRememberUser(); }catch(e){}
   try{ window.__cxT={tap:performance.now()}; }catch(e){}
-  var u=(document.getElementById("lg-user").value||"").trim().toLowerCase();
-  u=u.replace(/@.*$/,""); // يقبل «khaled» أو «khaled@admin.codex.app»
-  var p=document.getElementById("lg-pass").value||"";
-  if(!u||!p){lgMsg("اكتب اسم المستخدم وكلمة السر.","err");return;}
-  if(!/^[a-z0-9._-]{3,}$/.test(u)){lgMsg("اسم المستخدم لازم حروف إنجليزية صغيرة أو أرقام (٣ حروف على الأقل).","err");return;}
   var rr=document.getElementById("lg-retry"); if(rr) rr.classList.add("hidden");
   if(!FB.ready || !cxSdkOk()){
-    /* الضغطة مش بتضيع: بنحتفظ بالبيانات وندخل لوحدنا أول ما الـSDK يجهز */
-    CX_WAIT.pending={u:u,p:p};
+    /* الضغطة مش بتضيع: بنفتح جوجل لوحدنا أول ما الـSDK يجهز */
+    CX_WAIT.pending={google:true};
     lgMsg("بنجهّز الاتصال…","");
     cxWaitForSdk(function(){ cxLoginResume(); }, function(){ cxLoginFailed(); });
     return;
   }
-  var btn=document.getElementById("lg-btn"); btn.disabled=true; btn.textContent="Signing in…"; lgMsg("Signing in…","");
+  var btn=document.getElementById("lg-btn");
+  if(btn){ btn.disabled=true; btn.textContent="بيفتح جوجل…"; }
+  lgMsg("اختار حساب المالك من نافذة جوجل.","");
   var settled=false;
   var guard=setTimeout(function(){
     if(settled) return;
-    settled=true; btn.disabled=false;
-    lgMsg("مفيش رد من خدمة الدخول. اتأكد إن Authentication مفعّلة في مشروع Firebase، وإن النت شغال.","err");
-  },20000);
-  var mail=u+"@"+CX_CONFIG.adminDomain;
+    settled=true;
+    if(btn){ btn.disabled=false; btn.textContent="الدخول بحساب Google"; }
+    lgMsg("مفيش رد من جوجل. اتأكد إن النت شغال وإن النوافذ المنبثقة مش مقفولة.","err");
+  },90000);
+  var provider=new firebase.auth.GoogleAuthProvider();
+  try{ provider.setCustomParameters({prompt:"select_account"}); }catch(e){}
   try{ sessionStorage.setItem(CX_AUTH_TAB,"1"); }catch(e){}
   try{ window.__cxT.signIn=performance.now(); }catch(e){}
-  FB.auth.signInWithEmailAndPassword(mail,p)
-    .then(function(){
-      settled=true; clearTimeout(guard); lgMsg(""); btn.disabled=false; btn.textContent="Login 🔓";
-      cxLogAttempt({email:mail,outcome:"ok",method:"password",err:"",pwLen:p.length});
-    })
-    .catch(function(e){
-      try{ sessionStorage.removeItem(CX_AUTH_TAB); }catch(err2){}
-      settled=true; clearTimeout(guard); btn.disabled=false; btn.textContent="Login 🔓"; lgMsg(friendly(e),"err");
-      cxLogAttempt({email:mail,outcome:"failed",method:"password",err:(e&&e.code)||"",pwLen:p.length});
-    });
+  FB.auth.signInWithPopup(provider).then(function(cred){
+    settled=true; clearTimeout(guard);
+    if(btn){ btn.disabled=false; btn.textContent="الدخول بحساب Google"; }
+    lgMsg("");
+    var em=(cred&&cred.user&&cred.user.email)||"";
+    cxLogAttempt({email:em,outcome:"ok",method:"google",err:""});
+  }).catch(function(e){
+    var code=(e&&e.code)||"";
+    settled=true; clearTimeout(guard);
+    if(btn){ btn.disabled=false; btn.textContent="الدخول بحساب Google"; }
+    if(code==="auth/popup-blocked"||code==="auth/cancelled-popup-request"){
+      lgMsg("المتصفح قافل النوافذ المنبثقة — بنحوّلك لصفحة جوجل…","");
+      try{ FB.auth.signInWithRedirect(provider); return; }catch(err){}
+    }
+    try{ sessionStorage.removeItem(CX_AUTH_TAB); }catch(err2){}
+    lgMsg(friendly(e),"err");
+    cxLogAttempt({email:"",outcome:"failed",method:"google",err:code});
+  });
 }
 
 function cxSignOut(){ cxStopWatch(); try{ sessionStorage.removeItem(CX_AUTH_TAB); }catch(e){}
@@ -3124,7 +3104,69 @@ function cxDelVideoQ(i){
     cxRenderVideos(null);
   }).catch(function(e){ msg("vd-q-msg",friendly(e,"write"),"err"); });
 }
-function cxWriteContentDoc(docId,data){
+/* ---------- فصل الإجابات: content/{grade} للطالب من غير إجابات، وcontent/{grade}__answers للإجابات ---------- */
+function cxSplitAnswers(data){
+  var ans={};
+  var main={};
+  Object.keys(data||{}).forEach(function(k){ main[k]=data[k]; });
+  var sheets=(data&&data.sheets)||{};
+  var out={};
+  Object.keys(sheets).forEach(function(sid){
+    var sh=sheets[sid];
+    /* الورق المفتوح إجاباته عادية. الورق المجدول بس هو اللي إجاباته بتتشال في وثيقة لوحدها */
+    if(!sh||typeof sh!=="object"||!sh.releaseAt){ out[sid]=sh; return; }
+    var copy={};
+    Object.keys(sh).forEach(function(k){ copy[k]=sh[k]; });
+    var blocks=Array.isArray(sh.blocks)?sh.blocks:[];
+    var nb=[];
+    blocks.forEach(function(b,i){
+      if(b&&b.kind==="qa"&&Array.isArray(b.items)){
+        var bb={};
+        Object.keys(b).forEach(function(k){ bb[k]=b[k]; });
+        var arr=[];
+        bb.items=b.items.map(function(it){
+          var c={};
+          Object.keys(it||{}).forEach(function(k){ c[k]=it[k]; });
+          arr.push(typeof c.a==="string"?c.a:"");
+          delete c.a;
+          return c;
+        });
+        nb.push(bb);
+        if(arr.join("")){ if(!ans[sid]) ans[sid]={}; ans[sid]["b"+i]=arr; }
+      } else {
+        nb.push(b);
+      }
+    });
+    copy.blocks=nb;
+    out[sid]=copy;
+  });
+  main.sheets=out;
+  return {main:main, answers:ans};
+}
+function cxMergeAnswers(g,data){
+  var sheets=(data&&data.sheets)||{};
+  var ids=Object.keys(sheets).filter(function(sid){
+    var sh=sheets[sid];
+    return !!(sh&&typeof sh==="object"&&sh.releaseAt);
+  });
+  if(!ids.length) return Promise.resolve(data);
+  return Promise.all(ids.map(function(sid){
+    return FB.db.collection("content").doc(g+"__ans_"+sid).get().then(function(d){
+      var blocks=(d.exists&&d.data()&&d.data().blocks)||{};
+      var sh=sheets[sid];
+      Object.keys(blocks).forEach(function(key){
+        var i=parseInt(String(key).replace(/^b/,""),10);
+        if(isNaN(i)) return;
+        var b=(sh.blocks||[])[i];
+        if(!b||b.kind!=="qa"||!Array.isArray(b.items)) return;
+        var arr=blocks[key]||[];
+        b.items.forEach(function(it,j){ if(typeof arr[j]==="string"&&arr[j]) it.a=arr[j]; });
+      });
+      return true;
+    }, function(){ return false; });
+  })).then(function(){ return data; });
+}
+function cxWriteDocRaw(docId,data){
   return FB.user.getIdToken().then(function(tok){
     var mask=Object.keys(data).map(function(k){return "updateMask.fieldPaths="+encodeURIComponent(k);}).join("&");
     var url="https://firestore.googleapis.com/v1/projects/"+CX_CONFIG.firebase.projectId+
@@ -3139,6 +3181,22 @@ function cxWriteContentDoc(docId,data){
     return true;
   });
 }
+function cxWriteContentDoc(docId,data){
+  var id=String(docId);
+  /* الورق المجدول: إجاباته بتتشال من وثيقة الطالب وتتخزن في content/{grade}__ans_{sheetId} */
+  if(data && data.sheets && id.indexOf("__")<0){
+    var sp=cxSplitAnswers(data);
+    /* الأول إجابات الورق المجدول، وبعدها وثيقة الطالب — لو الإجابات فشلت مفيش حاجة بتضيع */
+    var ansJobs=Object.keys(sp.answers).map(function(sid){
+      var rel=(data.sheets[sid]||{}).releaseAt||0;
+      return cxWriteDocRaw(id+"__ans_"+sid,{grade:id,sheetId:sid,releaseAt:rel,blocks:sp.answers[sid],at:Date.now()});
+    });
+    return Promise.all(ansJobs).then(function(){
+      return cxWriteDocRaw(id,sp.main).then(function(){ return true; });
+    });
+  }
+  return cxWriteDocRaw(id,data);
+}
 function cxWriteContent(g,data){ return cxWriteContentDoc(g,data); }
 function cxEditContent(mutate){
   var g=cxCtGrade();
@@ -3151,9 +3209,11 @@ function cxEditContent(mutate){
     data.days=data.days||[];
     data.notes=data.notes||[];
     data.needsBook=data.needsBook||[];
-    var res=mutate(data);
-    if(res===false) return false;
-    return cxWriteContent(g,data);
+    return cxMergeAnswers(g,data).then(function(dd){
+      var res=mutate(dd);
+      if(res===false) return false;
+      return cxWriteContent(g,dd);
+    });
   });
 }
 function cxAddSubject(){
@@ -3320,7 +3380,7 @@ function cxBkUndo(){
   msg("ct-bk-msg","بيرجّع اللي كان…");
   var data=snap.data;
   data.grade=g;
-  cxWriteContent(g,data).then(function(){
+  cxMergeAnswers(g,data).then(function(dd){ return cxWriteContent(g,dd); }).then(function(){
     cxBkUndoClear(g);
     cxAudit("restore_content", gradeName(g), "تراجع عن استعادة");
     msg("ct-bk-msg","رجعت النسخة اللي قبل الاستعادة ✓","ok");
@@ -3355,21 +3415,21 @@ function cxRestoreContent(input){
 
 /* ---------- الحسابات ---------- */
 function cxCreateAdmin(){
-  var u=(document.getElementById("ad-user").value||"").trim().toLowerCase();
-  var p=document.getElementById("ad-pass").value||"";
-  if(!/^[a-z0-9._-]{3,}$/.test(u)){msg("ad-msg","اسم المستخدم لازم حروف إنجليزية صغيرة أو أرقام (٣ حروف على الأقل).","err");return;}
-  if(p.length<8){msg("ad-msg","كلمة السر لازم ٨ حروف على الأقل.","err");return;}
-  msg("ad-msg","بيعمل الحساب…");
-  var second;
-  try{ second=firebase.apps.length>1?firebase.app("creator"):firebase.initializeApp(CX_CONFIG.firebase,"creator"); }
-  catch(e){ msg("ad-msg","مش قادر أجهّز اتصال تاني: "+(e.message||e),"err"); return; }
-  var a2=second.auth();
-  a2.createUserWithEmailAndPassword(u+"@"+CX_CONFIG.adminDomain,p).then(function(cred){
-    var uid=cred.user.uid;
-    return FB.db.collection("admins").doc(uid).set({username:u,email:u+"@"+CX_CONFIG.adminDomain,role:"admin",createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:FB.user.email})
-      .then(function(){ return a2.signOut(); })
-      .then(function(){ cxAudit("add_admin", u, "admin"); msg("ad-msg","اتعمل الحساب ✓ · اسم المستخدم: "+u+" — سلّمه كلمة السر اللي كتبتها.","ok"); cxRenderAdmins(); });
-  }).catch(function(e){ msg("ad-msg",friendly(e),"err"); });
+  var uid=(document.getElementById("ad-uid").value||"").trim();
+  var nm=((document.getElementById("ad-name")||{}).value||"").trim().toLowerCase();
+  if(FB.role!=="owner"){ msg("ad-msg","إضافة أدمن للمالك بس.","err"); return; }
+  if(!/^[A-Za-z0-9]{6,}$/.test(uid)){ msg("ad-msg","الـUID مش صالح — انسخه من Firebase Console ← Authentication ← Users.","err"); return; }
+  if(!confirm("تضيف الأدمن «"+(nm||uid)+"»؟")) return;
+  msg("ad-msg","بيحفظ…");
+  FB.db.collection("admins").doc(uid).set({
+    username:nm||uid, email:"", role:"admin",
+    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+    createdBy:(FB.user&&FB.user.email)||""
+  }).then(function(){
+    cxAudit("add_admin", nm||uid, "admin");
+    msg("ad-msg","اتضاف ✓ — أول ما يدخل بحساب Google بتاعه هيبقى أدمن.","ok");
+    cxRenderAdmins();
+  }).catch(function(e){ msg("ad-msg",friendly(e,"write"),"err"); });
 }
 function cxRenderAdmins(){
   if(!FB.isAdmin) return;
@@ -4452,6 +4512,7 @@ function cxPhRebuild(){
   users.forEach(function(r){ if(r.phone) phones[String(r.phone)]=1; });
   var extra=(CX_PH.log||[]).filter(function(r){
     if(!r.phone) return false;
+    if(!r.reqId) return false;   /* وثيقة الرقم الثابتة مش طلب */
     if(have[String(r.phone)+"|"+String(r.uid)]) return false;
     /* الرقم اللي بقى له صف حساب — الطلب الخام بتاعه اتغطى خلاص */
     if(phones[String(r.phone)] && r.status==="approved") return false;
@@ -4648,6 +4709,15 @@ function cxPhSendCode(uid,phone,reqId){
           }).catch(function(){});
         }catch(e){}
       }
+      /* وثيقة ثابتة بمفتاح الرقم نفسه: أي جهاز بنفس الرقم يلاقي الكود والموافقة */
+      if(ph){
+        try{
+          FB.db.collection("phoneLogins").doc("p"+String(ph).replace(/\D/g,"")).set({
+            phone:String(ph).replace(/\D/g,""), code:code, phoneStatus:"approved", uid:uid,
+            name:String(v.phoneName||v.name||""), at:cxTS(), reqId:reqId||""
+          },{merge:true}).catch(function(){});
+        }catch(e){}
+      }
       (CX_PH.rows||[]).forEach(function(r){ if(r.uid===uid){ r.code=code; r.status="approved"; r.by=who; } });
       cxAudit("phone_code", uid, "code");
       if(m){
@@ -4667,10 +4737,20 @@ function cxPhDecide(uid,status){
   if(!FB.db||!uid) return;
   if(m){ m.textContent=status==="approved"?"بيوافق…":status==="rejected"?"بيرفض…":"بيشيل الحالة…"; m.className="msg"; }
   var patch={ phoneStatus:status||"", phoneApprovedBy:(FB.user&&FB.user.email)||"", phoneApprovedAt:cxTS() };
-  FB.db.collection("users").doc(uid).update(patch).then(function(){
-    cxAudit("phone_"+((status||"clear")), uid, status||"cleared");
-    if(m){ m.textContent=status==="approved"?"اتوافق عليه ✓":status==="rejected"?"اترفض ✓":"اتشالت الحالة ✓"; m.className="msg ok"; }
-    cxRenderPhones();
+  FB.db.collection("users").doc(uid).get().then(function(d){
+    var v=(d&&d.exists&&d.data())||{};
+    var ph=String(v.phone||"").replace(/\D/g,"");
+    return FB.db.collection("users").doc(uid).update(patch).then(function(){
+      /* الموافقة مربوطة بالرقم: بتتكتب في وثيقة ثابتة عشان تفتح على أي جهاز */
+      if(ph){
+        var doc={phone:ph, phoneStatus:status||"", uid:uid, name:String(v.phoneName||v.name||""), at:cxTS()};
+        if(status==="approved") doc.code=String(v.phoneCode||"");
+        try{ FB.db.collection("phoneLogins").doc("p"+ph).set(doc,{merge:true}).catch(function(){}); }catch(e){}
+      }
+      cxAudit("phone_"+((status||"clear")), uid, status||"cleared");
+      if(m){ m.textContent=status==="approved"?"اتوافق عليه ✓":status==="rejected"?"اترفض ✓":"اتشالت الحالة ✓"; m.className="msg ok"; }
+      cxRenderPhones();
+    });
   }).catch(function(e){ if(m){ m.textContent=friendly(e,"write"); m.className="msg err"; } });
 }
 var CX_SECTIONS=["codes","admins","online","paid","broadcast","students","content","reports","notifs","settings"];
@@ -5320,27 +5400,6 @@ function cxRenderReports(){
   body.innerHTML=h;
   var when=document.getElementById("rp-when");
   if(when) when.textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG-u-nu-latn",{hour:"2-digit",minute:"2-digit"});
-}
-
-
-/* ===================== شاشة الدخول: تذكّر اسم المستخدم ===================== */
-(function(){
-  try{
-    var u="";
-    try{ u=localStorage.getItem("cx_remember_user")||""; }catch(e){ u=""; }
-    var el=document.getElementById("lg-user");
-    if(u && el && !el.value) el.value=u;
-    var rb=document.getElementById("lg-remember");
-    if(rb && u) rb.checked = true;
-  }catch(e){}
-})();
-function cxRememberUser(){
-  try{
-    var rb=document.getElementById("lg-remember");
-    var un=((document.getElementById("lg-user")||{}).value||"").trim();
-    if(rb && rb.checked && un) localStorage.setItem("cx_remember_user", un);
-    else localStorage.removeItem("cx_remember_user");
-  }catch(e){}
 }
 
 
