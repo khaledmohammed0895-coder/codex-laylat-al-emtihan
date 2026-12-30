@@ -186,6 +186,10 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 /* ---------- الإعدادات ---------- */
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eef2f7}
 .row:last-child{border-bottom:0}
+.fl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eef2f7}
+.fl-row:last-child{border-bottom:0}
+.fl-n{font-size:14px;font-weight:800;color:#16324f;line-height:1.5}
+.fl-m{font-size:11.5px;color:var(--muted);margin-top:2px}
 .row-t{font-size:14px;font-weight:700}
 .row-s{font-size:12px;color:var(--muted)}
 .sw{width:46px;height:26px;border-radius:999px;background:#d6dee8;position:relative;cursor:pointer;border:0;flex:0 0 auto}
@@ -520,9 +524,15 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       return v.blocks || null;
     }).catch(function () { return null; });
   }
+  /* ملفات الصف: كل ملف وثيقة في files فيها grade/title/size/chunks،
+     والملف نفسه أجزاء في files/{id}/chunks. القواعد بتمنع قراءة ملف صف تاني. */
   function readFiles(grade) {
-    return FB.db.collection("content").doc(grade + "__files").get().then(function (d) {
-      return (d && d.exists && (d.data() || {}).files) || [];
+    if (!FB.db || !grade) return Promise.resolve([]);
+    return FB.db.collection("files").where("grade", "==", grade).limit(60).get().then(function (snap) {
+      var out = [];
+      snap.forEach(function (d) { var v = d.data() || {}; v.id = d.id; out.push(v); });
+      out.sort(function (a, b) { return Number(b.at || 0) - Number(a.at || 0); });
+      return out;
     }).catch(function () { return []; });
   }
   function readProfile() {
@@ -928,6 +938,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   var CONTENT = null;            /* محتوى الصف الحالي */
   var KILLED = false;            /* اتقفل من السيرفر: مفيش رسم للشاشات لحد ما يدخل تاني */
   var ANS = {};                  /* إجابات الورق اللي اتفتح */
+  var FILES = [];                /* ملفات الصف (PDF وغيره) */
   var TRIED = {};                /* محاولات قراءة الإجابات */
   var PROFILE = {};
   var VIEW = "home";
@@ -936,6 +947,9 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   function ckey(g) { return CKEY + g; }
   function readCache(g) { try { return JSON.parse(localStorage.getItem(ckey(g)) || "null"); } catch (e) { return null; } }
   function writeCache(g, d) { try { localStorage.setItem(ckey(g), JSON.stringify(d)); } catch (e) {} }
+  function fckey(g) { return ckey(g) + "_files"; }     /* بيبدأ بنفس بادئة الكاش، فبيتشال مع wipeCache */
+  function readFCache(g) { try { return JSON.parse(localStorage.getItem(fckey(g)) || "null"); } catch (e) { return null; } }
+  function writeFCache(g, d) { try { localStorage.setItem(fckey(g), JSON.stringify(d)); } catch (e) {} }
   /* كاش النسخة القديمة (cx2) بيتشال مرة واحدة عند الفتح */
   (function () {
     try {
@@ -1031,7 +1045,12 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       }).then(function (data) {
         if (data) { CONTENT = stripAnswers(g, data); writeCache(g, CONTENT); LOADERR = ""; }
         else if (!CONTENT) { LOADERR = "مفيش محتوى لصفك لحد الآن — أول ما صاحب التطبيق ينزّل ورق صفك هيظهر هنا."; }
-        fin();
+        /* ملفات الصف بتتقري في نفس الخطوة — لو فشلت مفيش كسر للمحتوى */
+        return A.readFiles(g).then(function (fl) {
+          FILES = fl || [];
+          writeFCache(g, FILES);
+          fin();
+        });
       }).catch(function (e) {
         var c = String((e && e.code) || "");
         if (c.indexOf("permission-denied") !== -1) {
@@ -1107,6 +1126,54 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     return h;
   }
 
+  function sizeTxt(n) {
+    n = Number(n || 0);
+    if (n >= 1048576) return ar((n / 1048576).toFixed(1)) + " ميجا";
+    if (n >= 1024) return ar(Math.round(n / 1024)) + " كيلو";
+    return ar(n) + " بايت";
+  }
+  /* فتح ملف: بنجمع الأجزاء من files/{id}/chunks، بنبني Blob، وبنفتحه/بننزّله. */
+  window.cxOpenFile = function (id) {
+    var f = null;
+    for (var i = 0; i < (FILES || []).length; i++) if (String(FILES[i].id) === String(id)) { f = FILES[i]; break; }
+    if (!f) return;
+    if (!A.FB.db || !A.FB.user) { alert("محتاج نت عشان تفتح الملف."); return; }
+    var n = Math.max(1, Number(f.chunks) || 1);
+    var btn = document.querySelector('[data-act="file"][data-arg="' + String(id).replace(/"/g, "") + '"]');
+    if (btn) { btn.disabled = true; btn.textContent = "بيجهّز…"; }
+    var back = function () { if (btn) { btn.disabled = false; btn.textContent = "فتح"; } };
+    var ref = A.FB.db.collection("files").doc(String(id));
+    var ps = [];
+    for (var k = 0; k < n; k++) ps.push(ref.collection("chunks").doc(String(k)).get());
+    Promise.all(ps).then(function (snaps) {
+      /* كل جزء بيتفك لوحده: لو اتجمعوا كنص واحد، الحشو (==) في نص كل جزء بيكسر الفك */
+      var parts = [], total = 0;
+      snaps.forEach(function (s) {
+        var bin = atob(String((s && s.data() && s.data().d) || "")), u = new Uint8Array(bin.length);
+        for (var j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
+        parts.push(u); total += u.length;
+      });
+      var all = new Uint8Array(total), off = 0;
+      parts.forEach(function (u) { all.set(u, off); off += u.length; });
+      var blob = new Blob([all], { type: String(f.type || "application/octet-stream") });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = String(f.name || "file"); a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { document.body.removeChild(a); } catch (e) {}
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+      }, 1200);
+      back();
+    }).catch(function (e) {
+      back();
+      var c = String((e && e.code) || "");
+      alert(c.indexOf("permission-denied") !== -1
+        ? "الملف ده مش متاح لحسابك — كلّم صاحب التطبيق على " + A.CONFIG.support
+        : "مش قادر أفتح الملف (" + (c || "خطأ") + ") — جرّب تاني.");
+    });
+  };
   function homeHTML() {
     var c = CONTENT;
     if (!c) {
@@ -1159,6 +1226,17 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
           '<span class="vid-c">' + esc(v.channel || "") + ((v.questions || []).length ? (" · " + ar(v.questions.length) + " سؤال") : "") + "</span></span></button>";
       });
       h += "</div></div>";
+    }
+    if ((FILES || []).length) {
+      h += '<div class="card"><h2>ملفات صفك</h2>';
+      FILES.forEach(function (f) {
+        var nm = String(f.name || "");
+        var ext = nm.indexOf(".") > -1 ? nm.split(".").pop().toUpperCase() : "ملف";
+        h += '<div class="fl-row"><div><div class="fl-n">' + esc(f.title || nm || "ملف") + "</div>" +
+          '<div class="fl-m">' + esc(ext.slice(0, 6)) + " · " + esc(sizeTxt(f.size)) + " · " + esc(f.at ? A.stamp(f.at) : "") + "</div></div>" +
+          '<button class="btn" data-act="file" data-arg="' + esc(f.id) + '">فتح</button></div>';
+      });
+      h += "</div>";
     }
     var sheets = c.sheets || {}, ids = Object.keys(sheets);
     if (ids.length) {
@@ -1376,6 +1454,8 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (G.grade) {
       var __c = readCache(G.grade);
       if (__c) { try { CONTENT = stripAnswers(G.grade, A.normalize(__c)); } catch (e) {} }
+      var __f = readFCache(G.grade);
+      if (__f && __f.length) { try { FILES = __f; } catch (e) {} }
     }
     /* مفيش صف متحدد: شاشة الاختيار على طول، قبل أي اتصال */
     if (!G.grade) cxOpenChooser();
@@ -1436,6 +1516,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     else if (act === "play") cxPlayVideo(arg);
     else if (act === "done") cxMarkDone(arg);
     else if (act === "allsub") cxAllSubjects();
+    else if (act === "file") cxOpenFile(arg);
   });
 
   /* السبلاش */

@@ -113,6 +113,12 @@ tr:last-child td{border-bottom:0}
 .tag.bad{background:#fdeaea;color:var(--bad)}
 .tag.info{background:#e8f2fe;color:var(--blue)}
 .empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+.fl-item{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.fl-item .fl-t{font-weight:800;font-size:13.5px;color:#16324f;line-height:1.5}
+.fl-item .fl-s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.fl-bar{height:8px;background:#e6eef8;border-radius:99px;overflow:hidden;margin:8px 0}
+.fl-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22a7e8,#2563eb);transition:width .2s}
+.fl-in{width:100%;height:44px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;color:var(--ink);padding:0 12px;font-size:13.5px;font-family:inherit}
 .kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .kpi div{background:#f5faff;border:1.5px solid var(--line);border-radius:14px;padding:12px;text-align:center}
 .kpi b{display:block;font-size:20px;color:#2563eb}
@@ -240,6 +246,20 @@ tr:last-child td{border-bottom:0}
           <div id="ct-msg" class="msg"></div>
           <div id="ct-kpi" class="kpi" style="margin-bottom:12px"></div>
           <div id="ct-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>ملفات الصف</h2>
+          <p class="sub">ارفع PDF أو صورة أو أي ملف، وهيظهر لطلبة الصف المختار فوق في التطبيق على طول. الحد الأقصى ٧ ميجا للملف. الصور الكبيرة بتتصغّر تلقائي قبل الرفع.</p>
+          <div style="margin-bottom:8px"><input id="fl-title" class="fl-in" placeholder="عنوان الملف (مثال: مراجعة الباب الأول)" maxlength="80"></div>
+          <div style="margin-bottom:8px"><input id="fl-file" class="fl-in" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt"></div>
+          <div id="fl-msg" class="msg"></div>
+          <div id="fl-bar" class="fl-bar hidden"><i id="fl-fill"></i></div>
+          <div class="row" style="margin-bottom:10px">
+            <button class="btn pri" id="fl-go" onclick="cxUploadFile()">ارفع الملف</button>
+            <button class="btn" onclick="cxLoadFiles()">تحديث</button>
+          </div>
+          <div id="fl-list"></div>
         </div>
       </section>
 
@@ -378,6 +398,7 @@ tr:last-child td{border-bottom:0}
     }
     if (a === "schedule") { ev.preventDefault(); return window.cxSchedule(id); }
     if (a === "clearrelease") { ev.preventDefault(); return window.cxClearRelease(id); }
+    if (a === "delfile") { ev.preventDefault(); return window.cxDeleteFile(id); }
   });
   function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
   function digits(v) { return String(v == null ? "" : v).replace(/\D/g, ""); }
@@ -909,6 +930,7 @@ tr:last-child td{border-bottom:0}
         '<div><b>' + ar((v.videos || []).length) + "</b><span>فيديو</span></div>" +
         '<div><b>' + ar((v.days || []).length) + "</b><span>يوم</span></div>";
       var host = $("ct-list");
+      window.cxLoadFiles();
       if (!ids.length) { host.innerHTML = '<div class="empty">مفيش ورق في الصف ده.</div>'; msg("ct-msg", ""); return; }
       var h = '<table><thead><tr><th>الورقة</th><th>المادة</th><th>الحالة</th><th></th></tr></thead><tbody>';
       ids.forEach(function (id) {
@@ -942,6 +964,151 @@ tr:last-child td{border-bottom:0}
     FB.db.collection("content").doc(CURGRADE).update(patch).then(function () {
       msg("ct-msg", "اتفتحت ✓", true); cxLoadContent();
     }).catch(function (e) { msg("ct-msg", "فشل — " + ((e && e.code) || "خطأ")); });
+  };
+
+  /* ---------------- ٣ب) ملفات الصف ----------------
+     الخطة مجانية (Spark) وCloud Storage بيتطلب خطة مدفوعة، فالملفات بتتحفظ
+     أجزاء جوه Firestore: files/{id} فيه العنوان والصف والحجم،
+     وfiles/{id}/chunks/{i} فيه جزء base64 (٧٠٠ كيلو بايت للجزء = مستند أقل من ١ ميجا).
+     القواعد بتمنع أي حد يقرا ملف مش من صفه، والمحجوب ممنوع من كل حاجة. */
+  var FL_MAX = 7 * 1024 * 1024, FL_CHUNK = 699999, FL_BUSY = false;   /* ٦٩٩٩٩٩ = مضاعف ٣، فمفيش حشو في base64 */
+  function flSize(n) {
+    n = Number(n || 0);
+    if (n >= 1048576) return ar((n / 1048576).toFixed(1)) + " ميجا";
+    if (n >= 1024) return ar(Math.round(n / 1024)) + " كيلو";
+    return ar(n) + " بايت";
+  }
+  function flB64(buf) {
+    var u = new Uint8Array(buf), s = "", C = 0x8000, i;
+    for (i = 0; i < u.length; i += C) s += String.fromCharCode.apply(null, u.subarray(i, i + C));
+    return btoa(s);
+  }
+  window.cxLoadFiles = function () {
+    var host = $("fl-list");
+    if (!host) return;
+    var g = CURGRADE || ($("ct-grade") || {}).value || "";
+    if (!g) { host.innerHTML = ""; return; }
+    host.innerHTML = '<div class="empty">بنقرا ملفات الصف…</div>';
+    FB.db.collection("files").where("grade", "==", g).get().then(function (snap) {
+      var rows = [];
+      snap.forEach(function (d) { var v = d.data() || {}; v.id = d.id; rows.push(v); });
+      rows.sort(function (a, b) { return Number(b.at || 0) - Number(a.at || 0); });
+      if (!rows.length) { host.innerHTML = '<div class="empty">مفيش ملفات للصف ده لحد الآن.</div>'; return; }
+      host.innerHTML = rows.map(function (r) {
+        return '<div class="fl-item"><div><div class="fl-t">' + esc(r.title || r.name || "ملف") + "</div>" +
+          '<div class="fl-s">' + esc(r.name || "") + " · " + esc(flSize(r.size)) + " · " + esc(stamp(Number(r.at) || 0)) + "</div></div>" +
+          '<button class="btn danger" data-act="delfile" data-id="' + esc(r.id) + '">حذف</button></div>';
+      }).join("");
+    }).catch(function (e) {
+      host.innerHTML = '<div class="empty">مش قادر أقرا الملفات — ' + esc((e && e.code) || "خطأ") + "</div>";
+    });
+  };
+  /* الصور الكبيرة بتتصغّر (أقصى ١٦٠٠ بكسل + JPEG) قبل الرفع — بيوفر مساحة كبيرة.
+     الـPDF مش بيتلمس: هو مضغوط أصلاً، وضغطه محتاج مكتبة خارجية. */
+  function flShrink(f, cb) {
+    if (!/^image\/(jpeg|png|webp)$/.test(String(f.type || "")) || f.size < 300 * 1024) { cb(f, 0); return; }
+    var url = null, img = new Image();
+    var done = function (out, was) { try { if (url) URL.revokeObjectURL(url); } catch (e) {} cb(out, was); };
+    try { url = URL.createObjectURL(f); } catch (e) { cb(f, 0); return; }
+    img.onerror = function () { done(f, 0); };
+    img.onload = function () {
+      try {
+        var max = 1600, w = img.width || 0, h = img.height || 0;
+        if (!w || !h) return done(f, 0);
+        if (w > max || h > max) { var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        c.toBlob(function (b) {
+          if (b && b.size && b.size < f.size) {
+            var nm = String(f.name || "image").replace(/\.[^.]+$/, "") + ".jpg";
+            done(new File([b], nm, { type: "image/jpeg" }), f.size);
+          } else done(f, 0);
+        }, "image/jpeg", 0.82);
+      } catch (e) { done(f, 0); }
+    };
+    img.src = url;
+  }
+  window.cxUploadFile = function () {
+    if (FL_BUSY) return;
+    var g = CURGRADE || ($("ct-grade") || {}).value || "";
+    var inp = $("fl-file"), t = $("fl-title"), go = $("fl-go");
+    var f = inp && inp.files && inp.files[0];
+    if (!g) { msg("fl-msg", "اختار الصف الأول من فوق."); return; }
+    if (!f) { msg("fl-msg", "اختار ملف الأول."); return; }
+    if (!f.size) { msg("fl-msg", "الملف فاضي — اختار ملف تاني."); return; }
+    if (f.size > FL_MAX) {
+      msg("fl-msg", "الملف " + flSize(f.size) + " — أكبر من الحد (٧ ميجا). اضغطه أو قسّمه وجرّب تاني.");
+      return;
+    }
+    var title = String((t && t.value) || "").trim() || String(f.name || "").replace(/\.[^.]+$/, "");
+    FL_BUSY = true; if (go) go.disabled = true;
+    var bar = $("fl-bar"), fill = $("fl-fill");
+    msg("fl-msg", "بنجهّز الملف…");
+    if (bar) bar.classList.remove("hidden");
+    var n = 1, setp = function (i) { if (fill && fill.style) fill.style.width = Math.round(i * 100 / Math.max(1, n)) + "%"; };
+    var reset = function () {
+      FL_BUSY = false; if (go) go.disabled = false;
+      setTimeout(function () { if (bar) bar.classList.add("hidden"); if (fill && fill.style) fill.style.width = "0"; }, 1200);
+    };
+    flShrink(f, function (f2, was) {
+      if (was) { msg("fl-msg", "الصورة اتضغطت من " + flSize(was) + " لـ " + flSize(f2.size) + " ✓"); }
+      if (f2.size > FL_MAX) { msg("fl-msg", "الملف " + flSize(f2.size) + " — أكبر من الحد (٧ ميجا). اضغطه أو قسّمه وجرّب تاني."); reset(); return; }
+      flSend(f2, g, title, inp, t, reset, bar, fill, setp, function (k) { n = k; });
+    });
+  };
+  function flSend(f, g, title, inp, t, reset, bar, fill, setp, setN) {
+    var n = 1;
+    msg("fl-msg", "بيقرا الملف…");
+    var fr = new FileReader();
+    fr.onerror = function () { msg("fl-msg", "مش قادر أقرا الملف من الجهاز — جرّب ملف تاني."); reset(); };
+    fr.onload = function () {
+      var buf = fr.result;
+      n = Math.max(1, Math.ceil(buf.byteLength / FL_CHUNK));
+      setN(n);
+      var ref = null;
+      FB.db.collection("files").add({
+        title: title, grade: g, name: String(f.name || "file"), size: Number(f.size) || buf.byteLength,
+        type: String(f.type || ""), chunks: n, at: Date.now(), by: (FB.user && FB.user.email) || ""
+      }).then(function (r) {
+        ref = r;
+        var chain = Promise.resolve();
+        for (var i = 0; i < n; i++) {
+          (function (i) {
+            chain = chain.then(function () {
+              msg("fl-msg", "بيرفع… " + ar(i + 1) + " من " + ar(n));
+              setp(i);
+              var part = buf.slice(i * FL_CHUNK, Math.min(buf.byteLength, (i + 1) * FL_CHUNK));
+              return ref.collection("chunks").doc(String(i)).set({ i: i, g: g, d: flB64(part) });
+            });
+          })(i);
+        }
+        return chain;
+      }).then(function () {
+        setp(n);
+        msg("fl-msg", "اترفع ✓ — هيبان لطلبة " + (($("ct-grade") && $("ct-grade").selectedOptions && $("ct-grade").selectedOptions[0]) ? $("ct-grade").selectedOptions[0].textContent : g) + " دلوقتي.", true);
+        if (inp) inp.value = ""; if (t) t.value = "";
+        reset(); window.cxLoadFiles();
+      }).catch(function (e) {
+        msg("fl-msg", "الرفع وقف — " + ((e && e.code) || "خطأ") + (ref ? " — الملف اتحفظ ناقص، امسحه وارفع تاني." : ""));
+        reset();
+        if (ref) window.cxLoadFiles();
+      });
+    };
+    fr.readAsArrayBuffer(f);
+  }
+  window.cxDeleteFile = function (id) {
+    if (!id) return;
+    if (!confirm("تحذف الملف ده من التطبيق؟ الطلبة مش هيشوفوه تاني.")) return;
+    msg("fl-msg", "بيحذف…");
+    var ref = FB.db.collection("files").doc(id);
+    ref.collection("chunks").get().then(function (snap) {
+      var ps = [];
+      snap.forEach(function (d) { ps.push(d.ref["delete"]().catch(function () {})); });
+      return Promise.all(ps);
+    }).then(function () { return ref["delete"](); }).then(function () {
+      msg("fl-msg", "اتحذف ✓", true); window.cxLoadFiles();
+    }).catch(function (e) { msg("fl-msg", "الحذف فشل — " + ((e && e.code) || "خطأ")); });
   };
 
   /* ---------------- ٤) الإشعارات ---------------- */
