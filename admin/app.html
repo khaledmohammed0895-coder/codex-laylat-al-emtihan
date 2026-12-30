@@ -87,6 +87,11 @@ a{color:var(--blue);text-decoration:none}
 table{width:100%;border-collapse:collapse;font-size:13px}
 #st-list{overflow-x:auto;-webkit-overflow-scrolling:touch}
 #st-list table{min-width:660px}
+.st-tbl .btn{padding:7px 11px;font-size:12px}
+.st-tbl td,.st-tbl th{padding-left:6px;padding-right:6px}
+.st-tbl td:last-child{white-space:nowrap}
+.st-tbl td:last-child .row{flex-wrap:nowrap}
+.st-tbl td:nth-child(2),.st-tbl td:nth-child(4),.st-tbl td:nth-child(6){white-space:nowrap}
 .st-cards{display:none}
 @media(max-width:760px){
   #st-list table{min-width:0}
@@ -872,6 +877,13 @@ tr:last-child td{border-bottom:0}
       STUDENTS = rows; msg("st-msg", ""); cxRenderStudents();
     }).catch(function (e) { msg("st-msg", "مش قادر أقرا الطلبة — " + ((e && e.code) || "خطأ")); });
   };
+  function gradeName(g) {
+    var id = String(g || "");
+    if (!id) return "—";
+    var list = (CONFIG && CONFIG.grades) || [];
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i].name; }
+    return id;
+  }
   window.cxRenderStudents = function () {
     var host = $("st-list"); if (!host) return;
     var q = String(($("st-q") || {}).value || "").trim();
@@ -888,7 +900,7 @@ tr:last-child td{border-bottom:0}
       var tag = r.blocked ? '<span class="tag bad">محجوب</span>'
         : r.status === "approved" ? '<span class="tag ok">موافق</span>'
         : r.status === "rejected" ? '<span class="tag bad">مرفوض</span>' : '<span class="tag wait">مستني</span>';
-      h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") + "</td><td>" + esc(r.grade || "—") + "</td><td>" + tag +
+      h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") + "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + tag +
         "</td><td>" + esc(r.last ? stamp(r.last) : "—") + "</td><td><div class=\"row\">" +
         '<button class="btn" data-act="student" data-uid="' + esc(r.uid) + '" data-status="approved">موافقة</button>' +
         '<button class="btn" data-act="student" data-uid="' + esc(r.uid) + '" data-status="rejected">رفض</button>' +
@@ -897,7 +909,7 @@ tr:last-child td{border-bottom:0}
       cards += '<div class="st-card"><div class="st-h"><span>' + esc(r.name || "—") + "</span>" + tag + "</div>" +
         '<div class="st-m" dir="ltr">' + esc(r.phone || "—") + "</div>" +
         '<div class="st-m" dir="ltr">' + esc(r.email || "—") + "</div>" +
-        '<div class="st-m">' + esc(r.grade || "—") + "</div>" +
+        '<div class="st-m">' + esc(gradeName(r.grade)) + "</div>" +
         '<div class="st-f">آخر دخول: ' + esc(r.last ? stamp(r.last) : "—") + "</div>" +
         '<div class="row">' +
         '<button class="btn" data-act="student" data-uid="' + esc(r.uid) + '" data-status="approved">موافقة</button>' +
