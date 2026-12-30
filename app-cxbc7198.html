@@ -481,6 +481,21 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     });
   }
   function userRef() { return FB.db.collection("users").doc(FB.user.uid); }
+  /* حجب الرقم: blockedPhones/{الرقم} — وثيقة واحدة لكل رقم، الـid هو الرقم لوحده.
+     لو القراءة فشلت (قواعد مش مسموحة لسه) بنرجّع null وبنسجّل تحذير في الكونسول
+     من غير ما نكسر الدخول — الحجب بتاع uid بيفضل شغال. */
+  function readBlockedPhone(phone) {
+    var ph = digits(phone || "");
+    if (!FB.db || !ph) return Promise.resolve(null);
+    return FB.db.collection("blockedPhones").doc(ph).get().then(function (d) {
+      if (!d || !d.exists) return null;
+      var v = d.data() || {};
+      return { blocked: v.blocked === true, note: String(v.blockNote || "") };
+    }).catch(function (e) {
+      try { console.warn("[cx] blockedPhones read failed:", (e && e.code) || e); } catch (x) {}
+      return null;
+    });
+  }
 
   /* --- المحتوى: مدخل واحد لكل قراءة --- */
   function readContent(grade) {
@@ -541,6 +556,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     initFirebase: initFirebase, anon: anon, authReady: authReady,
     readContent: readContent, readAnswers: readAnswers, readFiles: readFiles,
     readProfile: readProfile, readProfileStrict: readProfileStrict, saveProfile: saveProfile, normalize: normalize,
+    readBlockedPhone: readBlockedPhone,
     userRef: userRef
   };
 })();
@@ -729,8 +745,12 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       if (A.phoneOk(ph) && String(PROFILE_.phoneStatus || "") === "approved") {
         ST.phone = ph; ST.name = PROFILE_.name || ST.displayName || "";
         if (!ST.grade && A.gradeById(String(PROFILE_.grade || ""))) ST.grade = String(PROFILE_.grade);
-        ST.verified = true; save();
-        enter(true); return;
+        /* حجب الرقم قبل ما يدخل — لو القراءة فشلت مفيش كسر للدخول */
+        return A.readBlockedPhone(ph).then(function (bp) {
+          if (bp && bp.blocked) { ST.verified = false; save(); blockedOut(bp.note); return; }
+          ST.verified = true; save();
+          enter(true);
+        });
       }
       ST.verified = false; save();
       var inp = $("g-tel-in"); if (inp) inp.value = ph || ST.phone || "";
@@ -759,8 +779,12 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       }, { merge: true });
     }).then(function () {
       ST.phone = ph; if (!ST.name) ST.name = nm;
-      ST.verified = true; save();
+      save();
+      return A.readBlockedPhone(ph);
+    }).then(function (bp) {
       if (btn) btn.disabled = false; tmsg("");
+      if (bp && bp.blocked) { ST.verified = false; save(); blockedOut(bp.note); return; }
+      ST.verified = true; save();
       enter(true);
     }).catch(function (e) {
       if (btn) btn.disabled = false;
@@ -1321,14 +1345,18 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
           blockedNow(PROFILE.blockNote);
           return;
         }
-        /* وثيقة الطالب على السيرفر بتقول مش متوافق: مفيش محتوى — لا من السيرفر ولا من الكاش */
-        if (String(PROFILE.phoneStatus || "") !== "approved") {
-          notApproved("الموافقة على رقمك مش موجودة — سجّل دخول بحساب جوجل واكتب رقمك تاني، أو كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
-          return;
-        }
-        if (!G.grade) { cxOpenChooser(); cxGo("home"); return; }
-        paintGrade();
-        loadGrade(G.grade, function () { cxGo("home"); });
+        /* حجب الرقم كمان: blockedPhones/{الرقم} — لو القراءة فشلت مفيش كسر للدخول */
+        return A.readBlockedPhone(PROFILE.phone).then(function (bp) {
+          if (bp && bp.blocked) { blockedNow(bp.note); return; }
+          /* وثيقة الطالب على السيرفر بتقول مش متوافق: مفيش محتوى — لا من السيرفر ولا من الكاش */
+          if (String(PROFILE.phoneStatus || "") !== "approved") {
+            notApproved("الموافقة على رقمك مش موجودة — سجّل دخول بحساب جوجل واكتب رقمك تاني، أو كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
+            return;
+          }
+          if (!G.grade) { cxOpenChooser(); cxGo("home"); return; }
+          paintGrade();
+          loadGrade(G.grade, function () { cxGo("home"); });
+        });
       }).catch(function (e) {
         /* مفيش رد من السيرفر (نت/أوفلاين): مفيش تغيير — الكاش بيفضل زي ما هو */
         if (!CONTENT) LOADERR = "مش قادر أحمّل بياناتك (" + ((e && e.code) || "خطأ") + ") — جرّب تاني.";
