@@ -466,6 +466,12 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     try { return userRef().get().then(function (d) { return (d && d.exists && d.data()) || {}; }).catch(function () { return {}; }); }
     catch (e) { return Promise.resolve({}); }
   }
+  /* زي readProfile بس بيفشل لو القراءة نفسها فشلت — عشان نفرّق بين
+     «السيرفر قال مش متوافق» و«مفيش رد من السيرفر». */
+  function readProfileStrict() {
+    if (!FB.db || !FB.user) return Promise.reject({ code: "no-auth" });
+    return userRef().get().then(function (d) { return (d && d.exists && d.data()) || {}; });
+  }
   function saveProfile(patch) {
     if (!FB.db || !FB.user) return Promise.resolve();
     try { return userRef().set(patch, { merge: true }).catch(function () {}); }
@@ -495,7 +501,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     gradeById: gradeById, stamp: stamp, fmtLeft: fmtLeft, rich: rich,
     initFirebase: initFirebase, anon: anon,
     readContent: readContent, readAnswers: readAnswers, readFiles: readFiles,
-    readProfile: readProfile, saveProfile: saveProfile, normalize: normalize,
+    readProfile: readProfile, readProfileStrict: readProfileStrict, saveProfile: saveProfile, normalize: normalize,
     userRef: userRef
   };
 })();
@@ -748,7 +754,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       return out;
     });
   }
-  function lockOut() {
+  function lockOut(msg) {
     ST.verified = false; ST.code = ""; ST.status = "idle"; ST.phoneApproved = false; save();
     try { stopWatch(); } catch (e) {}
     entered = false;
@@ -759,8 +765,10 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     var g = $("gate"); if (g) g.classList.remove("hidden");
     var top = $("top"); if (top) top.classList.add("hidden");
     screen("phone");
-    gmsg("الكود اللي على الجهاز مش صالح — اطلب كود جديد من صاحب التطبيق.");
+    gmsg(msg || "الكود اللي على الجهاز مش صالح — اطلب كود جديد من صاحب التطبيق.");
   }
+  /* من التطبيق: رجّع الطالب للبوابة (لما السيرفر يقول مش متوافق) */
+  window.cxBackToGate = lockOut;
   function checkStored() {
     if (!ST.verified || !A.codeOk(ST.code)) return;
     A.initFirebase().then(function (ok) {
@@ -799,14 +807,33 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   var G = window.CXGATE.ST;
 
   var CONTENT = null;            /* محتوى الصف الحالي */
+  var KILLED = false;            /* اتقفل من السيرفر: مفيش رسم للشاشات لحد ما يدخل تاني */
   var ANS = {};                  /* إجابات الورق اللي اتفتح */
   var TRIED = {};                /* محاولات قراءة الإجابات */
   var PROFILE = {};
   var VIEW = "home";
 
-  function ckey(g) { return "cx2_content_" + g; }
+  var CKEY = "cx3_content_";       /* نسخة الكاش: كاش cx2 القديم بيتشال مرة واحدة */
+  function ckey(g) { return CKEY + g; }
   function readCache(g) { try { return JSON.parse(localStorage.getItem(ckey(g)) || "null"); } catch (e) { return null; } }
   function writeCache(g, d) { try { localStorage.setItem(ckey(g), JSON.stringify(d)); } catch (e) {} }
+  /* كاش النسخة القديمة (cx2) بيتشال مرة واحدة عند الفتح */
+  (function () {
+    try {
+      var del = [], i, k;
+      for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf("cx2_content_") === 0) del.push(k); }
+      for (i = 0; i < del.length; i++) { try { localStorage.removeItem(del[i]); } catch (e) {} }
+    } catch (e) {}
+  })();
+
+  /* الكاش بيتشال لما السيرفر يقول بالواضح إن الطالب مش متوافق عليه */
+  function wipeCache() {
+    try {
+      var del = [], i, k;
+      for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf(CKEY) === 0) del.push(k); }
+      for (i = 0; i < del.length; i++) { try { localStorage.removeItem(del[i]); } catch (e) {} }
+    } catch (e) {}
+  }
 
   /* ---------- فصل إجابات الورق المقفول ---------- */
   function stripAnswers(grade, data) {
@@ -852,6 +879,15 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     return copy;
   }
 
+  /* السيرفر قال بالواضح «مش متوافق عليه»: الكاش بيتشال والطالب بيرجع للبوابة.
+     لو مفيش رد من السيرفر (نت/أوفلاين) الدالة دي مش بتتنادى خالص والكاش بيفضل زي ما هو. */
+  function notApproved(msg) {
+    KILLED = true;
+    wipeCache();
+    CONTENT = null; ANS = {}; TRIED = {}; LOADERR = "";
+    try { if (window.cxBackToGate) window.cxBackToGate(msg); } catch (e) {}
+  }
+
   /* ---------- تحميل المحتوى ---------- */
   function loadGrade(g, done) {
     CONTENT = null; LOADERR = ""; ANS[g] = ANS[g] || {};
@@ -869,13 +905,8 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       }).catch(function (e) {
         var c = String((e && e.code) || "");
         if (c.indexOf("permission-denied") !== -1) {
-          /* الحالة دي مؤقتة لحد ما القاعدة الجديدة تنتشر: لو عدّى التحقق بنعرض «جرّب تاني» بس */
-          if (window.cxVerified && window.cxVerified()) {
-            LOADERR = "مش قادر أحمّل محتوى صفك دلوقتي — جرّب تاني.";
-          } else {
-            LOADERR = "حسابك لسه مستني موافقة صاحب التطبيق على رقمك.";
-            if (window.cxShowApproval) window.cxShowApproval();
-          }
+          /* السيرفر قال «مش متوافق عليه» — الكاش بيتشال والطالب بيرجع للبوابة */
+          notApproved("الموافقة على رقمك مش موجودة — اطلب كود جديد من صاحب التطبيق على " + A.CONFIG.support + ".");
         } else {
           LOADERR = "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
         }
@@ -1187,6 +1218,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 
   /* ---------- التنقل ---------- */
   window.cxGo = function (v) {
+    if (KILLED) return;
     VIEW = v;
     ["home", "sheet", "notifs", "settings"].forEach(function (x) {
       var el = $("view-" + x); if (el) el.classList.toggle("hidden", x !== v);
@@ -1208,6 +1240,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 
   /* ---------- التشغيل ---------- */
   window.cxAppStart = function () {
+    KILLED = false;
     paintGrade();
     /* المحتوى المحفوظ بيتعرض على طول — التطبيق بيفتح من غير نت */
     if (G.grade) {
@@ -1220,13 +1253,19 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     A.initFirebase().then(function (ok) {
       if (!ok) { if (!CONTENT) LOADERR = "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."; cxGo("home"); return; }
       A.anon().then(function () {
-        return A.readProfile();
+        return A.readProfileStrict();
       }).then(function (p) {
         PROFILE = p || {};
+        /* وثيقة الطالب على السيرفر بتقول مش متوافق: مفيش محتوى — لا من السيرفر ولا من الكاش */
+        if (String(PROFILE.phoneStatus || "") !== "approved") {
+          notApproved("الموافقة على رقمك مش موجودة — اطلب كود جديد من صاحب التطبيق على " + A.CONFIG.support + ".");
+          return;
+        }
         if (!G.grade) { cxOpenChooser(); cxGo("home"); return; }
         paintGrade();
         loadGrade(G.grade, function () { cxGo("home"); });
       }).catch(function (e) {
+        /* مفيش رد من السيرفر (نت/أوفلاين): مفيش تغيير — الكاش بيفضل زي ما هو */
         if (!CONTENT) LOADERR = "مش قادر أحمّل بياناتك (" + ((e && e.code) || "خطأ") + ") — جرّب تاني.";
         if (!G.grade) cxOpenChooser();
         cxGo("home");
