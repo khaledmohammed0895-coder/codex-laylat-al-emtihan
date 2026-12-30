@@ -71,7 +71,7 @@ a{color:var(--blue);text-decoration:none}
 .card h2{margin:0 0 4px;font-size:16.5px;font-weight:800;color:#16324f}
 .card .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.9}
 .msg{min-height:20px;font-size:12.5px;color:var(--bad);margin:6px 0}
-.msg.ok{color:var(--ok)}
+.msg.ok{color:var(--ok);font-weight:800;font-size:13.5px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{border:1.5px solid var(--line2);background:#fff;color:#2563eb;border-radius:999px;padding:9px 16px;font-size:13px;
   font-weight:800;cursor:pointer}
@@ -106,7 +106,7 @@ tr:last-child td{border-bottom:0}
   .pillbar{display:flex;position:fixed;bottom:14px;left:12px;right:12px;z-index:60;height:56px;
     border-radius:28px;background:#fff;border:1px solid #eef2f7;align-items:center;justify-content:space-between;
     padding:0 9px;box-shadow:0 10px 26px rgba(23,73,133,.16),0 2px 6px rgba(23,73,133,.06)}
-  .pillbar button{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:50%;background:transparent;color:#64748b;
+  .pillbar button{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:50%;background:transparent;color:#64748b;
     display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .pillbar button svg{width:21px;height:21px;stroke:currentColor}
   .pillbar button.on{background:linear-gradient(135deg,#2563eb,#2aa9ea);color:#fff;box-shadow:0 6px 14px rgba(37,99,235,.34)}
@@ -173,6 +173,7 @@ tr:last-child td{border-bottom:0}
     <aside class="side">
       <nav class="nav" id="nav">
         <button data-s="codes" class="on" onclick="cxTab('codes')">طلبات الأكواد</button>
+        <button data-s="received" onclick="cxTab('received')">اللي استلموا</button>
         <button data-s="students" onclick="cxTab('students')">الطلبة</button>
         <button data-s="content" onclick="cxTab('content')">المحتوى</button>
         <button data-s="notifs" onclick="cxTab('notifs')">الإشعارات</button>
@@ -189,10 +190,10 @@ tr:last-child td{border-bottom:0}
           <p class="sub">الطالب بيكتب رقمه وبيستنى. دوس «إرسال الكود» وهو اللي بيوافق على الرقم ويولّد كود ٦ أرقام ويبعته في وثيقة الطلب — التطبيق بيعرضه للطالب على طول. زر واتساب بيفتح واتسابك برسالة جاهزة فيها الكود.</p>
           <div class="row" style="margin-bottom:10px">
             <select id="ph-filter" style="max-width:180px" onchange="cxRenderPhones()">
-              <option value="">الكل</option>
               <option value="pending">المستنية</option>
               <option value="approved">المقبولة</option>
               <option value="rejected">المرفوضة</option>
+              <option value="">الكل</option>
             </select>
             <button class="btn" onclick="cxLoadPhones()">تحديث</button>
           </div>
@@ -231,6 +232,18 @@ tr:last-child td{border-bottom:0}
       </section>
 
       <!-- الإشعارات -->
+      <section id="s-received" class="hidden">
+        <div class="card">
+          <h2>اللي استلموا</h2>
+          <p class="sub">كل طالب اتعمل له كود موافقة، وحالته دلوقتي: أونلاين لو التطبيق مفتوح عنده خلال آخر ٣ دقايق، وغير كده «مش موجود». اللي أونلاين بيظهر الأول.</p>
+          <div class="row" style="margin-bottom:10px">
+            <button class="btn" onclick="cxLoadReceived()">تحديث</button>
+          </div>
+          <div id="rc-msg" class="msg"></div>
+          <div id="rc-list"></div>
+        </div>
+      </section>
+
       <section id="s-notifs" class="hidden">
         <div class="card">
           <h2>إرسال إشعار</h2>
@@ -284,6 +297,7 @@ tr:last-child td{border-bottom:0}
 
   <nav class="pillbar" id="pillbar" aria-label="أقسام اللوحة">
     <button data-s="codes" class="on" onclick="cxTab('codes')" aria-label="الأكواد" title="الأكواد"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7h3a4 4 0 0 1 0 8h-1"/><path d="M10 17H7a4 4 0 0 1 0-8h1"/><circle cx="12" cy="12" r="1.6"/></svg></button>
+    <button data-s="received" onclick="cxTab('received')" aria-label="اللي استلموا" title="اللي استلموا"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/><circle cx="12" cy="12" r="9.2" opacity=".35"/></svg></button>
     <button data-s="students" onclick="cxTab('students')" aria-label="الطلبة" title="الطلبة"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8"/><path d="M17.5 20a5 5 0 0 0-2-4"/></svg></button>
     <button data-s="content" onclick="cxTab('content')" aria-label="المحتوى" title="المحتوى"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5"/><path d="M9 12h7"/><path d="M9 16h5"/></svg></button>
     <button data-s="notifs" onclick="cxTab('notifs')" aria-label="الإشعارات" title="الإشعارات"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 1 0-12 0c0 6.5-2.5 7.5-2.5 7.5h17S18 15 18 8.5"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button>
@@ -494,11 +508,12 @@ tr:last-child td{border-bottom:0}
   };
 
   /* ---------------- التبويبات ---------------- */
-  var TABS = ["codes", "students", "content", "notifs", "reports", "settings"];
+  var TABS = ["codes", "received", "students", "content", "notifs", "reports", "settings"];
   window.cxTab = function (s) {
     TABS.forEach(function (x) { var el = $("s-" + x); if (el) el.classList.toggle("hidden", x !== s); });
     document.querySelectorAll("#nav button, #pillbar button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-s") === s); });
     if (s === "codes") cxLoadPhones();
+    if (s === "received") cxLoadReceived();
     if (s === "students") cxLoadStudents();
     if (s === "content") cxLoadContent();
     if (s === "notifs") cxLoadNotifs();
@@ -546,6 +561,98 @@ tr:last-child td{border-bottom:0}
       cxRenderPhones();
     }).catch(function (e) { msg("ph-msg", "مش قادر أقرا الطلبات — " + ((e && e.code) || "خطأ")); });
   };
+  /* ---------------- اللي استلموا ---------------- */
+  var RC_ROWS = [], RC_PRES = {}, RC_WIRED = false;
+  function rcStamp(ms) {
+    if (!ms) return "—";
+    try { return new Date(ms).toLocaleString("ar-EG-u-nu-latn", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return "—"; }
+  }
+  function rcOnline(uid) {
+    var p = RC_PRES[uid];
+    if (!p) return false;
+    if (String(p.state || "") !== "online") return false;
+    var ms = p.lastSeen && p.lastSeen.toMillis ? p.lastSeen.toMillis() : 0;
+    return ms && (Date.now() - ms) < 180000;
+  }
+  function rcRender() {
+    var host = $("rc-list"); if (!host) return;
+    var rows = RC_ROWS.slice();
+    rows.sort(function (a, b) {
+      var ao = rcOnline(a.uid) ? 1 : 0, bo = rcOnline(b.uid) ? 1 : 0;
+      if (ao !== bo) return bo - ao;
+      return (b.at || 0) - (a.at || 0);
+    });
+    if (!rows.length) { host.innerHTML = '<div class="empty">لسه مفيش حد اتوافق عليه.</div>'; return; }
+    var h = '<table><thead><tr><th>الاسم</th><th>الرقم</th><th>الكود</th><th>وقت الموافقة</th><th>الحالة</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var on = rcOnline(r.uid);
+      h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone) + "</td><td dir=\"ltr\">" + esc(r.code) +
+        "</td><td>" + esc(rcStamp(r.at)) + "</td><td>" +
+        (on ? '<span class="tag ok">أونلاين</span>' : '<span class="tag info">مش موجود</span>') + "</td></tr>";
+    });
+    host.innerHTML = h + "</tbody></table>";
+  }
+  window.cxLoadReceived = function () {
+    if (!FB.db) { rcRender(); return; }
+    msg("rc-msg", "بيقرا…");
+    rcRender();
+    FB.db.collection("phoneLogins").limit(300).get().then(function (snap) {
+      var rows = [];
+      snap.forEach(function (d) {
+        var v = d.data() || {};
+        if (!v.reqId || !v.code) return;               /* طلبات اتعمل لها كود بس */
+        rows.push({
+          uid: String(v.uid || ""), name: String(v.name || ""), phone: String(v.phone || ""),
+          code: String(v.code || ""), at: (v.codeAt && v.codeAt.toMillis) ? v.codeAt.toMillis() : (v.at && v.at.toMillis ? v.at.toMillis() : 0)
+        });
+      });
+      /* الأحدث لكل uid */
+      var byUid = {};
+      rows.forEach(function (r) { if (!byUid[r.uid] || (r.at || 0) > (byUid[r.uid].at || 0)) byUid[r.uid] = r; });
+      RC_ROWS = Object.keys(byUid).map(function (k) { return byUid[k]; });
+      msg("rc-msg", "");
+      rcRender();
+    }).catch(function (e) { msg("rc-msg", "مش قادر أقرا — " + ((e && e.code) || "خطأ")); });
+    FB.db.collection("presence").limit(300).get().then(function (snap) {
+      var m = {};
+      snap.forEach(function (d) { m[d.id] = d.data() || {}; });
+      RC_PRES = m;
+      rcRender();
+    }).catch(function () {});
+    rcWire();
+  };
+  /* تحديث حي: أي تغيير في الحضور أو في الطلبات بيعيد الرسم */
+  function rcWire() {
+    if (RC_WIRED || !FB.db) return;
+    RC_WIRED = true;
+    try {
+      FB.db.collection("presence").limit(300).onSnapshot(function (snap) {
+        var m = {};
+        snap.forEach(function (d) { m[d.id] = d.data() || {}; });
+        RC_PRES = m;
+        if ($("s-received") && !$("s-received").classList.contains("hidden")) rcRender();
+      }, function () {});
+    } catch (e) {}
+    try {
+      FB.db.collection("phoneLogins").limit(300).onSnapshot(function (snap) {
+        var rows = [];
+        snap.forEach(function (d) {
+          var v = d.data() || {};
+          if (!v.reqId || !v.code) return;
+          rows.push({
+            uid: String(v.uid || ""), name: String(v.name || ""), phone: String(v.phone || ""),
+            code: String(v.code || ""), at: (v.codeAt && v.codeAt.toMillis) ? v.codeAt.toMillis() : (v.at && v.at.toMillis ? v.at.toMillis() : 0)
+          });
+        });
+        var byUid = {};
+        rows.forEach(function (r) { if (!byUid[r.uid] || (r.at || 0) > (byUid[r.uid].at || 0)) byUid[r.uid] = r; });
+        RC_ROWS = Object.keys(byUid).map(function (k) { return byUid[k]; });
+        if ($("s-received") && !$("s-received").classList.contains("hidden")) rcRender();
+      }, function () {});
+    } catch (e) {}
+  }
+
   window.cxRenderPhones = function () {
     var host = $("ph-list"); if (!host) return;
     var f = ($("ph-filter") || {}).value;
@@ -605,7 +712,7 @@ tr:last-child td{border-bottom:0}
       chain = chain.then(function () {
         return step("طلب الكود", function () {
           return FB.db.collection("phoneLogins").doc(id).set({
-            code: code, uid: row.uid, name: row.name, seen: false
+            code: code, uid: row.uid, name: row.name, seen: false, codeAt: new Date()
           }, { merge: true });
         });
       });
@@ -625,7 +732,7 @@ tr:last-child td{border-bottom:0}
         if (errs.length) {
           msg("ph-msg", "الكود " + code + " اتولد، بس فيه كتابة فشلت — " + errs.join(" · "), false);
         } else {
-          msg("ph-msg", "الكود: " + code + " — التطبيق هيعرضه للطالب على طول.", true);
+          msg("ph-msg", "تمت الموافقة على " + (row.name || "الطالب") + " — الكود: " + code, true);
         }
         cxRenderPhones();
         try {
