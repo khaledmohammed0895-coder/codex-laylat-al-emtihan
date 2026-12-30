@@ -432,20 +432,35 @@ tr:last-child td{border-bottom:0}
       });
     });
   };
+  /* جلسة مش أدمن (زي جلسة طالب داخلة من التطبيق على نفس الدومين) بتتقفل بهدوء،
+     من غير أي رسالة حمرا، ومرة واحدة بس في الصفحة عشان مفيش رعشة */
+  var OTHER_SESSION_KILLED = false;
   function onAuth(u) {
     FB.user = u || null;
     if (!u) { showLogin(); return; }
-    /* أي جلسة مش أدمن (زي جلسة مجهولة من التطبيق على نفس الدومين) بتتقفل فورًا */
+    var em = String(u.email || "").toLowerCase();
+    var adminMail = !!em && em.indexOf("@" + CONFIG.domain) > -1;
     FB.db.collection("admins").doc(u.uid).get().then(function (d) {
-      if (!d.exists) { notAdmin(); return; }
-      FB.admin = d.data() || {};
-      startApp();
-    }).catch(function () { notAdmin(); });
+      if (d.exists) { FB.admin = d.data() || {}; startApp(); return; }
+      /* حساب الإدارة نفسه: مايتقفلش لو وثيقة admins اتأخرت أو اتغيرت */
+      if (adminMail) { startApp(); return; }
+      dropOtherSession(u.uid);
+    }).catch(function () {
+      if (adminMail) { startApp(); return; }
+      dropOtherSession(u.uid);
+    });
   }
-  function notAdmin() {
-    try { FB.auth.signOut(); } catch (e) {}
+  function dropOtherSession(uid) {
     showLogin();
-    msg("lg-msg", "الجلسة الحالية مش حساب أدمن — ادخل باسم المستخدم وكلمة المرور.");
+    if (OTHER_SESSION_KILLED) return;
+    OTHER_SESSION_KILLED = true;
+    try {
+      /* لو الحساب اتغيّر في اللحظة دي (أدمن دخل) منقفلش جلسته */
+      if (FB.auth && FB.auth.currentUser && FB.auth.currentUser.uid === uid) {
+        var pr = FB.auth.signOut();
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } catch (e) {}
   }
   function showLogin() {
     var b = $("lg-btn"); if (b) { b.disabled = false; b.textContent = "دخول 🔓"; }
