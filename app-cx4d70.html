@@ -204,6 +204,15 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 .gate-web .gate-btn{margin-top:8px;height:46px;font-size:14.5px}
 .gate-web a.gate-btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .gw-url{direction:ltr;text-align:center;font-size:11px;color:#9a7a3c;word-break:break-all;margin:8px 2px 0;font-family:inherit}
+
+/* ===== شاشة الحجب (آخر شاشة بيشوفها الطالب) ===== */
+#g-blocked{padding:8px 2px 2px}
+.blk-ico{background:#fdecea}
+.blk-h{font-size:19px;line-height:1.95;color:#8f1d1d;font-weight:800;margin:0 0 12px;
+  overflow-wrap:anywhere;word-break:break-word}
+.blk-p{font-size:13.5px;color:#61707f;line-height:2;margin:0;overflow-wrap:anywhere;word-break:break-word}
+.blk-p b{direction:ltr;display:inline-block;color:#c0392b;font-weight:800}
+@media (max-width:360px){.blk-h{font-size:17.5px;line-height:1.9}.blk-p{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -258,7 +267,17 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
     </div>
 
-    <!-- ٠.٥) رقم الموبايل بعد جوجل -->
+    <!-- ٢) حساب محجوب -->
+    <div id="g-blocked" class="hidden">
+      <div class="gate-ico blk-ico">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/></svg>
+      </div>
+      <h1 class="gate-h blk-h" id="g-blocked-tx"></h1>
+      <p class="gate-p blk-p" id="g-blocked-sub"></p>
+      <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
+    </div>
+
+    <!-- ٢) الدخول -->
     <div id="g-tel" class="hidden">
       <div class="gate-ico">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2b7fd4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
@@ -561,7 +580,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   function smsg(t, ok) { var m = $("g-start-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
   function tmsg(t, ok) { var m = $("g-tel-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
   function screen(name) {
-    ["g-start", "g-tel"].forEach(function (id) {
+    ["g-start", "g-tel", "g-blocked"].forEach(function (id) {
       var el = $(id); if (el) el.classList.toggle("hidden", id !== "g-" + name);
     });
   }
@@ -643,7 +662,9 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     retryBtn(false); hideWebHelp(); smsg("");
     return afterGoogle();
   }
-  function blockedOut() {
+  /* الشاشة الأخيرة: نص الحجب. لو الأدمن كتب blockNote في وثيقة الطالب بيظهر هو،
+     وتحته سطر الدعم. من غير blockNote بيظهر النص العام زي ما هو. */
+  function blockedOut(note) {
     ST.verified = false; save();
     entered = false;
     ["view-home", "view-sheet", "view-notifs", "view-settings"].forEach(function (id) {
@@ -652,9 +673,17 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     var ch = $("chooser"); if (ch) ch.classList.add("hidden");
     var g = $("gate"); if (g) g.classList.remove("hidden");
     var top = $("top"); if (top) top.classList.add("hidden");
-    smsg("حسابك محجوب — كلّم صاحب التطبيق على " + A.CONFIG.support);
-    screen("start");
+    var n = String(note == null ? "" : note).replace(/\s+/g, " ").trim();
+    var tx = $("g-blocked-tx"), sub = $("g-blocked-sub");
+    if (tx) tx.textContent = n || ("حسابك محجوب — كلّم صاحب التطبيق على " + A.CONFIG.support);
+    if (sub) {
+      if (n) { sub.textContent = "لو ده مش صح، كلّم صاحب التطبيق على " + A.CONFIG.support; sub.style.display = ""; }
+      else { sub.textContent = ""; sub.style.display = "none"; }
+    }
+    screen("blocked");
   }
+  /* من التطبيق: الحجب بيوصله ومعاه blockNote لو موجود */
+  window.cxBlockedScreen = function (note) { blockedOut(note); };
   window.cxGoogle = function () {
     if (gBusy) return;
     var btn = $("g-google");
@@ -696,7 +725,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     return A.readProfileStrict().then(function (p) {
       PROFILE_ = p || {};
       var ph = A.digits(PROFILE_.phone || "");
-      if (PROFILE_.blocked === true) { blockedOut(); return; }
+      if (PROFILE_.blocked === true) { blockedOut(PROFILE_.blockNote); return; }
       if (A.phoneOk(ph) && String(PROFILE_.phoneStatus || "") === "approved") {
         ST.phone = ph; ST.name = PROFILE_.name || ST.displayName || "";
         if (!ST.grade && A.gradeById(String(PROFILE_.grade || ""))) ST.grade = String(PROFILE_.grade);
@@ -906,6 +935,17 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     wipeCache();
     CONTENT = null; ANS = {}; TRIED = {}; LOADERR = "";
     try { if (window.cxBackToGate) window.cxBackToGate(msg); } catch (e) {}
+  }
+
+  /* الحجب: الكاش بيتشال والطالب بيشوف شاشة الحجب (ومعاها blockNote لو الأدمن كتبه) */
+  function blockedNow(note) {
+    KILLED = true;
+    wipeCache();
+    CONTENT = null; ANS = {}; TRIED = {}; LOADERR = "";
+    try {
+      if (window.cxBlockedScreen) window.cxBlockedScreen(note);
+      else if (window.cxBackToGate) window.cxBackToGate("حسابك محجوب — كلّم صاحب التطبيق على " + A.CONFIG.support);
+    } catch (e) {}
   }
 
   /* ---------- تحميل المحتوى ---------- */
@@ -1278,7 +1318,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         PROFILE = p || {};
         /* وثيقة الطالب على السيرفر بتقول محجوب: مفيش دخول ومفيش محتوى — لا من السيرفر ولا من الكاش */
         if (PROFILE.blocked === true) {
-          notApproved("حسابك محجوب — كلّم صاحب التطبيق على " + A.CONFIG.support);
+          blockedNow(PROFILE.blockNote);
           return;
         }
         /* وثيقة الطالب على السيرفر بتقول مش متوافق: مفيش محتوى — لا من السيرفر ولا من الكاش */
