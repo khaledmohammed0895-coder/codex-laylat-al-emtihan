@@ -236,7 +236,7 @@ tr:last-child td{border-bottom:0}
       <section id="s-received">
         <div class="card">
           <h2>اللي دخلوا التطبيق</h2>
-          <p class="sub">كل حساب دخل التطبيق: الاسم، الرقم، الإيميل، الصف، وآخر دخول. «أونلاين» يعني التطبيق مفتوح عنده خلال آخر ٣ دقايق. اللي أونلاين بيظهر الأول، وزرار Block بيقفل الحساب في التطبيق.</p>
+          <p class="sub">كل حساب دخل التطبيق: الاسم، الرقم، الإيميل، الصف، وآخر دخول. «متصل» يعني التطبيق مفتوح عنده خلال آخر ٣ دقايق. اللي متصل بيظهر الأول، وزرار Block بيقفل الحساب في التطبيق.</p>
           <div class="row" style="margin-bottom:10px">
             <button class="btn" onclick="cxLoadReceived()">تحديث</button>
           </div>
@@ -641,7 +641,7 @@ tr:last-child td{border-bottom:0}
       var on = rcOnline(r.uid);
       var last = rcLastSeen(r.uid);
       var stateTag = r.blocked ? '<span class="tag bad">Blocked</span>'
-        : (on ? '<span class="tag ok">أونلاين</span>' : '<span class="tag info">مش موجود</span>');
+        : (on ? '<span class="tag ok">متصل</span>' : '<span class="tag info">غير متصل</span>');
       var btn = '<button class="btn ' + (r.blocked ? "" : "danger") + '" data-act="block" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '" data-block="' + (r.blocked ? "0" : "1") + '">' +
         (r.blocked ? "Unblock" : "Block") + "</button>";
       var noteHtml = r.note ? '<div class="rc-note">' + esc(r.note) + "</div>" : "";
