@@ -496,7 +496,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   "use strict";
   var A = window.CXAPI, $ = A.$, esc = A.esc, ar = A.ar;
   var SKEY = "cx2_state";
-  var ST = { name: "", phone: "", grade: "", code: "", verified: false, status: "idle", reqId: "", uid: "", at: 0, phoneApproved: false };
+  var ST = { name: "", phone: "", grade: "", code: "", verified: false, status: "idle", reqId: "", uid: "", at: 0, phoneApproved: false, approvedAt: 0 };
 
   function load() {
     try { var v = JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; Object.keys(v).forEach(function (k) { if (k in ST) ST[k] = v[k]; }); }
@@ -709,8 +709,21 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       phone: ST.phone, name: ST.name, lastLoginAt: new Date(),
       grade: ST.grade || "", gradeName: (A.gradeById(ST.grade) || {}).name || ""
     });
+    /* الموافقة على الرقم: الكتابة على وثيقة الطالب مرة واحدة — catch صامت لو القواعد لسه مش سامحة */
+    if (!ST.approvedAt) {
+      ST.approvedAt = Date.now(); save();
+      A.initFirebase().then(function (ok) {
+        if (!ok) return;
+        return A.anon().then(function () {
+          A.saveProfile({ phone: ST.phone, name: ST.name, phoneStatus: "approved", approvedAt: new Date() });
+        });
+      }).catch(function () {});
+    }
     if (window.cxAppStart) window.cxAppStart(fresh);
   }
+
+  /* هل الطالب عدّى التحقق؟ (كود صح أو رقم مالك) */
+  window.cxVerified = function () { return !!ST.verified; };
 
   window.cxGateBoot = function () {
     var sp = $("g-support"), s2 = $("g-support2"), s3 = $("g-support3");
@@ -810,8 +823,13 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       }).catch(function (e) {
         var c = String((e && e.code) || "");
         if (c.indexOf("permission-denied") !== -1) {
-          LOADERR = "حسابك لسه مستني موافقة صاحب التطبيق على رقمك.";
-          if (window.cxShowApproval) window.cxShowApproval();
+          /* الحالة دي مؤقتة لحد ما القاعدة الجديدة تنتشر: لو عدّى التحقق بنعرض «جرّب تاني» بس */
+          if (window.cxVerified && window.cxVerified()) {
+            LOADERR = "مش قادر أحمّل محتوى صفك دلوقتي — جرّب تاني.";
+          } else {
+            LOADERR = "حسابك لسه مستني موافقة صاحب التطبيق على رقمك.";
+            if (window.cxShowApproval) window.cxShowApproval();
+          }
         } else {
           LOADERR = "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
         }

@@ -363,9 +363,12 @@ tr:last-child td{border-bottom:0}
     sdkP = Promise.all([inject(SDK + "firebase-app-compat.js"), inject(SDK + "firebase-auth-compat.js"), inject(SDK + "firebase-firestore-compat.js")])
       .then(function (r) {
         if (!r[0] || !r[1] || !r[2] || typeof firebase === "undefined") return false;
-        if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(CONFIG.firebase);
-        FB.auth = firebase.auth();
-        FB.db = firebase.firestore();
+        /* تطبيق Firebase باسم منفصل: جلسة الأدمن معزولة عن جلسة تطبيق الطالب على نفس الدومين */
+        var app = null;
+        try { app = firebase.app("codexAdmin"); } catch (e) { app = null; }
+        if (!app) app = firebase.initializeApp(CONFIG.firebase, "codexAdmin");
+        FB.auth = app.auth();
+        FB.db = app.firestore();
         FB.ready = true;
         FB.auth.onAuthStateChanged(onAuth);
         return true;
