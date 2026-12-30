@@ -541,7 +541,7 @@ tr:last-child td{border-bottom:0}
         });
       });
       rows.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
-      PHONES = rows;
+      PHONES = rows; window.PHONES = rows;
       msg("ph-msg", "");
       cxRenderPhones();
     }).catch(function (e) { msg("ph-msg", "مش قادر أقرا الطلبات — " + ((e && e.code) || "خطأ")); });
@@ -550,7 +550,7 @@ tr:last-child td{border-bottom:0}
     var host = $("ph-list"); if (!host) return;
     var f = ($("ph-filter") || {}).value;
     var rows = PHONES.filter(function (r) {
-      if (f === "pending") return !r.code;
+      if (f === "pending") return !r.code || r.justSent;
       if (f === "approved") return !!r.code;
       if (f === "rejected") return false;
       return true;
@@ -559,7 +559,8 @@ tr:last-child td{border-bottom:0}
     var h = '<table><thead><tr><th>الاسم</th><th>الرقم</th><th>الوقت</th><th>الحالة</th><th></th></tr></thead><tbody>';
     rows.forEach(function (r) {
       h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone) + "</td><td>" + esc(stamp(r.at)) + "</td><td>" +
-        (r.code ? '<span class="tag ok">موافق · ' + esc(r.code) + "</span>" : '<span class="tag wait">مستني</span>') + "</td><td>" +
+        (r.justSent ? '<span class="tag ok">تم ✓ · ' + esc(r.code) + "</span>"
+          : r.code ? '<span class="tag ok">موافق · ' + esc(r.code) + "</span>" : '<span class="tag wait">مستني</span>') + "</td><td>" +
         '<div class="row">' +
         '<button class="btn pri" onclick="cxSendCode(\'' + esc(r.id) + '\')">' + (r.code ? "كود جديد" : "إرسال الكود") + "</button>" +
         (r.code ? '<button class="btn" onclick="cxWaSend(\'' + esc(r.phone) + '\',\'' + esc(r.code) + '\')">واتساب</button>' : "") +
@@ -570,21 +571,73 @@ tr:last-child td{border-bottom:0}
   };
   window.cxSendCode = function (id) {
     var row = PHONES.filter(function (r) { return r.id === id; })[0];
-    if (!row) return;
+    if (!row) {
+      msg("ph-msg", "مش لاقي الطلب ده في القائمة — دوس «تحديث» وجرّب تاني.");
+      return;
+    }
     var code = String(Math.floor(100000 + Math.random() * 900000));
-    msg("ph-msg", "بيولّد الكود…");
-    FB.db.collection("phoneLogins").doc(id).set({ code: code, uid: row.uid, name: row.name, seen: false }, { merge: true }).then(function () {
-      row.code = code;
+    var ph = P.digits(row.phone);
+    var errs = [];
+    msg("ph-msg", "بيبعت الكود…");
+    try {
+      if (!FB.db) { msg("ph-msg", "مفيش اتصال بالسيرفر — اعمل ريفريش."); return; }
+      /* كل كتابة لوحدها: أي واحدة تفشل بتتسجل باسمها ومش بتوقف اللي بعدها */
+      var step = function (label, fn) {
+        return Promise.resolve().then(fn).then(function () { return true; }, function (e) {
+          errs.push(label + ": " + ((e && e.code) || (e && e.message) || "خطأ"));
+          return false;
+        });
+      };
+      var chain = Promise.resolve();
+      /* ١) وثيقة الطالب الأول — دي اللي بتخلي الكود يظهر في التطبيق */
       if (row.uid) {
-        FB.db.collection("users").doc(row.uid).set({ phoneCode: code, phoneStatus: "approved", phoneCodeAt: new Date() }, { merge: true }).catch(function () {});
+        chain = chain.then(function () {
+          return step("حساب الطالب", function () {
+            return FB.db.collection("users").doc(row.uid).set({
+              phoneCode: code, phoneStatus: "approved", phoneCodeAt: new Date()
+            }, { merge: true });
+          });
+        });
+      } else {
+        errs.push("حساب الطالب: الطلب مش فيه uid");
       }
-      /* وثيقة الرقم: حالة الموافقة بس — مفيش كود */
-      FB.db.collection("phoneLogins").doc("p" + P.digits(row.phone)).set({
-        phone: P.digits(row.phone), phoneStatus: "approved", uid: row.uid, name: row.name, at: new Date()
-      }, { merge: true }).catch(function () {});
-      msg("ph-msg", "الكود: " + code + " — التطبيق هيعرضه للطالب على طول.", true);
-      cxRenderPhones();
-    }).catch(function (e) { msg("ph-msg", "فشل — " + ((e && e.code) || "خطأ")); });
+      /* ٢) وثيقة الطلب */
+      chain = chain.then(function () {
+        return step("طلب الكود", function () {
+          return FB.db.collection("phoneLogins").doc(id).set({
+            code: code, uid: row.uid, name: row.name, seen: false
+          }, { merge: true });
+        });
+      });
+      /* ٣) وثيقة الرقم الثابتة */
+      if (ph) {
+        chain = chain.then(function () {
+          return step("وثيقة الرقم", function () {
+            return FB.db.collection("phoneLogins").doc("p" + ph).set({
+              phone: ph, phoneStatus: "approved", uid: row.uid, name: row.name, at: new Date()
+            }, { merge: true });
+          });
+        });
+      }
+      chain.then(function () {
+        row.code = code;
+        row.justSent = !errs.length;
+        if (errs.length) {
+          msg("ph-msg", "الكود " + code + " اتولد، بس فيه كتابة فشلت — " + errs.join(" · "), false);
+        } else {
+          msg("ph-msg", "الكود: " + code + " — التطبيق هيعرضه للطالب على طول.", true);
+        }
+        cxRenderPhones();
+        try {
+          var m = $("ph-msg");
+          if (m && m.scrollIntoView) m.scrollIntoView({ block: "center", behavior: "smooth" });
+        } catch (e) {}
+      }).catch(function (e) {
+        msg("ph-msg", "فشل — " + ((e && e.code) || (e && e.message) || "خطأ"));
+      });
+    } catch (e) {
+      msg("ph-msg", "فشل — " + ((e && e.message) || "خطأ"));
+    }
   };
   window.cxWaSend = function (phone, code) {
     var link = P.waLink(phone, code);
