@@ -669,6 +669,7 @@ body.dark .cx-fg-btn:hover{background:#1b2b34;border-color:var(--cx-green);color
       </svg>
     </div>
     <div class="cx-splash-name">مراجعة ليلة الامتحان</div>
+    <div class="cx-splash-sub">تصميم &amp; تطوير</div>
     <div class="cx-splash-sub">CODE.X © 2026 – 2027</div>
   </div>
 </div>
@@ -758,7 +759,7 @@ body.dark .cx-fg-btn:hover{background:#1b2b34;border-color:var(--cx-green);color
       <div class="small" style="margin-bottom:12px">هنبلغك أول ما ينزل. تقدر تغيّر صفك من هنا.</div>
       <button class="btn pri" onclick="cxGradeSwitch()">غيّر الصف</button>
     </div>
-    <div class="cx-foot" id="cx-foot-brand">تصميم&amp;تطوير eng.khaled Mohammed<br>CODE.X©2026</div>
+    <div class="cx-foot" id="cx-foot-brand">تصميم &amp; تطوير eng.khaled Mohammed<br>CODE.X©2026</div>
    </div>
    <div class="cx-pane hidden" data-pane="exams">
     <div class="sect" id="cx-rev-sect" style="display:none">
@@ -878,7 +879,7 @@ body.dark .cx-fg-btn:hover{background:#1b2b34;border-color:var(--cx-green);color
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           </div>
           <div class="pi-h" id="ph-wait-title">طلبك وصل لصاحب التطبيق</div>
-          <div class="pi-p" id="ph-wait-sub">سيتم إرسال الرمز الخاص بك على رقم هاتفك قريبًا — خلال ١٠ إلى ٢٠ دقيقة.</div>
+          <div class="pi-p" id="ph-wait-sub">هيوصلك رمز التحقق على واتساب خلال ١٠ دقائق.</div>
           <div class="cx-wait-num"><b dir="ltr" id="ph-wait-phone"></b></div>
           <div id="ph-wait-msg" class="auth-msg"></div>
           <button type="button" id="ph-wait-retry" class="btn pri wide hidden" style="margin-top:14px" onclick="cxLoginRetry()">جرّب تاني</button>
@@ -930,7 +931,7 @@ body.dark .cx-fg-btn:hover{background:#1b2b34;border-color:var(--cx-green);color
     </div>
   </div>
 
-  <div class="credit"><span class="cr1">تصميم وتطوير — Eng.khaled mohamed</span><br><span class="cr2">CODE.X © 2026 – 2027</span></div>
+  <div class="credit"><span class="cr1">تصميم &amp; تطوير — Eng.khaled mohamed</span><br><span class="cr2">CODE.X © 2026 – 2027</span></div>
 
   <div class="foot">
     <span id="support-line">الدعم</span><br>
@@ -5063,7 +5064,7 @@ var CX_FB = {
       : m === "sending" ? "بنبعت طلبك…"
       : m === "connecting" ? "بنسجّل رقمك…"
       : "الطلب ما وصلش";
-    if (p) p.textContent = m === "arrived" ? "سيتم إرسال الرمز الخاص بك على رقم هاتفك قريبًا — خلال ١٠ إلى ٢٠ دقيقة."
+    if (p) p.textContent = m === "arrived" ? "هيوصلك رمز التحقق على واتساب خلال ١٠ دقائق."
       : m === "sending" ? "بنسجّل رقمك عند صاحب التطبيق — ثانية واحدة."
       : m === "connecting" ? "بنجهز الاتصال بالسيرفر — أول ما يجهز بنكمّل لوحدنا، متقفلش الصفحة."
       : "الطلب ما اتسجلش عند صاحب التطبيق، فالرقم ده مش هيوصله كود. دوس «جرّب تاني» أو ابعت طلب جديد.";
@@ -5154,7 +5155,7 @@ var CX_FB = {
     if (t) t.textContent = fresh ? "الكود بتاعك وصل" : "ادخل بالكود بتاعك";
     if (p) p.textContent = fresh
       ? "ده كودك — انسخه واحفظه، وهتحتاجه كل مرة تدخل."
-      : "اكتب الكود اللي وصلك على رقمك.";
+      : "اكتب كود التحقق اللي وصلك على واتساب.";
     var inp = $("ph-code");
     if (inp) { inp.value = ""; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 160); }
     cmsg("", "");
