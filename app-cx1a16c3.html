@@ -42,7 +42,7 @@ button{font-family:inherit}
 #gate{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;
   background:linear-gradient(170deg,#bfdcf5 0%,#d9ebfa 48%,#eef6fd 100%)}
 .gate-card{width:100%;max-width:390px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);
-  padding:26px 22px 20px;text-align:center}
+  padding:26px 22px 20px;text-align:center;margin:auto}
 .gate-logo{width:78px;height:78px;border-radius:24px;background:linear-gradient(180deg,#2aa9ea,#2563eb);margin:0 auto 14px;
   display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(37,99,235,.26)}
 .gate-pill{display:inline-block;background:#e3f0fe;color:#2563eb;border-radius:999px;padding:6px 18px;font-size:12.5px;
@@ -50,6 +50,8 @@ button{font-family:inherit}
 .gate-h{font-size:20px;font-weight:800;margin:0 0 6px;color:#16324f}
 .gate-p{font-size:13px;color:var(--muted);margin:0 0 16px;line-height:1.95}
 .gate-lab{display:block;text-align:right;font-size:13.5px;font-weight:700;color:#374151;margin:0 2px 6px}
+.gate-lab.big{display:block;text-align:right;font-size:16px;font-weight:800;color:#16324f;margin:20px 2px 8px}
+.tel-ctx{margin:0 0 18px;font-size:13px}
 .gate-field{position:relative;margin-bottom:12px}
 .gate-field .ic{position:absolute;top:50%;transform:translateY(-50%);right:14px;color:#2b7fd4;display:flex}
 .gate-in{width:100%;height:52px;border-radius:var(--radius-s);border:1.5px solid var(--line2);background:#fff;color:var(--ink);
@@ -63,6 +65,7 @@ button{font-family:inherit}
 .gate-btn.ghost{background:#eef5fd;color:#2563eb;box-shadow:none;border:1.5px solid var(--line2)}
 .gate-msg{min-height:20px;font-size:12.5px;color:#c0392b;margin-top:8px}
 .gate-msg.ok{color:#1c7c54}
+.gate-msg.nm-msg{min-height:0;margin:4px 0 0}
 .gate-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;border-radius:999px;background:#fff;
   border:1.5px solid #dadce0;color:#3c4043;font-size:15.5px;font-weight:800;cursor:pointer;font-family:inherit;
   box-shadow:0 6px 16px rgba(23,73,133,.10);margin-top:4px}
@@ -282,14 +285,21 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       <div class="gate-ico">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2b7fd4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
       </div>
-      <h1 class="gate-h">اكتب رقم موبايلك</h1>
-      <p class="gate-p" id="g-tel-sub">مرة واحدة بس — عشان صاحب التطبيق يعرفك ويتواصل معاك.</p>
-      <label class="gate-lab" for="g-tel-in">رقم الموبايل</label>
+      <p class="gate-p tel-ctx" id="g-tel-sub">مرة واحدة بس — عشان صاحب التطبيق يعرفك ويتواصل معاك.</p>
+
+      <h1 class="gate-h">اكتب اسمك</h1>
+      <div class="gate-field">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></span>
+        <input id="g-name-in" class="gate-in" type="text" placeholder="اسمك" aria-label="اكتب اسمك" autocomplete="name" maxlength="60">
+      </div>
+      <div id="g-name-msg" class="gate-msg nm-msg"></div>
+
+      <h2 class="gate-lab big">اكتب رقم هاتفك</h2>
       <div class="gate-field">
         <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
         <input id="g-tel-in" class="gate-in ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel">
       </div>
-      <button id="g-tel-btn" class="gate-btn" onclick="cxTelNext()">دخول</button>
+      <button id="g-tel-btn" class="gate-btn" onclick="cxTelNext()">متابعة</button>
       <div id="g-tel-msg" class="gate-msg"></div>
       <button class="gate-link" onclick="cxSwitchGoogle()">مش حسابك؟ بدّل الحساب</button>
       <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
@@ -595,6 +605,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 
   function smsg(t, ok) { var m = $("g-start-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
   function tmsg(t, ok) { var m = $("g-tel-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
+  function nmsg(t, ok) { var m = $("g-name-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg nm-msg" + (ok ? " ok" : ""); } }
   function screen(name) {
     ["g-start", "g-tel", "g-blocked"].forEach(function (id) {
       var el = $(id); if (el) el.classList.toggle("hidden", id !== "g-" + name);
@@ -737,7 +748,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
      غير كده بنسأل الرقم مرة واحدة وبنسجّله ونخش. */
   function afterGoogle() {
     var t = $("g-tel-sub");
-    if (t) t.textContent = "دخلت بحساب " + (ST.email || "جوجل") + " — اكتب رقم موبايلك مرة واحدة وخلاص.";
+    if (t) t.textContent = "دخلت بحساب " + (ST.email || "جوجل") + " — كمّل اسمك ورقمك مرة واحدة وخلاص.";
     return A.readProfileStrict().then(function (p) {
       PROFILE_ = p || {};
       var ph = A.digits(PROFILE_.phone || "");
@@ -754,31 +765,66 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       }
       ST.verified = false; save();
       var inp = $("g-tel-in"); if (inp) inp.value = ph || ST.phone || "";
+      var ni = $("g-name-in"); if (ni) ni.value = ST.name || ST.displayName || "";
       screen("tel");
-      setTimeout(function () { try { $("g-tel-in").focus(); } catch (e) {} }, 150);
+      setTimeout(function () { try { (ni && !ni.value ? ni : $("g-tel-in")).focus(); } catch (e) {} }, 150);
     }, function () {
       var inp = $("g-tel-in"); if (inp) inp.value = ST.phone || "";
+      var ni = $("g-name-in"); if (ni) ni.value = ST.name || ST.displayName || "";
       screen("tel");
     });
   }
+  /* ===== تنضيف الاسم والتحقق إنه اسم حقيقي ===== */
+  var NAME_ERR = "اكتب اسمك الحقيقي — اسمين على الأقل، حروف عربي أو إنجليزي، من غير أرقام أو رموز.";
+  window.cxNameClean = function (raw) {
+    return String(raw == null ? "" : raw).replace(/[\s\u00a0\u2000-\u200d\u202f\u3000]+/g, " ").trim();
+  };
+  window.cxNameBad = function (nm) {
+    if (!nm) return true;
+    var i, j, ch;
+    for (i = 0; i < nm.length; i++) {                 /* ٢) الحروف المسموحة بس */
+      ch = nm.charAt(i);
+      if (!/[\u0621-\u064AA-Za-z \-']/.test(ch)) return true;
+    }
+    if (nm.length < 3 || nm.length > 50) return true; /* ٧) الطول الكلي */
+    var ws = nm.split(" ").filter(function (w) { return w.length > 0; });
+    if (ws.length < 2 || ws.length > 4) return true;  /* ٣) من ٢ لـ٤ كلمات */
+    for (j = 0; j < ws.length; j++) {
+      var w = ws[j];
+      if (w.length < 2 || w.length > 15) return true; /* ٤) كل كلمة ٢–١٥ حرف */
+      if (/(.)\1\1/.test(w.toLowerCase())) return true; /* ٦) ممنوع ٣ حروف متطابقة */
+      /* ٥) الكلمة الإنجليزية لازم فيها حرف متحرك */
+      if (!/[\u0621-\u064A]/.test(w) && /[A-Za-z]/.test(w) && !/[aeiouy]/i.test(w)) return true;
+    }
+    return false;
+  };
+
   window.cxTelNext = function () {
+    var nm = cxNameClean(($("g-name-in") || {}).value || "");
+    if (cxNameBad(nm)) {
+      var ni = $("g-name-in"); if (ni) ni.value = nm;
+      nmsg(NAME_ERR); tmsg("");
+      try { $("g-name-in").focus(); } catch (e) {}
+      return;
+    }
+    nmsg("");
     var ph = A.digits(($("g-tel-in") || {}).value || "");
-    if (!A.phoneOk(ph)) { tmsg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015."); try { $("g-tel-in").focus(); } catch (e) {} return; }
+    if (!A.phoneOk(ph)) { nmsg(""); tmsg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015."); try { $("g-tel-in").focus(); } catch (e) {} return; }
     var btn = $("g-tel-btn"); if (btn) btn.disabled = true;
-    tmsg("بنحفظ رقمك…", true);
-    var nm = ST.google ? (ST.displayName || "") : (ST.name || ST.displayName || "");
+    tmsg("بنحفظ بياناتك…", true);
     A.initFirebase().then(function (ok) {
       if (!ok) throw { code: "sdk" };
       return A.anon();
     }).then(function () {
       if (!A.FB.user) throw { code: "no-auth" };
       ST.uid = A.FB.user.uid;
+      /* الاسم اللي الطالب كتبه هو اللي بيتخزن في name — displayName يفضل اسم جوجل */
       return A.userRef().set({
-        email: ST.email || "", displayName: nm, name: (ST.google ? nm : (ST.name || nm)), phone: ph,
+        email: ST.email || "", displayName: ST.displayName || "", name: nm, phone: ph,
         phoneStatus: "approved", lastLoginAt: new Date()
       }, { merge: true });
     }).then(function () {
-      ST.phone = ph; if (!ST.name) ST.name = nm;
+      ST.phone = ph; ST.name = nm;
       save();
       return A.readBlockedPhone(ph);
     }).then(function (bp) {
