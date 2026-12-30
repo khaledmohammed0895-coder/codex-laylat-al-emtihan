@@ -113,6 +113,8 @@ tr:last-child td{border-bottom:0}
 .tag.bad{background:#fdeaea;color:var(--bad)}
 .tag.info{background:#e8f2fe;color:var(--blue)}
 .empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+.rc-act{display:inline-block;font-size:11.5px;font-weight:700;color:#0f6b52;background:#e7f7ee;border-radius:999px;padding:2px 10px;line-height:1.7}
+.rc-card .rc-act{margin:4px 0 2px}
 .fl-item{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
 .fl-item .fl-t{font-weight:800;font-size:13.5px;color:#16324f;line-height:1.5}
 .fl-item .fl-s{font-size:11.5px;color:var(--muted);margin-top:2px}
@@ -267,7 +269,7 @@ tr:last-child td{border-bottom:0}
       <section id="s-received">
         <div class="card">
           <h2>اللي دخلوا التطبيق</h2>
-          <p class="sub">كل حساب دخل التطبيق: الاسم، الرقم، الإيميل، الصف، وآخر دخول. «متصل» يعني التطبيق مفتوح عنده خلال آخر ٣ دقايق. اللي متصل بيظهر الأول، وزرار Block بيقفل الحساب في التطبيق.</p>
+          <p class="sub">كل حساب دخل التطبيق: الاسم، الرقم، الإيميل، الصف، وآخر ظهور. «متصل دلوقتي» يعني التطبيق مفتوح عنده وآخر نبضة منه خلال دقيقتين ونص، وعمود «بيعمل إيه» بيقول هو فاتح إيه دلوقتي. اللي متصل بيظهر الأول، وزرار Block بيقفل الحساب في التطبيق.</p>
           <div class="row" style="margin-bottom:10px">
             <button class="btn" onclick="cxLoadReceived()">تحديث</button>
           </div>
@@ -623,18 +625,55 @@ tr:last-child td{border-bottom:0}
     try { return new Date(ms).toLocaleString("ar-EG-u-nu-latn", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); }
     catch (e) { return "—"; }
   }
+  /* آخر ظهور ممكن يكون Timestamp من السيرفر أو رقم — بنتعامل مع الاتنين */
+  function rcMs(v) {
+    if (!v) return 0;
+    if (typeof v === "number") return v;
+    if (v.toMillis) return v.toMillis();
+    if (v.seconds) return v.seconds * 1000;
+    return 0;
+  }
+  /* متصل = التطبيق مفتوح عنده وآخر نبضة خلال دقيقتين ونص.
+     النبضة كل دقيقة، فسامحنا بنبضة ضايعة. لو أخفى الصفحة التطبيق بيكتب away فورًا. */
+  var RC_ONLINE_MS = 150000;
+  function rcPresOf(uid) { return RC_PRES[uid] || null; }
   function rcOnline(uid) {
-    var p = RC_PRES[uid];
+    var p = rcPresOf(uid);
     if (!p) return false;
     if (String(p.state || "") !== "online") return false;
-    var ms = p.lastSeen && p.lastSeen.toMillis ? p.lastSeen.toMillis() : 0;
-    return ms && (Date.now() - ms) < 180000;
+    var ms = rcMs(p.lastSeen);
+    return !!ms && (Date.now() - ms) < RC_ONLINE_MS;
+  }
+  function rcActivity(uid) {
+    var p = rcPresOf(uid);
+    if (!p || !rcOnline(uid)) return "";
+    var l = String(p.label || "").trim();
+    if (l) return l;
+    var d = String(p.doing || "");
+    if (d === "video") return "بيتفرج على فيديو";
+    if (d === "sheet" || d === "exam") return "بيحل أسئلة";
+    if (d === "subject") return "بيتصفح مادة";
+    if (d === "notifs") return "بيقرا الإشعارات";
+    if (d === "settings") return "في الإعدادات";
+    return "في الرئيسية";
+  }
+  function rcAgo(ms) {
+    if (!ms) return "";
+    var m = Math.round((Date.now() - ms) / 60000);
+    if (m < 1) return "دلوقتي";
+    if (m === 1) return "قبل دقيقة";
+    if (m === 2) return "قبل دقيقتين";
+    if (m < 60) return "قبل " + ar(m) + " دقيقة";
+    var h = Math.round(m / 60);
+    if (h === 1) return "قبل ساعة";
+    if (h === 2) return "قبل ساعتين";
+    if (h < 24) return "قبل " + ar(h) + " ساعة";
+    var d = Math.round(h / 24);
+    return "قبل " + ar(d) + " يوم";
   }
   function rcLastSeen(uid) {
-    var p = RC_PRES[uid], u = RC_USERS[uid] || {};
-    var a = p && p.lastSeen && p.lastSeen.toMillis ? p.lastSeen.toMillis() : 0;
-    var b = u.lastLoginAt && u.lastLoginAt.toMillis ? u.lastLoginAt.toMillis() : 0;
-    return Math.max(a, b);
+    var p = rcPresOf(uid), u = RC_USERS[uid] || {};
+    return Math.max(rcMs(p && p.lastSeen), rcMs(u.lastLoginAt));
   }
   /* من وثايق users: حساب الإدارة مش طالب، فبيتشال */
   function rcRowsFromUsers(m) {
@@ -667,24 +706,28 @@ tr:last-child td{border-bottom:0}
       return (b.at || 0) - (a.at || 0);
     });
     if (!rows.length) { host.innerHTML = '<div class="empty">لسه مفيش حد دخل التطبيق.</div>'; return; }
-    var h = '<table class="rc-tbl"><thead><tr><th>الاسم</th><th>الرقم</th><th>الإيميل</th><th>الصف</th><th>آخر دخول</th><th>الحالة</th><th></th></tr></thead><tbody>';
+    var h = '<table class="rc-tbl"><thead><tr><th>الاسم</th><th>الرقم</th><th>الإيميل</th><th>الصف</th><th>آخر ظهور</th><th>الحالة</th><th>بيعمل إيه</th><th></th></tr></thead><tbody>';
     var cards = '<div class="rc-cards">';
     rows.forEach(function (r) {
       var on = rcOnline(r.uid);
       var last = rcLastSeen(r.uid);
+      var act = rcActivity(r.uid);
       var stateTag = r.blocked ? '<span class="tag bad">Blocked</span>'
-        : (on ? '<span class="tag ok">متصل</span>' : '<span class="tag info">غير متصل</span>');
+        : (on ? '<span class="tag ok">متصل دلوقتي</span>' : '<span class="tag info">غير متصل</span>');
+      var seenTxt = last ? rcAgo(last) : "—";
       var btn = '<button class="btn ' + (r.blocked ? "" : "danger") + '" data-act="block" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '" data-block="' + (r.blocked ? "0" : "1") + '">' +
         (r.blocked ? "Unblock" : "Block") + "</button>";
       var noteHtml = r.note ? '<div class="rc-note">' + esc(r.note) + "</div>" : "";
       h += "<tr><td>" + esc(r.name || "—") + noteHtml + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") +
-        "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + esc(last ? rcStamp(last) : "—") + "</td><td>" + stateTag +
+        "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + esc(seenTxt) + "</td><td>" + stateTag +
+        "</td><td>" + (act ? '<span class="rc-act">' + esc(act) + "</span>" : "—") +
         "</td><td><div class=\"row\">" + btn + "</div></td></tr>";
       cards += '<div class="rc-card"><div class="rc-h"><span>' + esc(r.name || "—") + "</span>" + stateTag + "</div>" + noteHtml +
         '<div class="rc-m" dir="ltr">' + esc(r.phone || "—") + "</div>" +
         '<div class="rc-m" dir="ltr">' + esc(r.email || "—") + "</div>" +
         '<div class="rc-m">' + esc(gradeName(r.grade)) + "</div>" +
-        '<div class="rc-f">آخر دخول: ' + esc(last ? rcStamp(last) : "—") + "</div>" + btn + "</div>";
+        (act ? '<div class="rc-act">' + esc(act) + "</div>" : "") +
+        '<div class="rc-f">آخر ظهور: ' + esc(seenTxt) + "</div>" + btn + "</div>";
     });
     host.innerHTML = h + "</tbody></table>" + cards + "</div>";
   }
@@ -733,6 +776,7 @@ tr:last-child td{border-bottom:0}
   var SND = { on: true, ctx: null, armed: false };
   var PRES_ONLINE = null;   /* أول لقطة أساس، مفيش تنبيه عليها */
   var PRES_ARM = 0;         /* أول ١٥ ثانية بعد تشغيل المراقبة: مفيش تنبيهات (اللقطات الأولى بتبني الأساس) */
+  var PRES_SEEN = {};       /* آخر مرة كل طالب كان متصل — عشان الرجوع من تاب تاني ميتحسبش دخول جديد */
   var SVG_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L12 5.5v13l-5-4H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7"/><path d="M18.5 6a8 8 0 0 1 0 12"/></svg>';
   var SVG_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L12 5.5v13l-5-4H4z"/><path d="M16.5 9.5l5 5"/><path d="M21.5 9.5l-5 5"/></svg>';
   function sndPaint() {
@@ -843,13 +887,20 @@ tr:last-child td{border-bottom:0}
       if (String((m[uid] || {}).state || "") === "online") now[uid] = true;
     });
     var prev = PRES_ONLINE;
+    var prevSeen = {};
+    Object.keys(now).forEach(function (uid) { prevSeen[uid] = PRES_SEEN[uid] || 0; });
     PRES_ONLINE = now;
+    Object.keys(now).forEach(function (uid) { PRES_SEEN[uid] = Date.now(); });
     if (!prev) return;                                  /* أول لقطة: أساس بس */
     /* أول ثواني فتح اللوحة: لقطات الحضور ممكن توصل فاضية وبعدها بتمتلي،
        فالفرق بيتحسب غلط كإنهم دخلوا دلوقتي. بنسكت لحد ما الصورة تستقر. */
     if (PRES_ARM && Date.now() < PRES_ARM) return;
     var me = (FB.user && FB.user.uid) || "";
-    var fresh = Object.keys(now).filter(function (uid) { return uid !== me && !prev[uid]; });
+    var fresh = Object.keys(now).filter(function (uid) {
+      if (uid === me || prev[uid]) return false;
+      var last = prevSeen[uid] || 0;                    /* كان متصل قبل كده قريب؟ يبقى رجوع مش دخول */
+      return !last || (Date.now() - last) > 900000;
+    });
     if (!fresh.length) return;
     rcToast(fresh.map(function (uid) {
       var u = RC_USERS[uid] || {}, p = m[uid] || {};

@@ -1049,6 +1049,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         return A.readFiles(g).then(function (fl) {
           FILES = fl || [];
           writeFCache(g, FILES);
+          if (window.cxPresStart) window.cxPresStart();
           fin();
         });
       }).catch(function (e) {
@@ -1126,6 +1127,64 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     return h;
   }
 
+  /* ---------- الحضور: presence/{uid} — نبضة كل دقيقة طول ما الشاشة مفتوحة ----------
+     اللوحة بتعتبره متصل لو آخر نبضة خلال دقيقتين ونص، وبتشيله من المتصلين فورًا
+     لما الصفحة تتخفي (state: away). ومع كل نبضة بنبعت هو بيعمل إيه دلوقتي. */
+  var ACT = { doing: "home", label: "في الرئيسية", sheetTitle: "" };
+  var PRES = { on: false, timer: null, last: 0, sig: "" };
+  function presTS() { try { return firebase.firestore.FieldValue.serverTimestamp(); } catch (e) { return Date.now(); } }
+  function presWrite(force) {
+    if (!PRES.on || !A.FB.db || !A.FB.user) return Promise.resolve();
+    if (document.visibilityState !== "visible" && !force) return Promise.resolve();
+    var now = Date.now();
+    if (now - PRES.last < (force ? 3000 : 20000)) return Promise.resolve();   /* مش نبضة كل ثانية */
+    PRES.last = now;
+    var g = A.gradeById(G.grade);
+    try {
+      return A.FB.db.collection("presence").doc(A.FB.user.uid).set({
+        uid: A.FB.user.uid, kind: "student",
+        name: String((PROFILE && PROFILE.name) || G.name || ""),
+        phone: String((PROFILE && PROFILE.phone) || G.phone || ""),
+        grade: String(G.grade || ""), gradeName: g ? g.name : "",
+        doing: ACT.doing, label: ACT.label, sheetTitle: ACT.sheetTitle,
+        state: "online", lastSeen: presTS()
+      }, { merge: true }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
+  function presSet(doing, label, sheetTitle) {
+    ACT = { doing: doing || "home", label: label || "", sheetTitle: sheetTitle || "" };
+    var sig = ACT.doing + "|" + ACT.sheetTitle;
+    var changed = sig !== PRES.sig;
+    PRES.sig = sig;
+    presWrite(!!changed);
+  }
+  function presAway() {
+    if (!PRES.on || !A.FB.db || !A.FB.user) return Promise.resolve();
+    try {
+      return A.FB.db.collection("presence").doc(A.FB.user.uid)
+        .set({ state: "away", lastSeen: presTS() }, { merge: true }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
+  function presTimer() {
+    if (PRES.timer) clearInterval(PRES.timer);
+    PRES.timer = setInterval(function () { presWrite(false); }, 60000);
+  }
+  window.cxPresStart = function () {
+    if (PRES.on || !A.FB.db || !A.FB.user) return;
+    PRES.on = true;
+    PRES.sig = ACT.doing + "|" + ACT.sheetTitle;
+    presWrite(true);
+    presTimer();
+  };
+  document.addEventListener("visibilitychange", function () {
+    if (!PRES.on) return;
+    if (document.visibilityState === "visible") { PRES.last = 0; presWrite(true); presTimer(); }
+    else {
+      if (PRES.timer) { clearInterval(PRES.timer); PRES.timer = null; }
+      presAway();
+    }
+  });
+  window.addEventListener("pagehide", function () { presAway(); });
   function sizeTxt(n) {
     n = Number(n || 0);
     if (n >= 1048576) return ar((n / 1048576).toFixed(1)) + " ميجا";
@@ -1282,6 +1341,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     var v = (CONTENT && CONTENT.videos || [])[i];
     if (!v) return;
     var yt = String(v.yt || v.id || "");
+    presSet("video", "بيتفرج على فيديو: " + String(v.title || ""), "");
     var h = '<div class="sheet">';
     h += '<div class="sheet-k">فيديو مراجعة</div><h2>' + esc(v.title || "") + "</h2>";
     if (v.channel) h += '<div class="meta">' + esc(v.channel) + "</div>";
@@ -1344,6 +1404,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       return;
     }
     var s = withAnswers(id, sh);
+    presSet("sheet", "بيقرا ورقة: " + String(s.title || id), String(s.title || id));
     var h = '<div class="sheet">';
     h += '<div class="sheet-k">' + esc(s.kicker || "ورقة مراجعة") + "</div>";
     h += "<h2>" + esc(s.title || id) + "</h2>";
@@ -1431,6 +1492,11 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     ["home", "sheet", "notifs", "settings"].forEach(function (x) {
       var el = $("view-" + x); if (el) el.classList.toggle("hidden", x !== v);
     });
+    if (v === "home") {
+      var sn = (SUBJ && CONTENT && CONTENT.subjects && CONTENT.subjects[SUBJ]) ? String(CONTENT.subjects[SUBJ].name || SUBJ) : "";
+      presSet(SUBJ ? "subject" : "home", SUBJ ? ("بيتصفح مادة: " + sn) : "في الرئيسية", "");
+    } else if (v === "notifs") presSet("notifs", "بيقرا الإشعارات", "");
+    else if (v === "settings") presSet("settings", "في الإعدادات", "");
     if (v === "notifs") renderNotifs();
     if (v === "settings") renderSettings();
     if (v === "home") {
