@@ -448,10 +448,14 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     }).catch(function () { return []; });
   }
   function readProfile() {
-    return userRef().get().then(function (d) { return (d && d.exists && d.data()) || {}; }).catch(function () { return {}; });
+    if (!FB.db || !FB.user) return Promise.resolve({});
+    try { return userRef().get().then(function (d) { return (d && d.exists && d.data()) || {}; }).catch(function () { return {}; }); }
+    catch (e) { return Promise.resolve({}); }
   }
   function saveProfile(patch) {
-    return userRef().set(patch, { merge: true }).catch(function () {});
+    if (!FB.db || !FB.user) return Promise.resolve();
+    try { return userRef().set(patch, { merge: true }).catch(function () {}); }
+    catch (e) { return Promise.resolve(); }
   }
 
   /* --- تطبيع المحتوى: الشكل الوحيد اللي الـUI بيتعامل معاه --- */
@@ -767,21 +771,26 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 
   /* ---------- تحميل المحتوى ---------- */
   function loadGrade(g, done) {
-    CONTENT = null; ANS[g] = ANS[g] || {};
+    CONTENT = null; LOADERR = ""; ANS[g] = ANS[g] || {};
     var cached = readCache(g);
     if (cached) { CONTENT = stripAnswers(g, A.normalize(cached)); }
+    var fin = function () { if (done) done(); };
     A.initFirebase().then(function (ok) {
-      if (!ok) { if (done) done(); return; }
-      A.anon().catch(function () {}).then(function () {
-        return A.readContent(g).then(function (data) {
-          if (data) {
-            CONTENT = stripAnswers(g, data);
-            writeCache(g, CONTENT);
-          }
-          if (done) done();
-        });
-      }).catch(function () { if (done) done(); });
-    });
+      if (!ok) { LOADERR = "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."; fin(); return; }
+      A.anon().then(function () {
+        return A.readContent(g);
+      }).then(function (data) {
+        if (data) { CONTENT = stripAnswers(g, data); writeCache(g, CONTENT); LOADERR = ""; }
+        else if (!CONTENT) { LOADERR = "مفيش محتوى لصفك لحد الآن — أول ما صاحب التطبيق ينزّل ورق صفك هيظهر هنا."; }
+        fin();
+      }).catch(function (e) {
+        var c = String((e && e.code) || "");
+        LOADERR = c.indexOf("permission-denied") !== -1
+          ? "حسابك لسه مستني موافقة صاحب التطبيق على رقمك."
+          : "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
+        fin();
+      });
+    }).catch(function () { LOADERR = "حصل خطأ وأنا بجهّز التطبيق — جرّب تاني."; fin(); });
   }
 
   /* ---------- الصف ---------- */
@@ -813,9 +822,17 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   };
 
   /* ---------- الرئيسية ---------- */
+  var LOADERR = "";
+
   function homeHTML() {
     var c = CONTENT;
-    if (!c) return '<div class="card"><div class="empty">بنجهّز محتوى صفك…</div></div>';
+    if (!c) {
+      if (LOADERR) {
+        return '<div class="card"><div class="empty">' + esc(LOADERR) +
+          '<div class="bar" style="justify-content:center;margin-top:14px"><button class="btn pri" onclick="cxRetry()">جرّب تاني</button></div></div></div>';
+      }
+      return '<div class="card"><div class="empty">بنجهّز محتوى صفك…</div></div>';
+    }
     var h = "";
     if (c.announcement && (c.announcement.text || c.announcement.body)) {
       h += '<div class="ann">' + rich(c.announcement.text || c.announcement.body) + "</div>";
@@ -1060,7 +1077,10 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     });
     if (v === "notifs") renderNotifs();
     if (v === "settings") renderSettings();
-    if (v === "home") { $("view-home").innerHTML = homeHTML(); }
+    if (v === "home") {
+      $("view-home").innerHTML = homeHTML();
+      if (!G.grade) cxOpenChooser();     /* مفيش حالة توصل لشاشة فاضية */
+    }
     if (v !== "sheet") window.scrollTo(0, 0);
   };
   window.cxGoSubject = function (id) {
@@ -1071,16 +1091,39 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   /* ---------- التشغيل ---------- */
   window.cxAppStart = function () {
     paintGrade();
+    /* المحتوى المحفوظ بيتعرض على طول — التطبيق بيفتح من غير نت */
+    if (G.grade) {
+      var __c = readCache(G.grade);
+      if (__c) { try { CONTENT = stripAnswers(G.grade, A.normalize(__c)); } catch (e) {} }
+    }
+    /* مفيش صف متحدد: شاشة الاختيار على طول، قبل أي اتصال */
+    if (!G.grade) cxOpenChooser();
+    cxGo("home");
     A.initFirebase().then(function (ok) {
-      if (!ok) { cxGo("home"); return; }
-      A.anon().catch(function () {}).then(function () {
-        return A.readProfile().then(function (p) { PROFILE = p || {}; });
-      }).then(function () {
+      if (!ok) { if (!CONTENT) LOADERR = "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."; cxGo("home"); return; }
+      A.anon().then(function () {
+        return A.readProfile();
+      }).then(function (p) {
+        PROFILE = p || {};
         if (!G.grade) { cxOpenChooser(); cxGo("home"); return; }
         paintGrade();
         loadGrade(G.grade, function () { cxGo("home"); });
+      }).catch(function (e) {
+        if (!CONTENT) LOADERR = "مش قادر أحمّل بياناتك (" + ((e && e.code) || "خطأ") + ") — جرّب تاني.";
+        if (!G.grade) cxOpenChooser();
+        cxGo("home");
       });
+    }).catch(function () {
+      LOADERR = "حصل خطأ وأنا بجهّز التطبيق — جرّب تاني.";
+      if (!G.grade) cxOpenChooser();
+      cxGo("home");
     });
+  };
+  window.cxRetry = function () {
+    LOADERR = "";
+    cxGo("home");
+    if (!G.grade) { cxOpenChooser(); return; }
+    loadGrade(G.grade, function () { cxGo("home"); });
   };
 
   /* السبلاش */
