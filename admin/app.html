@@ -412,17 +412,19 @@ tr:last-child td{border-bottom:0}
     }).catch(function () { notAdmin(); });
   }
   function notAdmin() {
-    msg("lg-msg", "الجلسة الحالية مش حساب أدمن — ادخل باسم المستخدم وكلمة المرور.");
     try { FB.auth.signOut(); } catch (e) {}
     showLogin();
+    msg("lg-msg", "الجلسة الحالية مش حساب أدمن — ادخل باسم المستخدم وكلمة المرور.");
   }
   function showLogin() {
     var b = $("lg-btn"); if (b) { b.disabled = false; b.textContent = "دخول 🔓"; }
     $("login").classList.remove("hidden");
     $("app").classList.remove("on");
+    msg("lg-msg", "");
     try { var u = localStorage.getItem(REMEMBER); if (u) $("lg-user").value = u; } catch (e) {}
   }
   function startApp() {
+    msg("lg-msg", "");
     $("login").classList.add("hidden");
     $("app").classList.add("on");
     var me = $("me");
