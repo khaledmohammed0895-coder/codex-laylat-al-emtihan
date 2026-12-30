@@ -98,6 +98,18 @@ button{font-family:inherit}
 .gate-cr b{color:#4b5b6b;font-weight:700}
 
 /* ---------- الهيدر ---------- */
+/* شريط تثبيت التطبيق — ثابت فوق */
+#inst-bar{position:fixed;top:0;left:0;right:0;z-index:9600;display:flex;align-items:center;gap:10px;padding:9px 12px;
+  background:linear-gradient(90deg,#1f7fd6,#2563eb);color:#fff;box-shadow:0 6px 18px rgba(15,23,42,.18)}
+#inst-bar.hidden{display:none}
+#inst-bar .ib-t{flex:1;line-height:1.45;text-align:right}
+#inst-bar .ib-t b{display:block;font-size:13.5px;font-weight:800}
+#inst-bar .ib-s{font-size:11.5px;opacity:.95}
+#inst-bar .ib-go{background:#fff;color:#2563eb;border:0;border-radius:999px;padding:8px 15px;font-weight:800;font-size:12.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+#inst-bar .ib-x{background:rgba(255,255,255,.18);border:0;color:#fff;width:28px;height:28px;border-radius:50%;font-size:16px;line-height:1;font-family:inherit;cursor:pointer;flex:none}
+body.inst-on .top{top:60px}
+body.inst-on #gate{padding-top:60px}
+body.inst-on main.wrap{padding-top:60px}
 .top{position:sticky;top:0;z-index:60;background:linear-gradient(90deg,#1f7fd6,#2563eb);color:#fff;
   box-shadow:0 8px 22px rgba(23,73,133,.18)}
 .top-in{max-width:760px;margin:0 auto;padding:11px 14px;display:flex;align-items:center;gap:8px}
@@ -242,6 +254,11 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 <body>
 
 <!-- السبلاش -->
+<div id="inst-bar" class="hidden">
+  <div class="ib-t"><b>ثبّت التطبيق على موبايلك</b><span class="ib-s" id="ib-sub">يفتح أسرع من المتصفح</span></div>
+  <button class="ib-go" id="ib-go" type="button">ثبّت</button>
+  <button class="ib-x" id="ib-x" type="button" aria-label="إغلاق">×</button>
+</div>
 <div id="splash">
   <div class="sp-logo">
     <svg viewBox="0 0 96 96" width="54" height="54" aria-hidden="true">
@@ -486,6 +503,10 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(CONFIG.firebase);
         FB.auth = firebase.auth();
         FB.db = firebase.firestore();
+        /* الجلسة تفضل محفوظة على الجهاز: المستخدم مايسجلش دخول كل مرة */
+        try {
+          if (FB.auth.setPersistence) FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () {});
+        } catch (e) {}
         try { FB.db.enablePersistence({ synchronizeTabs: true }).catch(function () {}); } catch (e) {}
         FB.ready = true; FB.booting = false; FB.error = "";
         FB.auth.onAuthStateChanged(function (u) { FB.user = u || null; });
@@ -695,13 +716,24 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, fb); return; } } catch (e) {}
     fb();
   };
+  /* تثبيت الجلسة المحلية قبل أي دخول — عشان مايطلبش الدخول كل مرة */
+  function ensurePersistence() {
+    try {
+      if (A.FB.auth && A.FB.auth.setPersistence && firebase && firebase.auth && firebase.auth.Auth) {
+        return A.FB.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () {});
+      }
+    } catch (e) {}
+    return Promise.resolve();
+  }
+  /* إظهار بوابة الدخول (بعد ما كانت مستخبية لحد ما نعرف فيه جلسة محفوظة ولا لأ) */
+  function gateShow() { var g = $("gate"); if (g) g.classList.remove("hidden"); }
   /* التحويل لصفحة جوجل (redirect): الحل لما النافذة المنبثقة تفشل */
   function goRedirect() {
     var provider = new firebase.auth.GoogleAuthProvider();
     try { provider.setCustomParameters({ prompt: "select_account" }); } catch (e) {}
     smsg("بنجهّز صفحة جوجل…", true);
     try {
-      return A.FB.auth.signInWithRedirect(provider).catch(function (e) {
+      return ensurePersistence().then(function () { return A.FB.auth.signInWithRedirect(provider); }).catch(function (e) {
         var c = String((e && e.code) || "");
         if (c.indexOf("unauthorized-domain") !== -1) { smsg("الدخول بجوجل مش مفعّل على اللينك ده — كلّم صاحب التطبيق."); return; }
         if (c.indexOf("operation-not-allowed") !== -1) { smsg("الدخول بجوجل مقفول على السيرفر — كلّم صاحب التطبيق."); return; }
@@ -761,7 +793,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       if (isWebview()) { gBusy = false; if (btn) btn.disabled = false; smsg(""); showWebHelp(); return; }
       var provider = new firebase.auth.GoogleAuthProvider();
       try { provider.setCustomParameters({ prompt: "select_account" }); } catch (e) {}
-      return A.FB.auth.signInWithPopup(provider).then(function (res) {
+      return ensurePersistence().then(function () { return A.FB.auth.signInWithPopup(provider); }).then(function (res) {
         var u = (res && res.user) || A.FB.auth.currentUser;
         if (!u) { gBusy = false; if (btn) btn.disabled = false; smsg("مش قادر أقرا حسابك — جرّب تاني."); return; }
         return googleDone(u);
@@ -989,7 +1021,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       A.FB.user = u;
       ST.uid = u.uid; ST.email = u.email || ST.email; ST.displayName = u.displayName || ST.displayName; save();
       if (ST.verified && A.phoneOk(ST.phone)) enter(false);
-      else afterGoogle();
+      else { gateShow(); afterGoogle(); }
     }).catch(function () { screen("start"); });
   }
   window.cxGateBoot = function () {
@@ -1000,9 +1032,17 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       /* كان واقف على شاشة الكود القديمة: رسالة واضحة إن الدخول بقى بجوجل */
       smsg("الدخول بقى بحساب جوجل — طريقة الكود اتشالت من التطبيق. اضغط «الدخول بحساب جوجل» وكمّل برقم موبايلك.");
     }
-    screen("start");
+    /* جلسة محفوظة: مانعرضش شاشة الترحيب — بنستنى الجلسة تدخل على طول.
+       لو التحميل اتأخر عن ١.٢ ثانية بنعرض البوابة عادي وبنكمّل في الخلفية. */
+    var savedSess = false;
+    try { savedSess = !!ST.google && !isWebview(); } catch (e) {}
+    if (savedSess && !LEGACY) {
+      var g0 = $("gate"); if (g0) g0.classList.add("hidden");
+      setTimeout(gateShow, 1200);
+    }
+    if (!savedSess || LEGACY) screen("start");
     A.initFirebase().then(function (ok) {
-      if (!ok) return;
+      if (!ok) { gateShow(); screen("start"); return; }
       /* رجع من صفحة جوجل (redirect)؟ النتيجة بتتقرا هنا — لو مفيش نتيجة مفيش أي تغيير */
       return A.FB.auth.getRedirectResult().then(function (res) {
         var u = res && res.user;
@@ -1787,6 +1827,75 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+</script>
+<script>
+/* ============================================================
+   تثبيت التطبيق (PWA): شريط ثابت فوق + دعوة المتصفح
+   ============================================================ */
+(function () {
+  "use strict";
+  var KEY = "cx_inst_hide";
+  var bar = document.getElementById("inst-bar");
+  if (!bar) return;
+  var go = document.getElementById("ib-go");
+  var x = document.getElementById("ib-x");
+  var sub = document.getElementById("ib-sub");
+  var deferred = null, shown = false;
+
+  function standalone() {
+    try {
+      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+    } catch (e) {}
+    return window.navigator.standalone === true;
+  }
+  function dismissed() {
+    try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; }
+  }
+  function hide(remember) {
+    bar.classList.add("hidden");
+    document.body.classList.remove("inst-on");
+    if (remember) { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
+  }
+  function show(txt) {
+    if (shown) return;
+    shown = true;
+    if (txt && sub) sub.textContent = txt;
+    bar.classList.remove("hidden");
+    document.body.classList.add("inst-on");
+  }
+
+  if (standalone() || dismissed()) return;
+
+  /* iOS: مفيش beforeinstallprompt — بنشرح الخطوات */
+  var ua = navigator.userAgent || "";
+  var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (iOS) {
+    show("اضغط زر المشاركة في سفاري ← «إضافة إلى الشاشة الرئيسية»");
+    if (go) go.textContent = "تمام";
+    if (go) go.addEventListener("click", function () { hide(true); });
+    if (x) x.addEventListener("click", function () { hide(true); });
+    return;
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    try { e.preventDefault(); } catch (err) {}
+    deferred = e;
+    show("يفتح أسرع من المتصفح — بضغطة واحدة");
+  });
+
+  window.addEventListener("appinstalled", function () { hide(true); });
+
+  if (x) x.addEventListener("click", function () { hide(true); });
+  if (go) go.addEventListener("click", function () {
+    if (!deferred) { hide(true); return; }
+    try {
+      deferred.prompt();
+      var p = deferred.userChoice;
+      if (p && p.then) p.then(function () { deferred = null; hide(true); }).catch(function () { deferred = null; hide(true); });
+      else { deferred = null; hide(true); }
+    } catch (e) { hide(true); }
+  });
 })();
 </script>
 </body>
