@@ -131,6 +131,10 @@ tr:last-child td{border-bottom:0}
   .pillbar button.on{background:linear-gradient(135deg,#2563eb,#2aa9ea);color:#fff;box-shadow:0 6px 14px rgba(37,99,235,.34)}
 }
 #rc-list{overflow-x:auto}
+.rc-note{font-size:11px;color:#b91c1c;margin-top:3px;line-height:1.5;font-weight:600}
+.blk-box{border:1.5px solid #fecaca;background:#fff7f7;border-radius:16px;padding:12px;margin-bottom:12px}
+.blk-box .blk-t{font-size:13px;font-weight:800;color:#7f1d1d;margin-bottom:8px}
+.blk-box .in{margin-bottom:10px}
 .rc-tbl .btn{padding:7px 11px;font-size:12px}
 .rc-tbl td:last-child{white-space:nowrap}
 .rc-tbl td:last-child .row{flex-wrap:nowrap}
@@ -237,6 +241,14 @@ tr:last-child td{border-bottom:0}
             <button class="btn" onclick="cxLoadReceived()">تحديث</button>
           </div>
           <div id="rc-msg" class="msg"></div>
+          <div id="rc-block-box" class="blk-box hidden">
+            <div class="blk-t">سبب الحجب — <span id="rc-block-who"></span></div>
+            <input id="rc-block-note" class="in" placeholder="اكتب السبب (اختياري)">
+            <div class="row">
+              <button class="btn danger" id="rc-block-go">حجب</button>
+              <button class="btn" id="rc-block-cancel">إلغاء</button>
+            </div>
+          </div>
           <div id="rc-list"></div>
         </div>
       </section>
@@ -348,7 +360,11 @@ tr:last-child td{border-bottom:0}
     var uid = el.getAttribute("data-uid") || "";
     var id = el.getAttribute("data-id") || "";
     var block = el.getAttribute("data-block");
-    if (a === "block") { ev.preventDefault(); return window.cxBlockUser(uid, block === "1"); }
+    if (a === "block") {
+      ev.preventDefault();
+      if (block === "1") return window.cxAskBlock(uid, el.getAttribute("data-name") || "");
+      return window.cxBlockUser(uid, false);
+    }
     if (a === "schedule") { ev.preventDefault(); return window.cxSchedule(id); }
     if (a === "clearrelease") { ev.preventDefault(); return window.cxClearRelease(id); }
   });
@@ -605,6 +621,7 @@ tr:last-child td{border-bottom:0}
         email: String(v.email || ""),
         grade: String(v.grade || ""),
         blocked: v.blocked === true,
+        note: String(v.blockNote || ""),
         at: v.lastLoginAt && v.lastLoginAt.toMillis ? v.lastLoginAt.toMillis() : 0
       };
     });
@@ -625,12 +642,13 @@ tr:last-child td{border-bottom:0}
       var last = rcLastSeen(r.uid);
       var stateTag = r.blocked ? '<span class="tag bad">محجوب</span>'
         : (on ? '<span class="tag ok">أونلاين</span>' : '<span class="tag info">مش موجود</span>');
-      var btn = '<button class="btn ' + (r.blocked ? "" : "danger") + '" data-act="block" data-uid="' + esc(r.uid) + '" data-block="' + (r.blocked ? "0" : "1") + '">' +
+      var btn = '<button class="btn ' + (r.blocked ? "" : "danger") + '" data-act="block" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '" data-block="' + (r.blocked ? "0" : "1") + '">' +
         (r.blocked ? "فك الحجب" : "حجب") + "</button>";
-      h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") +
+      var noteHtml = r.note ? '<div class="rc-note">' + esc(r.note) + "</div>" : "";
+      h += "<tr><td>" + esc(r.name || "—") + noteHtml + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") +
         "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + esc(last ? rcStamp(last) : "—") + "</td><td>" + stateTag +
         "</td><td><div class=\"row\">" + btn + "</div></td></tr>";
-      cards += '<div class="rc-card"><div class="rc-h"><span>' + esc(r.name || "—") + "</span>" + stateTag + "</div>" +
+      cards += '<div class="rc-card"><div class="rc-h"><span>' + esc(r.name || "—") + "</span>" + stateTag + "</div>" + noteHtml +
         '<div class="rc-m" dir="ltr">' + esc(r.phone || "—") + "</div>" +
         '<div class="rc-m" dir="ltr">' + esc(r.email || "—") + "</div>" +
         '<div class="rc-m">' + esc(gradeName(r.grade)) + "</div>" +
@@ -638,17 +656,37 @@ tr:last-child td{border-bottom:0}
     });
     host.innerHTML = h + "</tbody></table>" + cards + "</div>";
   }
-  window.cxBlockUser = function (uid, block) {
+  window.cxBlockUser = function (uid, block, note) {
     if (!uid || !FB.db) return;
     msg("rc-msg", block ? "بيحجب…" : "بيفك الحجب…");
-    FB.db.collection("users").doc(uid).set({ blocked: !!block }, { merge: true }).then(function () {
+    var data = block ? { blocked: true, blockNote: String(note || "").trim() } : { blocked: false };
+    if (!block) {
+      try { data.blockNote = firebase.firestore.FieldValue.delete(); } catch (e) {}
+    }
+    FB.db.collection("users").doc(uid).set(data, { merge: true }).then(function () {
       RC_USERS[uid] = RC_USERS[uid] || {};
       RC_USERS[uid].blocked = !!block;
+      if (block) RC_USERS[uid].blockNote = String(note || "").trim();
+      else { try { delete RC_USERS[uid].blockNote; } catch (e) {} RC_USERS[uid].blockNote = ""; }
       RC_ROWS = rcRowsFromUsers(RC_USERS);
       msg("rc-msg", block ? "اتحجب ✓" : "اتفك الحجب ✓", true);
       rcRender();
     }).catch(function (e) { msg("rc-msg", "فشل — " + ((e && e.code) || "خطأ")); });
   };
+  /* ---------- خانة سبب الحجب ---------- */
+  var RC_BLOCK_UID = "", RC_NOTE_DEFAULT = "تم حجبك لأنك لم تسجل اسمًا صحيحًا بواسطة الأدمن";
+  function rcAskBlock(uid, name) {
+    RC_BLOCK_UID = String(uid || "");
+    var who = $("rc-block-who"); if (who) who.textContent = String(name || "");
+    var inp = $("rc-block-note"); if (inp) inp.value = RC_NOTE_DEFAULT;
+    var box = $("rc-block-box"); if (box) box.classList.remove("hidden");
+    try { if (inp) inp.focus(); } catch (e) {}
+  }
+  function rcHideBlockBox() {
+    RC_BLOCK_UID = "";
+    var box = $("rc-block-box"); if (box) box.classList.add("hidden");
+  }
+  window.cxAskBlock = rcAskBlock;
   window.cxLoadReceived = function () {
     if (!FB.db) { rcRender(); return; }
     msg("rc-msg", "بيقرا…");
@@ -814,6 +852,16 @@ tr:last-child td{border-bottom:0}
   var user = $("lg-user");
   if (user) user.addEventListener("keydown", function (e) { if (e.key === "Enter") { try { $("lg-pass").focus(); } catch (x) {} } });
   try { var ru = localStorage.getItem("cx_admin_user"); if (ru) $("lg-user").value = ru; } catch (e) {}
+  /* أزرار خانة سبب الحجب */
+  var bGo = $("rc-block-go"), bCx = $("rc-block-cancel"), bIn = $("rc-block-note");
+  if (bGo) bGo.addEventListener("click", function () {
+    var uid = RC_BLOCK_UID;
+    var note = bIn ? String(bIn.value || "").trim() : "";
+    rcHideBlockBox();
+    if (uid) window.cxBlockUser(uid, true, note);
+  });
+  if (bCx) bCx.addEventListener("click", rcHideBlockBox);
+  if (bIn) bIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { if (bGo) bGo.click(); } });
 })();
 </script>
 </body>
