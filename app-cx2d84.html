@@ -341,7 +341,6 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       appId: "1:29116189833:web:ba2773a54745ebe9b94a58"
     },
     support: "01096840495",          /* الرقم المعروض للدعم */
-    owners: ["01288108052"],         /* أرقام المالك المعفية من الكود */
     grades: [
       { id: "prep1", name: "الأول الإعدادي",        short: "١ إعدادي" },
       { id: "prep2", name: "الثاني الإعدادي",       short: "٢ إعدادي" },
@@ -390,11 +389,6 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); }).replace(/\D/g, ""); }
   function phoneOk(v) { return /^01[0125][0-9]{8}$/.test(digits(v)); }
   function codeOk(v) { return /^[0-9]{6}$/.test(String(v || "")); }
-  function isOwner(ph) {
-    var d = digits(ph);
-    if (!d) return false;
-    return (CONFIG.owners || []).some(function (x) { return digits(x) === d; });
-  }
   function gradeById(id) {
     for (var i = 0; i < CONFIG.grades.length; i++) if (CONFIG.grades[i].id === id) return CONFIG.grades[i];
     return null;
@@ -498,7 +492,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 
   window.CXAPI = {
     CONFIG: CONFIG, FB: FB, $: $, esc: esc, ar: ar, digits: digits, phoneOk: phoneOk, codeOk: codeOk,
-    isOwner: isOwner, gradeById: gradeById, stamp: stamp, fmtLeft: fmtLeft, rich: rich,
+    gradeById: gradeById, stamp: stamp, fmtLeft: fmtLeft, rich: rich,
     initFirebase: initFirebase, anon: anon,
     readContent: readContent, readAnswers: readAnswers, readFiles: readFiles,
     readProfile: readProfile, saveProfile: saveProfile, normalize: normalize,
@@ -547,9 +541,6 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (ST.phone && ST.phone !== ph) { ST.code = ""; ST.verified = false; ST.status = "idle"; ST.phoneApproved = false; }
     ST.name = nm; ST.phone = ph; save();
     gmsg("");
-
-    /* رقم المالك: مفيش كود ومفيش انتظار */
-    if (A.isOwner(ph)) { ST.verified = true; ST.status = "in"; ST.phoneApproved = true; save(); enter(true); return; }
 
     /* كود محفوظ على الجهاز لنفس الرقم */
     if (A.codeOk(ST.code) && !ST.verified) { openCode(false); return; }
@@ -727,16 +718,8 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     var patch = { phone: ST.phone, name: ST.name, lastLoginAt: new Date() };
     if (ST.grade) { patch.grade = ST.grade; patch.gradeName = (A.gradeById(ST.grade) || {}).name || ""; }
     A.saveProfile(patch);
-    /* الموافقة على الرقم: الكتابة على وثيقة الطالب مرة واحدة — catch صامت لو القواعد لسه مش سامحة */
-    if (!ST.approvedAt) {
-      ST.approvedAt = Date.now(); save();
-      A.initFirebase().then(function (ok) {
-        if (!ok) return;
-        return A.anon().then(function () {
-          A.saveProfile({ phone: ST.phone, name: ST.name, phoneStatus: "approved", approvedAt: new Date() });
-        });
-      }).catch(function () {});
-    }
+    /* مفيش موافقة من الجهاز: phoneStatus بيتكتب من لوحة صاحب التطبيق بس.
+       الطالب مش قادر يوافق على نفسه — لا من التطبيق ولا من الـREST. */
     if (window.cxAppStart) window.cxAppStart(fresh);
   }
 
@@ -779,7 +762,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     gmsg("الكود اللي على الجهاز مش صالح — اطلب كود جديد من صاحب التطبيق.");
   }
   function checkStored() {
-    if (!ST.verified || !A.codeOk(ST.code) || A.isOwner(ST.phone)) return;
+    if (!ST.verified || !A.codeOk(ST.code)) return;
     A.initFirebase().then(function (ok) {
       if (!ok) return;
       return A.anon().then(serverCodes).then(function (codes) {
@@ -794,7 +777,6 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (sp) sp.textContent = A.CONFIG.support;
     if (s2) s2.textContent = A.CONFIG.support;
     if (s3) s3.textContent = A.CONFIG.support;
-    if (A.isOwner(ST.phone)) { ST.verified = true; save(); enter(false); return; }
     if (ST.verified && A.codeOk(ST.code)) { enter(false); checkStored(); return; }
     if (ST.status === "pending" && ST.phone) { paintWait("arrived"); screen("wait"); A.initFirebase().then(watch); return; }
     screen("phone");
