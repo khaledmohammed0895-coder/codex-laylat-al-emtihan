@@ -604,7 +604,7 @@ tr:last-child td{border-bottom:0}
         if (!v.reqId || !v.code) return;               /* طلبات اتعمل لها كود بس */
         rows.push({
           uid: String(v.uid || ""), name: String(v.name || ""), phone: String(v.phone || ""),
-          code: String(v.code || ""), at: (v.codeAt && v.codeAt.toMillis) ? v.codeAt.toMillis() : (v.at && v.at.toMillis ? v.at.toMillis() : 0)
+          code: String(v.code || ""), at: (v.at && v.at.toMillis) ? v.at.toMillis() : 0
         });
       });
       /* الأحدث لكل uid */
@@ -642,7 +642,7 @@ tr:last-child td{border-bottom:0}
           if (!v.reqId || !v.code) return;
           rows.push({
             uid: String(v.uid || ""), name: String(v.name || ""), phone: String(v.phone || ""),
-            code: String(v.code || ""), at: (v.codeAt && v.codeAt.toMillis) ? v.codeAt.toMillis() : (v.at && v.at.toMillis ? v.at.toMillis() : 0)
+            code: String(v.code || ""), at: (v.at && v.at.toMillis) ? v.at.toMillis() : 0
           });
         });
         var byUid = {};
@@ -712,7 +712,7 @@ tr:last-child td{border-bottom:0}
       chain = chain.then(function () {
         return step("طلب الكود", function () {
           return FB.db.collection("phoneLogins").doc(id).set({
-            code: code, uid: row.uid, name: row.name, seen: false, codeAt: new Date()
+            code: code, uid: row.uid, name: row.name, seen: false
           }, { merge: true });
         });
       });
@@ -721,7 +721,7 @@ tr:last-child td{border-bottom:0}
         chain = chain.then(function () {
           return step("وثيقة الرقم", function () {
             return FB.db.collection("phoneLogins").doc("p" + ph).set({
-              phone: ph, phoneStatus: "approved", uid: row.uid, name: row.name, at: new Date()
+              phone: ph, phoneStatus: "approved", uid: row.uid, name: row.name
             }, { merge: true });
           });
         });
