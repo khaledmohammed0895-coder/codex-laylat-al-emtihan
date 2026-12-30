@@ -236,16 +236,16 @@ tr:last-child td{border-bottom:0}
       <section id="s-received">
         <div class="card">
           <h2>اللي دخلوا التطبيق</h2>
-          <p class="sub">كل حساب دخل التطبيق: الاسم، الرقم، الإيميل، الصف، وآخر دخول. «أونلاين» يعني التطبيق مفتوح عنده خلال آخر ٣ دقايق. اللي أونلاين بيظهر الأول، وزرار الحجب بيقفل عليه التطبيق.</p>
+          <p class="sub">كل حساب دخل التطبيق: الاسم، الرقم، الإيميل، الصف، وآخر دخول. «أونلاين» يعني التطبيق مفتوح عنده خلال آخر ٣ دقايق. اللي أونلاين بيظهر الأول، وزرار Block بيقفل الحساب في التطبيق.</p>
           <div class="row" style="margin-bottom:10px">
             <button class="btn" onclick="cxLoadReceived()">تحديث</button>
           </div>
           <div id="rc-msg" class="msg"></div>
           <div id="rc-block-box" class="blk-box hidden">
-            <div class="blk-t">سبب الحجب — <span id="rc-block-who"></span></div>
+            <div class="blk-t">سبب حجب الحساب — <span id="rc-block-who"></span></div>
             <input id="rc-block-note" class="in" placeholder="اكتب السبب (اختياري)">
             <div class="row">
-              <button class="btn danger" id="rc-block-go">حجب</button>
+              <button class="btn danger" id="rc-block-go">Block</button>
               <button class="btn" id="rc-block-cancel">إلغاء</button>
             </div>
           </div>
@@ -640,10 +640,10 @@ tr:last-child td{border-bottom:0}
     rows.forEach(function (r) {
       var on = rcOnline(r.uid);
       var last = rcLastSeen(r.uid);
-      var stateTag = r.blocked ? '<span class="tag bad">محجوب</span>'
+      var stateTag = r.blocked ? '<span class="tag bad">Blocked</span>'
         : (on ? '<span class="tag ok">أونلاين</span>' : '<span class="tag info">مش موجود</span>');
       var btn = '<button class="btn ' + (r.blocked ? "" : "danger") + '" data-act="block" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '" data-block="' + (r.blocked ? "0" : "1") + '">' +
-        (r.blocked ? "فك الحجب" : "حجب") + "</button>";
+        (r.blocked ? "Unblock" : "Block") + "</button>";
       var noteHtml = r.note ? '<div class="rc-note">' + esc(r.note) + "</div>" : "";
       h += "<tr><td>" + esc(r.name || "—") + noteHtml + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") +
         "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + esc(last ? rcStamp(last) : "—") + "</td><td>" + stateTag +
@@ -658,7 +658,7 @@ tr:last-child td{border-bottom:0}
   }
   window.cxBlockUser = function (uid, block, note) {
     if (!uid || !FB.db) return;
-    msg("rc-msg", block ? "بيحجب…" : "بيفك الحجب…");
+    msg("rc-msg", block ? "بيحجب الحساب…" : "بيفك حجب الحساب…");
     var data = block ? { blocked: true, blockNote: String(note || "").trim() } : { blocked: false };
     if (!block) {
       try { data.blockNote = firebase.firestore.FieldValue.delete(); } catch (e) {}
@@ -669,7 +669,7 @@ tr:last-child td{border-bottom:0}
       if (block) RC_USERS[uid].blockNote = String(note || "").trim();
       else { try { delete RC_USERS[uid].blockNote; } catch (e) {} RC_USERS[uid].blockNote = ""; }
       RC_ROWS = rcRowsFromUsers(RC_USERS);
-      msg("rc-msg", block ? "اتحجب ✓" : "اتفك الحجب ✓", true);
+      msg("rc-msg", block ? "اتحجب الحساب ✓" : "اتفك حجب الحساب ✓", true);
       rcRender();
     }).catch(function (e) { msg("rc-msg", "فشل — " + ((e && e.code) || "خطأ")); });
   };
