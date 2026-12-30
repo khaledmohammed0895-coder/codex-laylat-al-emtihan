@@ -195,6 +195,15 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 .nf-m{font-size:11.5px;color:var(--muted)}
 .foot{text-align:center;font-size:11.5px;color:#7b8a99;padding:18px 0 30px;line-height:1.9}
 .foot b{color:#2563eb}
+
+/* ===== الدخول من جوه متصفح واتساب/فيسبوك: افتح في المتصفح ===== */
+.gate-web{margin-top:14px;padding:14px 12px;border-radius:16px;background:#fff8ea;border:1.5px solid #f2d9a6;text-align:right}
+.gate-web.hidden{display:none!important}
+.gw-h{font-size:15px;font-weight:800;color:#7a4d0a;margin-bottom:6px;text-align:center}
+.gw-p{font-size:12.5px;color:#8a6420;line-height:1.9;margin:0 0 10px;text-align:center}
+.gate-web .gate-btn{margin-top:8px;height:46px;font-size:14.5px}
+.gate-web a.gate-btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.gw-url{direction:ltr;text-align:center;font-size:11px;color:#9a7a3c;word-break:break-all;margin:8px 2px 0;font-family:inherit}
 </style>
 </head>
 <body>
@@ -236,6 +245,15 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         <span>الدخول بحساب جوجل</span>
       </button>
       <div id="g-start-msg" class="gate-msg"></div>
+      <button id="g-retry" class="gate-btn hidden" onclick="cxGoogle()">جرّب تاني</button>
+      <div id="g-webview" class="gate-web hidden">
+        <div class="gw-h">افتح اللينك في كروم أو سفاري</div>
+        <div class="gw-p">جوجل مش بيسمح بالدخول من جوه متصفح واتساب أو فيسبوك. افتح نفس اللينك في متصفح الموبايل الأساسي وهتدخل عادي.</div>
+        <a id="g-open-outside" class="gate-btn" href="#" target="_blank" rel="noopener">افتح في المتصفح</a>
+        <button id="g-copy-link" class="gate-btn ghost" onclick="cxCopyLink()">انسخ اللينك</button>
+        <button class="gate-btn ghost" onclick="cxForceRedirect()">جرّب الدخول من هنا برضه</button>
+        <div class="gw-url" id="g-webview-url"></div>
+      </div>
       <div class="gate-hint">محتاج مساعدة؟ كلّم صاحب التطبيق على <b id="g-support0"></b></div>
       <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
     </div>
@@ -550,6 +568,81 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 
   /* ---------- ١) الدخول بحساب جوجل ---------- */
   var gBusy = false, PROFILE_ = {};
+
+  /* متصفح جوه تطبيق (واتساب/فيسبوك/انستجرام...): جوجل بيرفض البيئة دي */
+  function isWebview() {
+    var ua = String(navigator.userAgent || "");
+    return /FBAN|FBAV|FB_IAB|FB4A|Instagram|Line\/|WhatsApp|Twitter|Snapchat|Pinterest|musical_ly|Bytedance|;\s?wv\)|WebView|GSA\//i.test(ua);
+  }
+  /* لينك يفتح برّا التطبيق: على أندرويد intent:// بيفتح كروم على طول */
+  function outsideUrl() {
+    var href = location.href;
+    if (/Android/i.test(navigator.userAgent)) {
+      var m = href.match(/^https?:\/\/([^\/?#]+)([^?#]*)/i);
+      if (m) return "intent://" + m[1] + (m[2] || "/") + "#Intent;scheme=https;package=com.android.chrome;end";
+    }
+    return href;
+  }
+  function showWebHelp() {
+    var box = $("g-webview");
+    if (!box) return;
+    var a = $("g-open-outside");
+    if (a) a.setAttribute("href", outsideUrl());
+    var u = $("g-webview-url");
+    if (u) u.textContent = location.href;
+    box.classList.remove("hidden");
+  }
+  function hideWebHelp() { var b = $("g-webview"); if (b) b.classList.add("hidden"); }
+  function retryBtn(on) { var b = $("g-retry"); if (b) b.classList.toggle("hidden", !on); }
+  window.cxCopyLink = function () {
+    var t = location.href;
+    var done = function () {
+      var b = $("g-copy-link");
+      if (b) { b.textContent = "اتنسخ ✓"; setTimeout(function () { b.textContent = "انسخ اللينك"; }, 1500); }
+    };
+    var fb = function () {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy");
+        document.body.removeChild(ta); done();
+      } catch (e) {}
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, fb); return; } } catch (e) {}
+    fb();
+  };
+  /* التحويل لصفحة جوجل (redirect): الحل لما النافذة المنبثقة تفشل */
+  function goRedirect() {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    try { provider.setCustomParameters({ prompt: "select_account" }); } catch (e) {}
+    smsg("بنجهّز صفحة جوجل…", true);
+    try {
+      return A.FB.auth.signInWithRedirect(provider).catch(function (e) {
+        var c = String((e && e.code) || "");
+        if (c.indexOf("unauthorized-domain") !== -1) { smsg("الدخول بجوجل مش مفعّل على اللينك ده — كلّم صاحب التطبيق."); return; }
+        if (c.indexOf("operation-not-allowed") !== -1) { smsg("الدخول بجوجل مقفول على السيرفر — كلّم صاحب التطبيق."); return; }
+        showWebHelp();
+        smsg("مش قادر أفتح صفحة جوجل هنا — افتح اللينك في كروم أو سفاري.");
+      });
+    } catch (e) {
+      showWebHelp();
+      smsg("مش قادر أفتح صفحة جوجل هنا — افتح اللينك في كروم أو سفاري.");
+      return Promise.resolve();
+    }
+  }
+  window.cxForceRedirect = function () { goRedirect(); };
+  /* نجاح الدخول (نافذة أو ريديركت): نفس المسار */
+  function googleDone(u) {
+    A.FB.user = u;
+    ST.uid = u.uid; ST.email = u.email || ""; ST.displayName = u.displayName || ""; ST.google = true;
+    /* حساب جديد: مناخدش اسم/رقم/صف حد تاني كان على الجهاز */
+    ST.phone = ""; ST.name = ""; ST.grade = "";
+    save();
+    gBusy = false;
+    var btn = $("g-google"); if (btn) btn.disabled = false;
+    retryBtn(false); hideWebHelp(); smsg("");
+    return afterGoogle();
+  }
   function blockedOut() {
     ST.verified = false; save();
     entered = false;
@@ -566,31 +659,33 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (gBusy) return;
     var btn = $("g-google");
     gBusy = true; if (btn) btn.disabled = true;
+    retryBtn(false);
     smsg("بنجهّز الدخول…", true);
     A.initFirebase().then(function (ok) {
       if (!ok) { gBusy = false; if (btn) btn.disabled = false; smsg("مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."); return; }
+      /* جوه متصفح واتساب/فيسبوك: جوجل بيرفض البيئة — بنقوله يفتح برّا، وريديركت كخط أخير */
+      if (isWebview()) { gBusy = false; if (btn) btn.disabled = false; smsg(""); showWebHelp(); return; }
       var provider = new firebase.auth.GoogleAuthProvider();
       try { provider.setCustomParameters({ prompt: "select_account" }); } catch (e) {}
       return A.FB.auth.signInWithPopup(provider).then(function (res) {
         var u = (res && res.user) || A.FB.auth.currentUser;
-        if (!u) throw { code: "no-user" };
-        A.FB.user = u;
-        ST.uid = u.uid; ST.email = u.email || ""; ST.displayName = u.displayName || ""; ST.google = true;
-        /* حساب جديد: مناخدش اسم/رقم/صف حد تاني كان على الجهاز */
-        ST.phone = ""; ST.name = ""; ST.grade = "";
-        save();
+        if (!u) { gBusy = false; if (btn) btn.disabled = false; smsg("مش قادر أقرا حسابك — جرّب تاني."); return; }
+        return googleDone(u);
+      }).catch(function (e) {
         gBusy = false; if (btn) btn.disabled = false;
-        smsg("");
-        return afterGoogle();
+        var c = String((e && e.code) || "");
+        /* المستخدم قفل النافذة بنفسه: مفيش تحويل تلقائي — بنسیبله زرار «جرّب تاني» */
+        if (c.indexOf("popup-closed-by-user") !== -1) {
+          smsg("الدخول اتقفل قبل ما تختار حسابك — دوس «جرّب تاني».");
+          retryBtn(true);
+          return;
+        }
+        /* أي فشل تاني (نافذة متقفلة / بيئة مش مدعومة / طلب ملغي / أي خطأ): ريديركت */
+        return goRedirect();
       });
-    }).catch(function (e) {
+    }).catch(function () {
       gBusy = false; if (btn) btn.disabled = false;
-      var c = String((e && e.code) || "");
-      if (c.indexOf("popup-closed-by-user") !== -1 || c.indexOf("cancelled-popup-request") !== -1) { smsg(""); return; }
-      if (c.indexOf("popup-blocked") !== -1) { smsg("المتصفح منع نافذة جوجل — دوس على الزرار تاني."); return; }
-      if (c.indexOf("operation-not-allowed") !== -1) { smsg("الدخول بجوجل مقفول على السيرفر — كلّم صاحب التطبيق."); return; }
-      if (c.indexOf("unauthorized-domain") !== -1) { smsg("الدخول بجوجل مش مفعّل على اللينك ده — كلّم صاحب التطبيق."); return; }
-      smsg("مش قادر أدخّلك بجوجل" + (c ? " (" + c + ")" : "") + " — جرّب تاني.");
+      smsg("مش قادر أبدأ الدخول بجوجل — جرّب تاني.");
     });
   };
   /* بعد جوجل: وثيقة فيها رقم + موافقة ومالهاش blocked؟ يدخل على طول.
@@ -685,6 +780,17 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   window.cxBackToGate = lockOut;
 
   /* ---------- ٣) التشغيل ---------- */
+  /* الجلسة المحفوظة: بنكمّل بيها لو مفيش نتيجة ريديركت */
+  function normalBoot() {
+    if (!ST.google) return;
+    A.authReady().then(function (u) {
+      if (!u || u.isAnonymous) { ST.google = false; ST.verified = false; save(); screen("start"); return; }
+      A.FB.user = u;
+      ST.uid = u.uid; ST.email = u.email || ST.email; ST.displayName = u.displayName || ST.displayName; save();
+      if (ST.verified && A.phoneOk(ST.phone)) enter(false);
+      else afterGoogle();
+    }).catch(function () { screen("start"); });
+  }
   window.cxGateBoot = function () {
     var s0 = $("g-support0");
     if (s0) s0.textContent = A.CONFIG.support;
@@ -692,21 +798,19 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       /* كان واقف على شاشة الكود القديمة: رسالة واضحة إن الدخول بقى بجوجل */
       smsg("الدخول بقى بحساب جوجل — طريقة الكود اتشالت من التطبيق. اضغط «الدخول بحساب جوجل» وكمّل برقم موبايلك.");
     }
-    if (ST.google) {
-      screen("start");
-      A.initFirebase().then(function (ok) {
-        if (!ok) return;
-        return A.authReady().then(function (u) {
-          if (!u || u.isAnonymous) { ST.google = false; ST.verified = false; save(); screen("start"); return; }
-          A.FB.user = u;
-          ST.uid = u.uid; ST.email = u.email || ST.email; ST.displayName = u.displayName || ST.displayName; save();
-          if (ST.verified && A.phoneOk(ST.phone)) enter(false);
-          else afterGoogle();
-        });
-      }).catch(function () { screen("start"); });
-      return;
-    }
     screen("start");
+    A.initFirebase().then(function (ok) {
+      if (!ok) return;
+      /* رجع من صفحة جوجل (redirect)؟ النتيجة بتتقرا هنا — لو مفيش نتيجة مفيش أي تغيير */
+      return A.FB.auth.getRedirectResult().then(function (res) {
+        var u = res && res.user;
+        if (!u) { normalBoot(); return; }
+        googleDone(u);
+      }).catch(function () {
+        /* رجوع بخطأ أو بدون نتيجة: بنسیب الحالة زي ما هي */
+        normalBoot();
+      });
+    }).catch(function () { screen("start"); });
   };
 
   window.CXGATE = { ST: ST, save: save, enter: enter };
