@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3b36">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <title>مراجعة ليلة الامتحان — CODE.X</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%230e7a52'/%3E%3Cpath d='M48 20 22 31l26 11 26-11z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
@@ -61,6 +63,12 @@ button{font-family:inherit}
 .gate-btn.ghost{background:#eef5fd;color:#2563eb;box-shadow:none;border:1.5px solid var(--line2)}
 .gate-msg{min-height:20px;font-size:12.5px;color:#c0392b;margin-top:8px}
 .gate-msg.ok{color:#1c7c54}
+.gate-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;border-radius:999px;background:#fff;
+  border:1.5px solid #dadce0;color:#3c4043;font-size:15.5px;font-weight:800;cursor:pointer;font-family:inherit;
+  box-shadow:0 6px 16px rgba(23,73,133,.10);margin-top:4px}
+.gate-g:disabled{opacity:.55;cursor:default}
+.gate-link{display:inline-block;background:none;border:0;color:#2563eb;font-size:13px;font-weight:700;cursor:pointer;
+  font-family:inherit;text-decoration:underline;text-underline-offset:3px;margin-top:12px;padding:6px}
 .gate-ico{width:64px;height:64px;border-radius:20px;background:#eaf4fd;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 .gate-num{display:inline-block;background:#eef5fd;color:#1c4f86;font-weight:800;font-size:18px;letter-spacing:1px;
   border-radius:999px;padding:8px 20px;margin:4px 0 14px;direction:ltr}
@@ -210,8 +218,8 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 <!-- بوابة التحقق: شاشة كاملة لوحدها -->
 <div id="gate">
   <div class="gate-card">
-    <!-- ١) الرقم -->
-    <div id="g-phone">
+    <!-- ٠) الدخول بحساب جوجل -->
+    <div id="g-start">
       <div class="gate-logo">
         <svg viewBox="0 0 96 96" width="42" height="42" aria-hidden="true">
           <g fill="none" stroke="#fff" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
@@ -222,61 +230,34 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       </div>
       <div class="gate-pill">CODE.X</div>
       <h1 class="gate-h">مراجعة ليلة الامتحان</h1>
-      <p class="gate-p">ادخل برقم موبايلك، وصاحب التطبيق هو اللي بيبعتلك الكود.</p>
+      <p class="gate-p">ادخل بحساب جوجل، وبعدها رقم موبايلك مرة واحدة — وخلاص.</p>
+      <button id="g-google" class="gate-g" onclick="cxGoogle()">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.2h12.6c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.5-10.1 6.5-17.3z"/><path fill="#FBBC05" d="M10.4 28.2c-.5-1.5-.8-3.1-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.1 0 19.9 0 23.5s1 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 47c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2 1.4-4.7 2.4-7.7 2.4-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.1C6.5 42.1 14.6 47 24 47z"/></svg>
+        <span>الدخول بحساب جوجل</span>
+      </button>
+      <div id="g-start-msg" class="gate-msg"></div>
+      <div class="gate-hint">محتاج مساعدة؟ كلّم صاحب التطبيق على <b id="g-support0"></b></div>
+      <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
+    </div>
 
-      <label class="gate-lab" for="g-name">اسمك</label>
-      <div class="gate-field">
-        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></span>
-        <input id="g-name" class="gate-in" type="text" placeholder="اكتب اسمك" autocomplete="name">
+    <!-- ٠.٥) رقم الموبايل بعد جوجل -->
+    <div id="g-tel" class="hidden">
+      <div class="gate-ico">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2b7fd4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
       </div>
-
-      <label class="gate-lab" for="g-phone-in">رقم الموبايل</label>
+      <h1 class="gate-h">اكتب رقم موبايلك</h1>
+      <p class="gate-p" id="g-tel-sub">مرة واحدة بس — عشان صاحب التطبيق يعرفك ويتواصل معاك.</p>
+      <label class="gate-lab" for="g-tel-in">رقم الموبايل</label>
       <div class="gate-field">
         <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
-        <input id="g-phone-in" class="gate-in ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel">
+        <input id="g-tel-in" class="gate-in ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel">
       </div>
-
-      <button id="g-next" class="gate-btn" onclick="cxPhoneNext()">متابعة</button>
-      <div id="g-msg" class="gate-msg"></div>
-      <div class="gate-hint">مش فاكر الكود؟ كلّم صاحب التطبيق على <b id="g-support"></b></div>
+      <button id="g-tel-btn" class="gate-btn" onclick="cxTelNext()">دخول</button>
+      <div id="g-tel-msg" class="gate-msg"></div>
+      <button class="gate-link" onclick="cxSwitchGoogle()">مش حسابك؟ بدّل الحساب</button>
       <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
     </div>
 
-    <!-- ٢) الانتظار -->
-    <div id="g-wait" class="hidden">
-      <div class="gate-ico">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2b7fd4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      </div>
-      <h1 class="gate-h">طلبك وصل لصاحب التطبيق</h1>
-      <p class="gate-p">يرجى الانتظار هنا في هذه الصفحة الآن لاستلام رمز التحقق الخاص بك</p>
-      <div class="gate-num" id="g-wait-phone"></div>
-      <div id="g-wait-msg" class="gate-msg"></div>
-      <button id="g-wait-retry" class="gate-btn hidden" onclick="cxPhoneNext()">جرّب تاني</button>
-      <button class="gate-btn ghost" style="margin-top:10px" onclick="cxNewRequest()">رقم تاني / ابعت طلب جديد</button>
-      <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
-    </div>
-
-    <!-- ٣) الكود -->
-    <div id="g-code" class="hidden">
-      <div class="gate-ico">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1c7c54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-      </div>
-      <h1 class="gate-h" id="g-code-title">الكود بتاعك وصل</h1>
-      <p class="gate-p" id="g-code-sub">ده كودك — انسخه واحفظه، وهتحتاجه كل مرة تدخل.</p>
-      <div class="gate-code-row" id="g-code-row">
-        <div class="gate-code" id="g-code-val" dir="ltr"></div>
-        <button class="gate-copy" id="g-copy" onclick="cxCopyCode()">كوبي</button>
-      </div>
-      <label class="gate-lab" for="g-code-in">الكود</label>
-      <div class="gate-field">
-        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
-        <input id="g-code-in" class="gate-in ltr" type="text" inputmode="numeric" maxlength="6" placeholder="••••••" dir="ltr" autocomplete="one-time-code">
-      </div>
-      <button class="gate-btn" onclick="cxCodeSubmit()">متابعة</button>
-      <div id="g-code-msg" class="gate-msg"></div>
-      <div class="gate-hint">مش فاكر الكود؟ كلّم صاحب التطبيق على <b id="g-support2"></b></div>
-      <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
-    </div>
   </div>
 </div>
 
@@ -338,7 +319,6 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       appId: "1:29116189833:web:ba2773a54745ebe9b94a58"
     },
     support: "01096840495",          /* الرقم المعروض للدعم */
-    owners: ["01288108052"],         /* أرقام المالك المعفية من الكود */
     grades: [
       { id: "prep1", name: "الأول الإعدادي",        short: "١ إعدادي" },
       { id: "prep2", name: "الثاني الإعدادي",       short: "٢ إعدادي" },
@@ -357,24 +337,36 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     });
   }
   function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
-  /* نص المحتوى فيه وسوم بسيطة (b / br / span) — بنسمح بيها بس وبنسكّب الباقي */
+  /* نص المحتوى فيه وسوم بسيطة (b / br / span.ar) — بنسمح بيها بس وبنسكّب الباقي.
+     الطريقة: بنهرّب النص كله الأول فمفيش أي وسم حقيقي، وبعدين بنرجّع الوسوم
+     المسموحة بس (مفيش خاصية غير class="ar" على span)، وبنضمن التوازن:
+     أي وسم قافل من غير فتح بيفضل نص عادي. */
+  var RICH_RE = /&lt;br\s*\/?&gt;|&lt;(\/?)(b|strong|i|em|u)&gt;|&lt;span\s+class=(?:&quot;|&#39;)ar(?:&quot;|&#39;)\s*&gt;|&lt;\/span&gt;/gi;
   function rich(s) {
     var t = esc(s);
-    t = t.replace(/&lt;(\/?)(b|strong|i|em|u)&gt;/gi, "<$1$2>");
-    t = t.replace(/&lt;br\s*\/?&gt;/gi, "<br>");
-    t = t.replace(/&lt;span class=(?:&quot;|&#39;)ar(?:&quot;|&#39;)&gt;/gi, '<span class="ar">');
-    t = t.replace(/&lt;\/span&gt;/gi, "</span>");
-    return t;
+    if (t.length > 40000) t = t.slice(0, 40000);
+    var out = "", last = 0, stack = [], m;
+    RICH_RE.lastIndex = 0;
+    while ((m = RICH_RE.exec(t))) {
+      out += t.slice(last, m.index);
+      last = RICH_RE.lastIndex;
+      var raw = m[0], tag, close;
+      if (/^&lt;br/i.test(raw)) { out += "<br>"; continue; }
+      if (m[2]) { tag = m[2].toLowerCase(); close = (m[1] === "/"); }
+      else if (/^&lt;\/span/i.test(raw)) { tag = "span"; close = true; }
+      else { tag = "span"; close = false; }
+      if (!close) { stack.push(tag); out += (tag === "span") ? '<span class="ar">' : ("<" + tag + ">"); }
+      else if (stack.length && stack[stack.length - 1] === tag) { stack.pop(); out += "</" + tag + ">"; }
+      else { out += raw; }
+    }
+    out += t.slice(last);
+    while (stack.length) out += "</" + stack.pop() + ">";
+    return out;
   }
   function digits(v) { return String(v == null ? "" : v).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
     .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); }).replace(/\D/g, ""); }
   function phoneOk(v) { return /^01[0125][0-9]{8}$/.test(digits(v)); }
   function codeOk(v) { return /^[0-9]{6}$/.test(String(v || "")); }
-  function isOwner(ph) {
-    var d = digits(ph);
-    if (!d) return false;
-    return (CONFIG.owners || []).some(function (x) { return digits(x) === d; });
-  }
   function gradeById(id) {
     for (var i = 0; i < CONFIG.grades.length; i++) if (CONFIG.grades[i].id === id) return CONFIG.grades[i];
     return null;
@@ -422,10 +414,34 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       });
     return sdkP;
   }
+  /* أول ما الصفحة تفتح، Firebase بيرجّع جلسة الدخول المحفوظة بشكل غير متزامن.
+     لو استعجلنا وقلنا signInAnonymously قبل ما الجلسة توصل، الحساب المجهول
+     بيحل محل حساب جوجل. الدالة دي بتستنى الجلسة الأول. */
+  var authReadyP = null;
+  function authReady() {
+    if (!FB.auth) return Promise.resolve(null);
+    if (authReadyP) return authReadyP;
+    authReadyP = new Promise(function (res) {
+      var done = false;
+      var fin = function (u) { if (done) return; done = true; FB.user = u || null; res(FB.user); };
+      try {
+        var un = FB.auth.onAuthStateChanged(function (u) { try { un(); } catch (e) {} fin(u); },
+                                           function () { try { un(); } catch (e) {} fin(null); });
+      } catch (e) { fin(null); }
+      setTimeout(function () { fin(FB.auth.currentUser || null); }, 4000);
+    });
+    return authReadyP;
+  }
   function anon() {
     if (FB.user) return Promise.resolve(FB.user);
     if (!FB.auth) return Promise.reject({ code: "no-auth" });
-    return FB.auth.signInAnonymously().then(function (c) { FB.user = c.user; return c.user; });
+    var cur = FB.auth.currentUser;
+    if (cur) { FB.user = cur; return Promise.resolve(cur); }
+    return authReady().then(function () {
+      var cur = FB.auth.currentUser;
+      if (cur) { FB.user = cur; return cur; }
+      return FB.auth.signInAnonymously().then(function (c) { FB.user = c.user; return c.user; });
+    });
   }
   function userRef() { return FB.db.collection("users").doc(FB.user.uid); }
 
@@ -451,6 +467,12 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (!FB.db || !FB.user) return Promise.resolve({});
     try { return userRef().get().then(function (d) { return (d && d.exists && d.data()) || {}; }).catch(function () { return {}; }); }
     catch (e) { return Promise.resolve({}); }
+  }
+  /* زي readProfile بس بيفشل لو القراءة نفسها فشلت — عشان نفرّق بين
+     «السيرفر قال مش متوافق» و«مفيش رد من السيرفر». */
+  function readProfileStrict() {
+    if (!FB.db || !FB.user) return Promise.reject({ code: "no-auth" });
+    return userRef().get().then(function (d) { return (d && d.exists && d.data()) || {}; });
   }
   function saveProfile(patch) {
     if (!FB.db || !FB.user) return Promise.resolve();
@@ -478,10 +500,10 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 
   window.CXAPI = {
     CONFIG: CONFIG, FB: FB, $: $, esc: esc, ar: ar, digits: digits, phoneOk: phoneOk, codeOk: codeOk,
-    isOwner: isOwner, gradeById: gradeById, stamp: stamp, fmtLeft: fmtLeft, rich: rich,
-    initFirebase: initFirebase, anon: anon,
+    gradeById: gradeById, stamp: stamp, fmtLeft: fmtLeft, rich: rich,
+    initFirebase: initFirebase, anon: anon, authReady: authReady,
     readContent: readContent, readAnswers: readAnswers, readFiles: readFiles,
-    readProfile: readProfile, saveProfile: saveProfile, normalize: normalize,
+    readProfile: readProfile, readProfileStrict: readProfileStrict, saveProfile: saveProfile, normalize: normalize,
     userRef: userRef
   };
 })();
@@ -489,217 +511,202 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 
 <script>
 /* ============================================================
-   بوابة التحقق — رقم ← انتظار ← كود
+   بوابة التحقق — حساب جوجل ← رقم الموبايل ← داخل التطبيق
+   (طريقة الكود اتشالت خلاص: مفيش كود ومفيش انتظار موافقة)
    ============================================================ */
 (function () {
   "use strict";
   var A = window.CXAPI, $ = A.$, esc = A.esc, ar = A.ar;
   var SKEY = "cx2_state";
-  var ST = { name: "", phone: "", grade: "", code: "", verified: false, status: "idle", reqId: "", uid: "", at: 0, phoneApproved: false };
+  var ST = { name: "", phone: "", grade: "", verified: false, uid: "", at: 0, google: false, email: "", displayName: "" };
+  var LEGACY = false;   /* جهاز لسه شايل حالة طريقة الكود القديمة */
 
   function load() {
-    try { var v = JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; Object.keys(v).forEach(function (k) { if (k in ST) ST[k] = v[k]; }); }
-    catch (e) {}
+    try {
+      var v = JSON.parse(localStorage.getItem(SKEY) || "{}") || {};
+      Object.keys(v).forEach(function (k) { if (k in ST) ST[k] = v[k]; });
+      LEGACY = !!(v.code || v.reqId || v.status === "pending" || v.status === "approved" || v.status === "failed" || v.phoneApproved === true);
+      if (LEGACY) {
+        /* بقايا الكود بتتشال من الجهاز، والطالب بيمشي على حساب جوجل */
+        try {
+          delete v.code; delete v.reqId; delete v.status; delete v.phoneApproved; delete v.approvedAt;
+          v.verified = false;
+          localStorage.setItem(SKEY, JSON.stringify(v));
+        } catch (e) {}
+        ST.verified = false;
+      }
+    } catch (e) {}
   }
   function save() { try { localStorage.setItem(SKEY, JSON.stringify(ST)); } catch (e) {} }
   load();
 
-  function newReqId() {
-    var s = "r" + Date.now().toString(36);
-    while (s.length < 20) s += Math.random().toString(36).slice(2, 6);
-    return s.slice(0, 32);
-  }
-  function gmsg(t, ok) { var m = $("g-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
-  function wmsg(t, ok) { var m = $("g-wait-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
-  function cmsg(t, ok) { var m = $("g-code-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
+  function smsg(t, ok) { var m = $("g-start-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
+  function tmsg(t, ok) { var m = $("g-tel-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
   function screen(name) {
-    ["g-phone", "g-wait", "g-code"].forEach(function (id) {
+    ["g-start", "g-tel"].forEach(function (id) {
       var el = $(id); if (el) el.classList.toggle("hidden", id !== "g-" + name);
     });
   }
 
-  /* ---------- ١) الرقم ---------- */
-  window.cxPhoneNext = function () {
-    var nm = String(($("g-name") || {}).value || "").trim();
-    var ph = A.digits(($("g-phone-in") || {}).value || "");
-    if (!nm) { gmsg("اكتب اسمك الأول."); try { $("g-name").focus(); } catch (e) {} return; }
-    if (!A.phoneOk(ph)) { gmsg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015."); try { $("g-phone-in").focus(); } catch (e) {} return; }
-    if (ST.phone && ST.phone !== ph) { ST.code = ""; ST.verified = false; ST.status = "idle"; ST.phoneApproved = false; }
-    ST.name = nm; ST.phone = ph; save();
-    gmsg("");
-
-    /* رقم المالك: مفيش كود ومفيش انتظار */
-    if (A.isOwner(ph)) { ST.verified = true; ST.status = "in"; ST.phoneApproved = true; save(); enter(true); return; }
-
-    /* كود محفوظ على الجهاز لنفس الرقم */
-    if (A.codeOk(ST.code) && !ST.verified) { openCode(false); return; }
-
-    gmsg("بنتأكد من الرقم…", true);
-    lookup(ph).then(function (hit) {
-      /* الرقم متوافق عليه من قبل: بنبعت طلب جديد والكود بيجي على واتساب — مفيش دخول من غير كود */
-      if (hit && hit.status === "approved") { ST.phoneApproved = true; save(); }
-      if (ST.status === "pending" && ST.phone === ph) { paintWait("arrived"); screen("wait"); watch(); return; }
-      sendRequest();
+  /* ---------- ١) الدخول بحساب جوجل ---------- */
+  var gBusy = false, PROFILE_ = {};
+  function blockedOut() {
+    ST.verified = false; save();
+    entered = false;
+    ["view-home", "view-sheet", "view-notifs", "view-settings"].forEach(function (id) {
+      var el = $(id); if (el) el.classList.add("hidden");
+    });
+    var ch = $("chooser"); if (ch) ch.classList.add("hidden");
+    var g = $("gate"); if (g) g.classList.remove("hidden");
+    var top = $("top"); if (top) top.classList.add("hidden");
+    smsg("حسابك محجوب — كلّم صاحب التطبيق على " + A.CONFIG.support);
+    screen("start");
+  }
+  window.cxGoogle = function () {
+    if (gBusy) return;
+    var btn = $("g-google");
+    gBusy = true; if (btn) btn.disabled = true;
+    smsg("بنجهّز الدخول…", true);
+    A.initFirebase().then(function (ok) {
+      if (!ok) { gBusy = false; if (btn) btn.disabled = false; smsg("مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."); return; }
+      var provider = new firebase.auth.GoogleAuthProvider();
+      try { provider.setCustomParameters({ prompt: "select_account" }); } catch (e) {}
+      return A.FB.auth.signInWithPopup(provider).then(function (res) {
+        var u = (res && res.user) || A.FB.auth.currentUser;
+        if (!u) throw { code: "no-user" };
+        A.FB.user = u;
+        ST.uid = u.uid; ST.email = u.email || ""; ST.displayName = u.displayName || ""; ST.google = true;
+        /* حساب جديد: مناخدش اسم/رقم/صف حد تاني كان على الجهاز */
+        ST.phone = ""; ST.name = ""; ST.grade = "";
+        save();
+        gBusy = false; if (btn) btn.disabled = false;
+        smsg("");
+        return afterGoogle();
+      });
+    }).catch(function (e) {
+      gBusy = false; if (btn) btn.disabled = false;
+      var c = String((e && e.code) || "");
+      if (c.indexOf("popup-closed-by-user") !== -1 || c.indexOf("cancelled-popup-request") !== -1) { smsg(""); return; }
+      if (c.indexOf("popup-blocked") !== -1) { smsg("المتصفح منع نافذة جوجل — دوس على الزرار تاني."); return; }
+      if (c.indexOf("operation-not-allowed") !== -1) { smsg("الدخول بجوجل مقفول على السيرفر — كلّم صاحب التطبيق."); return; }
+      if (c.indexOf("unauthorized-domain") !== -1) { smsg("الدخول بجوجل مش مفعّل على اللينك ده — كلّم صاحب التطبيق."); return; }
+      smsg("مش قادر أدخّلك بجوجل" + (c ? " (" + c + ")" : "") + " — جرّب تاني.");
     });
   };
-
-  /* وثيقة الرقم phoneLogins/p<الرقم>: حالة الموافقة بس — مفيش كود فيها نهائي */
-  function lookup(ph) {
-    if (!A.FB.db) return Promise.resolve(null);
-    return A.FB.db.collection("phoneLogins").doc("p" + A.digits(ph)).get().then(function (d) {
-      if (!d || !d.exists) return null;
-      var v = d.data() || {};
-      var want = A.digits(ph), got = A.digits(v.phone || "");
-      if (want && got && want !== got) return null;
-      return { status: String(v.phoneStatus || "") };
-    }).catch(function () { return null; });
+  /* بعد جوجل: وثيقة فيها رقم + موافقة ومالهاش blocked؟ يدخل على طول.
+     غير كده بنسأل الرقم مرة واحدة وبنسجّله ونخش. */
+  function afterGoogle() {
+    var t = $("g-tel-sub");
+    if (t) t.textContent = "دخلت بحساب " + (ST.email || "جوجل") + " — اكتب رقم موبايلك مرة واحدة وخلاص.";
+    return A.readProfileStrict().then(function (p) {
+      PROFILE_ = p || {};
+      var ph = A.digits(PROFILE_.phone || "");
+      if (PROFILE_.blocked === true) { blockedOut(); return; }
+      if (A.phoneOk(ph) && String(PROFILE_.phoneStatus || "") === "approved") {
+        ST.phone = ph; ST.name = PROFILE_.name || ST.displayName || "";
+        if (!ST.grade && A.gradeById(String(PROFILE_.grade || ""))) ST.grade = String(PROFILE_.grade);
+        ST.verified = true; save();
+        enter(true); return;
+      }
+      ST.verified = false; save();
+      var inp = $("g-tel-in"); if (inp) inp.value = ph || ST.phone || "";
+      screen("tel");
+      setTimeout(function () { try { $("g-tel-in").focus(); } catch (e) {} }, 150);
+    }, function () {
+      var inp = $("g-tel-in"); if (inp) inp.value = ST.phone || "";
+      screen("tel");
+    });
   }
-
-  /* ---------- ٢) إرسال الطلب ---------- */
-  function sendRequest() {
-    ST.reqId = newReqId(); ST.status = "sending"; ST.at = Date.now(); save();
-    wmsg(""); paintWait("sending"); screen("wait");
+  window.cxTelNext = function () {
+    var ph = A.digits(($("g-tel-in") || {}).value || "");
+    if (!A.phoneOk(ph)) { tmsg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015."); try { $("g-tel-in").focus(); } catch (e) {} return; }
+    var btn = $("g-tel-btn"); if (btn) btn.disabled = true;
+    tmsg("بنحفظ رقمك…", true);
+    var nm = ST.google ? (ST.displayName || "") : (ST.name || ST.displayName || "");
     A.initFirebase().then(function (ok) {
-      if (!ok) { fail("مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."); return; }
-      return A.anon().then(function (u) {
-        ST.uid = u.uid; save();
-        return A.FB.db.collection("phoneLogins").doc(ST.reqId).set({
-          phone: ST.phone, reqId: ST.reqId, uid: u.uid, name: ST.name, at: new Date()
-        }, { merge: true });
-      }).then(function () {
-        ST.status = "pending"; save();
-        A.saveProfile({ phone: ST.phone, name: ST.name, lastLoginAt: new Date() });
-        paintWait("arrived"); watch();
-      }).catch(function (e) { fail(reason(e)); });
-    }).catch(function (e) { fail(reason(e)); });
-  }
-  function reason(e) {
-    var c = String((e && e.code) || "");
-    if (c.indexOf("permission-denied") !== -1) return "السيرفر رفض تسجيل الطلب — كلّم صاحب التطبيق على " + A.CONFIG.support + ".";
-    if (c.indexOf("network") !== -1 || c.indexOf("unavailable") !== -1) return "النت فصل — اتأكد من الشبكة وجرّب تاني.";
-    if (c.indexOf("operation-not-allowed") !== -1) return "الدخول السريع مقفول على السيرفر — كلّم صاحب التطبيق.";
-    return "مش قادر أسجّل الطلب" + (c ? " (" + c + ")" : "") + " — جرّب تاني.";
-  }
-  function fail(t) {
-    ST.status = "failed"; save();
-    paintWait("failed"); wmsg(t);
-    var b = $("g-wait-retry"); if (b) b.classList.remove("hidden");
-    screen("wait");
-  }
-  function paintWait(mode) {
-    var el = $("g-wait-phone"); if (el) el.textContent = ST.phone || "";
-    var t = document.querySelector("#g-wait .gate-h");
-    if (t) t.textContent = mode === "sending" ? "بنسجّل طلبك…" : "طلبك وصل لصاحب التطبيق";
-    var b = $("g-wait-retry"); if (b) b.classList.toggle("hidden", mode !== "failed");
-  }
-
-  /* ---------- ٣) متابعة الكود ---------- */
-  var watchUnsub = [];
-  function stopWatch() { watchUnsub.forEach(function (u) { try { u(); } catch (e) {} }); watchUnsub = []; }
-  function watch() {
-    if (!A.FB.db) return;
-    stopWatch();
-    if (ST.reqId) {
-      try {
-        watchUnsub.push(A.FB.db.collection("phoneLogins").doc(ST.reqId).onSnapshot(function (d) {
-          if (!d || !d.exists) return;
-          var v = d.data() || {};
-          if (A.codeOk(v.code)) gotCode(String(v.code));
-        }, function () {}));
-      } catch (e) {}
-    }
-    if (ST.uid) {
-      try {
-        watchUnsub.push(A.FB.db.collection("users").doc(ST.uid).onSnapshot(function (d) {
-          if (!d || !d.exists) return;
-          var v = d.data() || {};
-          if (A.codeOk(v.phoneCode)) gotCode(String(v.phoneCode));
-        }, function () {}));
-      } catch (e) {}
-    }
-  }
-  function gotCode(code) {
-    if (ST.verified) return;
-    ST.code = code; ST.status = "approved"; ST.phoneApproved = true; save();
-    stopWatch(); openCode(true);
-  }
-
-  /* ---------- ٤) شاشة الكود ---------- */
-  function openCode(fresh) {
-    screen("code");
-    var v = $("g-code-val"), row = $("g-code-row"), cp = $("g-copy");
-    if (v) v.textContent = fresh ? ST.code : "";
-    if (row) row.classList.toggle("hidden", !fresh);
-    if (cp) cp.classList.toggle("hidden", !fresh);
-    var t = $("g-code-title"), p = $("g-code-sub");
-    if (t) t.textContent = fresh ? "الكود بتاعك وصل" : "ادخل بالكود بتاعك";
-    if (p) p.textContent = fresh
-      ? "ده كودك — انسخه واحفظه، وهتحتاجه كل مرة تدخل."
-      : "اكتب كود التحقق اللي وصلك على واتساب.";
-    cmsg("");
-    var inp = $("g-code-in"); if (inp) { inp.value = ""; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 150); }
-  }
-  window.cxCopyCode = function () {
-    var t = ST.code || "";
-    if (!t) return;
-    var done = function () { var c = $("g-copy"); if (c) { c.textContent = "اتنسخ ✓"; setTimeout(function () { c.textContent = "كوبي"; }, 1400); } };
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, fallback); return; }
-    } catch (e) {}
-    fallback();
-    function fallback() {
-      try {
-        var ta = document.createElement("textarea");
-        ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
-        document.body.appendChild(ta); ta.select(); document.execCommand("copy");
-        document.body.removeChild(ta); done();
-      } catch (e) {}
-    }
+      if (!ok) throw { code: "sdk" };
+      return A.anon();
+    }).then(function () {
+      if (!A.FB.user) throw { code: "no-auth" };
+      ST.uid = A.FB.user.uid;
+      return A.userRef().set({
+        email: ST.email || "", displayName: nm, name: (ST.google ? nm : (ST.name || nm)), phone: ph,
+        phoneStatus: "approved", lastLoginAt: new Date()
+      }, { merge: true });
+    }).then(function () {
+      ST.phone = ph; if (!ST.name) ST.name = nm;
+      ST.verified = true; save();
+      if (btn) btn.disabled = false; tmsg("");
+      enter(true);
+    }).catch(function (e) {
+      if (btn) btn.disabled = false;
+      var c = String((e && e.code) || "");
+      if (c.indexOf("permission-denied") !== -1) { tmsg("السيرفر رفض حفظ رقمك — كلّم صاحب التطبيق على " + A.CONFIG.support + "."); return; }
+      tmsg("مش قادر أحفظ رقمك" + (c ? " (" + c + ")" : "") + " — جرّب تاني.");
+    });
   };
-  window.cxCodeSubmit = function () {
-    var typed = String(($("g-code-in") || {}).value || "").replace(/\D/g, "");
-    if (!A.codeOk(typed)) { cmsg("الكود ٦ أرقام."); return; }
-    if (A.codeOk(ST.code) && typed !== ST.code) { cmsg("الكود مش مطابق — راجع الأرقام وجرّب تاني."); return; }
-    if (!A.codeOk(ST.code)) { cmsg("لسه مفيش كود وصلك — استنى شوية أو كلّم صاحب التطبيق."); return; }
-    ST.verified = true; ST.status = "in"; save();
-    cmsg("تم ✓", true);
-    stopWatch();
-    enter(true);
-  };
-  window.cxNewRequest = function () {
-    stopWatch();
-    ST.code = ""; ST.verified = false; ST.status = "idle"; ST.reqId = ""; ST.phoneApproved = false; save();
-    screen("phone");
-    gmsg("");
-    var p = $("g-phone-in"); if (p) p.value = "";
-    try { $("g-phone-in").focus(); } catch (e) {}
+  window.cxSwitchGoogle = function () {
+    try { if (A.FB.auth) A.FB.auth.signOut(); } catch (e) {}
+    A.FB.user = null;
+    ST.google = false; ST.verified = false; ST.email = ""; ST.displayName = ""; ST.uid = ""; save();
+    tmsg(""); screen("start");
   };
 
-  /* ---------- ٥) الدخول ---------- */
+  /* ---------- ٢) الدخول ---------- */
   var entered = false;
   function enter(fresh) {
     if (entered) return;
+    if (!ST.verified) return;
     entered = true;
     $("gate").classList.add("hidden");
     var top = $("top"); if (top) top.classList.remove("hidden");
-    A.saveProfile({
-      phone: ST.phone, name: ST.name, lastLoginAt: new Date(),
-      grade: ST.grade || "", gradeName: (A.gradeById(ST.grade) || {}).name || ""
-    });
+    var patch = { phone: ST.phone, name: ST.name, lastLoginAt: new Date() };
+    if (ST.google) { patch.email = ST.email || ""; patch.displayName = ST.displayName || ""; }
+    if (ST.grade) { patch.grade = ST.grade; patch.gradeName = (A.gradeById(ST.grade) || {}).name || ""; }
+    A.saveProfile(patch);
     if (window.cxAppStart) window.cxAppStart(fresh);
   }
 
+  window.cxVerified = function () { return !!ST.verified; };
+
+  /* السيرفر رفض (حجب/موافقة): الطالب بيرجع لشاشة جوجل برسالة واضحة */
+  function lockOut(msg) {
+    ST.verified = false; save();
+    entered = false;
+    ["view-home", "view-sheet", "view-notifs", "view-settings"].forEach(function (id) {
+      var el = $(id); if (el) el.classList.add("hidden");
+    });
+    var ch = $("chooser"); if (ch) ch.classList.add("hidden");
+    var g = $("gate"); if (g) g.classList.remove("hidden");
+    var top = $("top"); if (top) top.classList.add("hidden");
+    screen("start");
+    smsg(msg || "مش قادر أفتح حسابك — جرّب تدخل تاني بحساب جوجل.");
+  }
+  window.cxBackToGate = lockOut;
+
+  /* ---------- ٣) التشغيل ---------- */
   window.cxGateBoot = function () {
-    var sp = $("g-support"), s2 = $("g-support2");
-    if (sp) sp.textContent = A.CONFIG.support;
-    if (s2) s2.textContent = A.CONFIG.support;
-    if (A.isOwner(ST.phone)) { ST.verified = true; save(); enter(false); return; }
-    if (ST.verified && A.codeOk(ST.code)) { enter(false); return; }
-    if (ST.status === "pending" && ST.phone) { paintWait("arrived"); screen("wait"); A.initFirebase().then(watch); return; }
-    screen("phone");
-    var n = $("g-name"), p = $("g-phone-in");
-    if (n && ST.name) n.value = ST.name;
-    if (p && ST.phone) p.value = ST.phone;
+    var s0 = $("g-support0");
+    if (s0) s0.textContent = A.CONFIG.support;
+    if (LEGACY) {
+      /* كان واقف على شاشة الكود القديمة: رسالة واضحة إن الدخول بقى بجوجل */
+      smsg("الدخول بقى بحساب جوجل — طريقة الكود اتشالت من التطبيق. اضغط «الدخول بحساب جوجل» وكمّل برقم موبايلك.");
+    }
+    if (ST.google) {
+      screen("start");
+      A.initFirebase().then(function (ok) {
+        if (!ok) return;
+        return A.authReady().then(function (u) {
+          if (!u || u.isAnonymous) { ST.google = false; ST.verified = false; save(); screen("start"); return; }
+          A.FB.user = u;
+          ST.uid = u.uid; ST.email = u.email || ST.email; ST.displayName = u.displayName || ST.displayName; save();
+          if (ST.verified && A.phoneOk(ST.phone)) enter(false);
+          else afterGoogle();
+        });
+      }).catch(function () { screen("start"); });
+      return;
+    }
+    screen("start");
   };
 
   window.CXGATE = { ST: ST, save: save, enter: enter };
@@ -716,14 +723,33 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   var G = window.CXGATE.ST;
 
   var CONTENT = null;            /* محتوى الصف الحالي */
+  var KILLED = false;            /* اتقفل من السيرفر: مفيش رسم للشاشات لحد ما يدخل تاني */
   var ANS = {};                  /* إجابات الورق اللي اتفتح */
   var TRIED = {};                /* محاولات قراءة الإجابات */
   var PROFILE = {};
   var VIEW = "home";
 
-  function ckey(g) { return "cx2_content_" + g; }
+  var CKEY = "cx3_content_";       /* نسخة الكاش: كاش cx2 القديم بيتشال مرة واحدة */
+  function ckey(g) { return CKEY + g; }
   function readCache(g) { try { return JSON.parse(localStorage.getItem(ckey(g)) || "null"); } catch (e) { return null; } }
   function writeCache(g, d) { try { localStorage.setItem(ckey(g), JSON.stringify(d)); } catch (e) {} }
+  /* كاش النسخة القديمة (cx2) بيتشال مرة واحدة عند الفتح */
+  (function () {
+    try {
+      var del = [], i, k;
+      for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf("cx2_content_") === 0) del.push(k); }
+      for (i = 0; i < del.length; i++) { try { localStorage.removeItem(del[i]); } catch (e) {} }
+    } catch (e) {}
+  })();
+
+  /* الكاش بيتشال لما السيرفر يقول بالواضح إن الطالب مش متوافق عليه */
+  function wipeCache() {
+    try {
+      var del = [], i, k;
+      for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf(CKEY) === 0) del.push(k); }
+      for (i = 0; i < del.length; i++) { try { localStorage.removeItem(del[i]); } catch (e) {} }
+    } catch (e) {}
+  }
 
   /* ---------- فصل إجابات الورق المقفول ---------- */
   function stripAnswers(grade, data) {
@@ -769,6 +795,15 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     return copy;
   }
 
+  /* السيرفر قال بالواضح «مش متوافق عليه»: الكاش بيتشال والطالب بيرجع للبوابة.
+     لو مفيش رد من السيرفر (نت/أوفلاين) الدالة دي مش بتتنادى خالص والكاش بيفضل زي ما هو. */
+  function notApproved(msg) {
+    KILLED = true;
+    wipeCache();
+    CONTENT = null; ANS = {}; TRIED = {}; LOADERR = "";
+    try { if (window.cxBackToGate) window.cxBackToGate(msg); } catch (e) {}
+  }
+
   /* ---------- تحميل المحتوى ---------- */
   function loadGrade(g, done) {
     CONTENT = null; LOADERR = ""; ANS[g] = ANS[g] || {};
@@ -785,9 +820,12 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         fin();
       }).catch(function (e) {
         var c = String((e && e.code) || "");
-        LOADERR = c.indexOf("permission-denied") !== -1
-          ? "حسابك لسه مستني موافقة صاحب التطبيق على رقمك."
-          : "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
+        if (c.indexOf("permission-denied") !== -1) {
+          /* السيرفر رفض القراءة: الطالب محجوب أو مش متوافق عليه — الكاش بيتشال والطالب بيرجع للبوابة */
+          notApproved("مش قادر أفتح المحتوى — لو حسابك محجوب كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
+        } else {
+          LOADERR = "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
+        }
         fin();
       });
     }).catch(function () { LOADERR = "حصل خطأ وأنا بجهّز التطبيق — جرّب تاني."; fin(); });
@@ -807,13 +845,14 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     /* الصف المختار الأول */
     items.sort(function (a, b) { return (a.id === G.grade ? -1 : 0) - (b.id === G.grade ? -1 : 0); });
     list.innerHTML = items.map(function (x) {
-      return '<button class="grade-b' + (x.id === G.grade ? " on" : "") + '" onclick="cxPickGrade(\'' + x.id + '\')">' +
+      return '<button class="grade-b' + (x.id === G.grade ? " on" : "") + '" data-act="grade" data-arg="' + esc(x.id) + '">' +
         "<span>" + esc(x.name) + "</span><span class=\"tk\">✓</span></button>";
     }).join("");
     $("chooser").classList.remove("hidden");
   };
   window.cxPickGrade = function (id) {
     if (!A.gradeById(id)) return;
+    if (G.grade !== id) SUBJ = "";
     G.grade = id; window.CXGATE.save();
     $("chooser").classList.add("hidden");
     paintGrade();
@@ -824,6 +863,36 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   /* ---------- الرئيسية ---------- */
   var LOADERR = "";
 
+  function sheetCard(id, sh) {
+    var locked = sh.releaseAt && Date.now() < sh.releaseAt;
+    return '<button class="sub" data-act="sheet" data-arg="' + esc(id) + '">' +
+      '<span class="sub-i">' + (locked ? "🔒" : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>') + "</span>" +
+      '<span class="sub-x"><span class="sub-n">' + esc(sh.title || id) + "</span>" +
+      '<span class="sub-c">' + (locked ? ("بتفتح بعد " + esc(A.fmtLeft(sh.releaseAt - Date.now()))) : esc(sh.kicker || "ورقة مراجعة")) + "</span></span></button>";
+  }
+
+  /* مادة مختارة: الرئيسية بتتعرض مفلترة عليها */
+  var SUBJ = "";
+  function subjectHTML(c) {
+    var s = (c.subjects || {})[SUBJ] || {};
+    var sheets = c.sheets || {};
+    var sname = s.name || "";
+    var ids = Object.keys(sheets).filter(function (k) {
+      var sub = (sheets[k] || {}).subject;
+      return sub === SUBJ || (sname && sub === sname);   /* أحيانًا المعرّف وأحيانًا الاسم */
+    });
+    var h = '<div class="card"><h2>' + esc(s.name || SUBJ) + "</h2>";
+    if (!ids.length) {
+      h += '<div class="empty">مفيش ورق نازل للمادة دي لحد الآن.</div>';
+    } else {
+      h += '<div class="grid">';
+      ids.forEach(function (id) { h += sheetCard(id, sheets[id] || {}); });
+      h += "</div>";
+    }
+    h += '<div class="bar"><button class="btn" data-act="allsub">كل المواد</button></div></div>';
+    return h;
+  }
+
   function homeHTML() {
     var c = CONTENT;
     if (!c) {
@@ -833,6 +902,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       }
       return '<div class="card"><div class="empty">بنجهّز محتوى صفك…</div></div>';
     }
+    if (SUBJ) return subjectHTML(c);
     var h = "";
     if (c.announcement && (c.announcement.text || c.announcement.body)) {
       h += '<div class="ann">' + rich(c.announcement.text || c.announcement.body) + "</div>";
@@ -844,7 +914,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       sids.forEach(function (id) {
         var s = subj[id] || {};
         var n = Object.keys(c.sheets || {}).filter(function (k) { return (c.sheets[k] || {}).subject === id; }).length;
-        h += '<button class="sub" onclick="cxGoSubject(\'' + esc(id) + '\')">' +
+        h += '<button class="sub" data-act="subject" data-arg="' + esc(id) + '">' +
           '<span class="sub-i">' + esc((s.name || id).slice(0, 1)) + "</span>" +
           '<span class="sub-x"><span class="sub-n">' + esc(s.name || id) + "</span>" +
           '<span class="sub-c">' + (n ? ar(n) + " ورقة" : "—") + "</span></span></button>";
@@ -869,7 +939,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       c.videos.forEach(function (v, i) {
         var yt = String(v.yt || v.id || "");
         var thumb = yt ? ('https://i.ytimg.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg') : "";
-        h += '<button class="vid" onclick="cxOpenVideo(' + i + ')">' +
+        h += '<button class="vid" data-act="video" data-arg="' + i + '">' +
           (thumb ? '<img class="vid-t" src="' + thumb + '" alt="" loading="lazy">' : '<span class="vid-t ph"></span>') +
           '<span class="vid-x"><span class="vid-n">' + esc(v.title || "فيديو") + "</span>" +
           '<span class="vid-c">' + esc(v.channel || "") + ((v.questions || []).length ? (" · " + ar(v.questions.length) + " سؤال") : "") + "</span></span></button>";
@@ -879,14 +949,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     var sheets = c.sheets || {}, ids = Object.keys(sheets);
     if (ids.length) {
       h += '<div class="card"><h2>ورق المراجعة</h2><div class="grid">';
-      ids.forEach(function (id) {
-        var sh = sheets[id] || {};
-        var locked = sh.releaseAt && Date.now() < sh.releaseAt;
-        h += '<button class="sub" onclick="cxOpenSheet(\'' + esc(id) + '\')">' +
-          '<span class="sub-i">' + (locked ? "🔒" : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>') + "</span>" +
-          '<span class="sub-x"><span class="sub-n">' + esc(sh.title || id) + "</span>" +
-          '<span class="sub-c">' + (locked ? ("بتفتح بعد " + esc(A.fmtLeft(sh.releaseAt - Date.now()))) : esc(sh.kicker || "ورقة مراجعة")) + "</span></span></button>";
-      });
+      ids.forEach(function (id) { h += sheetCard(id, sheets[id] || {}); });
       h += "</div></div>";
     }
     if (!h) h = '<div class="card"><div class="empty">مفيش محتوى لصفك لحد الآن — أول ما صاحب التطبيق ينزّل ورق صفك هيظهر هنا.</div></div>';
@@ -934,7 +997,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       /* الصورة المصغّرة الأول — المشغّل بيفتح بالضغط عليها */
       h += '<div class="vid-wrap" id="vid-wrap">' +
         '<img class="vid-cover" src="https://img.youtube.com/vi/' + encodeURIComponent(yt) + '/hqdefault.jpg" alt="" onerror="this.style.display=\'none\'">' +
-        '<button class="vid-play" onclick="cxPlayVideo(\'' + esc(yt) + '\')" aria-label="تشغيل"><span>▶</span></button>' +
+        '<button class="vid-play" data-act="play" data-arg="' + esc(yt) + '" aria-label="تشغيل"><span>▶</span></button>' +
         '</div>';
     }
     var qs = v.questions || [];
@@ -995,7 +1058,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (s.meta) h += '<div class="meta">' + esc(s.meta) + "</div>";
     if (s.note) h += '<div class="note">' + rich(s.note) + "</div>";
     (s.blocks || []).forEach(function (b) { h += blockHTML(b); });
-    h += '<div class="bar"><button class="btn pri" onclick="cxMarkDone(\'' + esc(id) + '\')">خلصتها ✓</button>' +
+    h += '<div class="bar"><button class="btn pri" data-act="done" data-arg="' + esc(id) + '">خلصتها ✓</button>' +
       '<button class="btn" onclick="cxGo(\'home\')">رجوع</button></div>';
     h += "</div>";
     $("view-sheet").innerHTML = h;
@@ -1071,6 +1134,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 
   /* ---------- التنقل ---------- */
   window.cxGo = function (v) {
+    if (KILLED) return;
     VIEW = v;
     ["home", "sheet", "notifs", "settings"].forEach(function (x) {
       var el = $("view-" + x); if (el) el.classList.toggle("hidden", x !== v);
@@ -1084,12 +1148,15 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (v !== "sheet") window.scrollTo(0, 0);
   };
   window.cxGoSubject = function (id) {
-    /* مؤقتًا: نفس الرئيسية — قائمة الورق بتظهر كلها */
+    if (!id) return;
+    SUBJ = id;
     cxGo("home");
   };
+  window.cxAllSubjects = function () { SUBJ = ""; cxGo("home"); };
 
   /* ---------- التشغيل ---------- */
   window.cxAppStart = function () {
+    KILLED = false;
     paintGrade();
     /* المحتوى المحفوظ بيتعرض على طول — التطبيق بيفتح من غير نت */
     if (G.grade) {
@@ -1102,13 +1169,24 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     A.initFirebase().then(function (ok) {
       if (!ok) { if (!CONTENT) LOADERR = "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."; cxGo("home"); return; }
       A.anon().then(function () {
-        return A.readProfile();
+        return A.readProfileStrict();
       }).then(function (p) {
         PROFILE = p || {};
+        /* وثيقة الطالب على السيرفر بتقول محجوب: مفيش دخول ومفيش محتوى — لا من السيرفر ولا من الكاش */
+        if (PROFILE.blocked === true) {
+          notApproved("حسابك محجوب — كلّم صاحب التطبيق على " + A.CONFIG.support);
+          return;
+        }
+        /* وثيقة الطالب على السيرفر بتقول مش متوافق: مفيش محتوى — لا من السيرفر ولا من الكاش */
+        if (String(PROFILE.phoneStatus || "") !== "approved") {
+          notApproved("الموافقة على رقمك مش موجودة — سجّل دخول بحساب جوجل واكتب رقمك تاني، أو كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
+          return;
+        }
         if (!G.grade) { cxOpenChooser(); cxGo("home"); return; }
         paintGrade();
         loadGrade(G.grade, function () { cxGo("home"); });
       }).catch(function (e) {
+        /* مفيش رد من السيرفر (نت/أوفلاين): مفيش تغيير — الكاش بيفضل زي ما هو */
         if (!CONTENT) LOADERR = "مش قادر أحمّل بياناتك (" + ((e && e.code) || "خطأ") + ") — جرّب تاني.";
         if (!G.grade) cxOpenChooser();
         cxGo("home");
@@ -1126,8 +1204,31 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     loadGrade(G.grade, function () { cxGo("home"); });
   };
 
+  /* ---------- أحداث الأزرار: data-act بدل onclick مبني من نص ---------- */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    var el = (t && t.closest) ? t.closest("[data-act]") : null;
+    if (!el) return;
+    var act = el.getAttribute("data-act") || "";
+    var arg = el.getAttribute("data-arg") || "";
+    if (act === "grade") cxPickGrade(arg);
+    else if (act === "subject") cxGoSubject(arg);
+    else if (act === "sheet") cxOpenSheet(arg);
+    else if (act === "video") cxOpenVideo(parseInt(arg, 10) || 0);
+    else if (act === "play") cxPlayVideo(arg);
+    else if (act === "done") cxMarkDone(arg);
+    else if (act === "allsub") cxAllSubjects();
+  });
+
   /* السبلاش */
   function boot() {
+    /* مفتاح الصيانة: maintenance.json على الموقع — لو on:true التطبيق بيقفل للصيانة.
+       لو الملف مش موجود أو النت فصل، التطبيق بيفتح عادي. */
+    try {
+      fetch("maintenance.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.on === true) location.replace("maintenance.html");
+      }).catch(function () {});
+    } catch (e) {}
     setTimeout(function () {
       var sp = $("splash");
       if (sp) { sp.classList.add("out"); setTimeout(function () { sp.remove(); }, 600); }
