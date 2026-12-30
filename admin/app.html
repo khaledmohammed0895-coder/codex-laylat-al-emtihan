@@ -490,13 +490,16 @@ tr:last-child td{border-bottom:0}
     if (!u) { showLogin(); return; }
     var em = String(u.email || "").toLowerCase();
     var adminMail = !!em && em.indexOf("@" + CONFIG.domain) > -1;
+    /* حساب الإدارة بيدخل على طول من غير ما يستنى أي قراءة. أي حساب تاني بيستنى
+       وثيقة الأدمن عشان مفيش رعشة لوحة لحساب طالب على نفس الدومين. */
+    if (adminMail) startApp();
     FB.db.collection("admins").doc(u.uid).get().then(function (d) {
-      if (d.exists) { FB.admin = d.data() || {}; startApp(); return; }
+      if (d.exists) { FB.admin = d.data() || {}; if (!adminMail) startApp(); return; }
       /* حساب الإدارة نفسه: مايتقفلش لو وثيقة admins اتأخرت أو اتغيرت */
-      if (adminMail) { startApp(); return; }
+      if (adminMail) return;
       dropOtherSession(u.uid);
     }).catch(function () {
-      if (adminMail) { startApp(); return; }
+      if (adminMail) return;
       dropOtherSession(u.uid);
     });
   }
@@ -1289,6 +1292,8 @@ tr:last-child td{border-bottom:0}
   });
   if (bCx) bCx.addEventListener("click", rcHideBlockBox);
   if (bIn) bIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { if (bGo) bGo.click(); } });
+  /* تحميل Firebase وفتح الجلسة المحفوظة على طول — مش مستنيين الزرار */
+  try { init().catch(function () {}); } catch (e) {}
   /* صوت التنبيه */
   sndInit();
   var bSnd = $("snd-btn");

@@ -872,6 +872,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (ST.google) { patch.email = ST.email || ""; patch.displayName = ST.displayName || ""; }
     if (ST.grade) { patch.grade = ST.grade; patch.gradeName = (A.gradeById(ST.grade) || {}).name || ""; }
     A.saveProfile(patch);
+    if (window.cxHideSplash) window.cxHideSplash();
     if (window.cxAppStart) window.cxAppStart(fresh);
   }
 
@@ -1553,27 +1554,41 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     cxGo("home");
     A.initFirebase().then(function (ok) {
       if (!ok) { if (!CONTENT) LOADERR = "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."; cxGo("home"); return; }
+      /* المحتوى وملفات الصف بيبدأوا يتحمّلوا فورًا بالتوازي مع فحص الحساب —
+         مفيش داعي نستنى فحص الحجب والموافقة الأول. القواعد بتمنع المحجوب بنفسها. */
+      var startedContent = false;
+      var startContent = function () {
+        if (startedContent || !G.grade) return;
+        startedContent = true;
+        loadGrade(G.grade, function () {
+          if (KILLED) return;
+          cxGo("home");
+          if (window.cxHideSplash) window.cxHideSplash();
+        });
+      };
+      startContent();
       A.anon().then(function () {
-        return A.readProfileStrict();
-      }).then(function (p) {
-        PROFILE = p || {};
+        /* فحص الحساب: وثيقة الطالب + رقمه المحجوب في نفس الوقت */
+        return Promise.all([A.readProfileStrict(), A.readBlockedPhone(ST.phone)]);
+      }).then(function (arr) {
+        PROFILE = arr[0] || {};
+        var bp = arr[1];
         /* وثيقة الطالب على السيرفر بتقول محجوب: مفيش دخول ومفيش محتوى — لا من السيرفر ولا من الكاش */
         if (PROFILE.blocked === true) {
           blockedNow(PROFILE.blockNote);
           return;
         }
         /* حجب الرقم كمان: blockedPhones/{الرقم} — لو القراءة فشلت مفيش كسر للدخول */
-        return A.readBlockedPhone(PROFILE.phone).then(function (bp) {
-          if (bp && bp.blocked) { blockedNow(bp.note); return; }
-          /* وثيقة الطالب على السيرفر بتقول مش متوافق: مفيش محتوى — لا من السيرفر ولا من الكاش */
-          if (String(PROFILE.phoneStatus || "") !== "approved") {
-            notApproved("الموافقة على رقمك مش موجودة — سجّل دخول بحساب جوجل واكتب رقمك تاني، أو كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
-            return;
-          }
-          if (!G.grade) { cxOpenChooser(); cxGo("home"); return; }
-          paintGrade();
-          loadGrade(G.grade, function () { cxGo("home"); });
-        });
+        if (bp && bp.blocked) { blockedNow(bp.note); return; }
+        /* وثيقة الطالب على السيرفر بتقول مش متوافق: مفيش محتوى — لا من السيرفر ولا من الكاش */
+        if (String(PROFILE.phoneStatus || "") !== "approved") {
+          notApproved("الموافقة على رقمك مش موجودة — سجّل دخول بحساب جوجل واكتب رقمك تاني، أو كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
+          return;
+        }
+        if (!G.grade) { cxOpenChooser(); cxGo("home"); return; }
+        paintGrade();
+        startContent();
+        if (window.cxHideSplash) window.cxHideSplash();
       }).catch(function (e) {
         /* مفيش رد من السيرفر (نت/أوفلاين): مفيش تغيير — الكاش بيفضل زي ما هو */
         if (!CONTENT) LOADERR = "مش قادر أحمّل بياناتك (" + ((e && e.code) || "خطأ") + ") — جرّب تاني.";
@@ -1620,10 +1635,14 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         if (j && j.on === true) location.replace("maintenance.html");
       }).catch(function () {});
     } catch (e) {}
-    setTimeout(function () {
+    /* شاشة التحميل: بتتشال أول ما التطبيق يبقى جاهز، وبالكتير بعد ٦٠٠ مللي */
+    window.cxHideSplash = function () {
       var sp = $("splash");
-      if (sp) { sp.classList.add("out"); setTimeout(function () { sp.remove(); }, 600); }
-    }, 1600);
+      if (!sp || sp.classList.contains("out")) return;
+      sp.classList.add("out");
+      setTimeout(function () { try { sp.remove(); } catch (e) {} }, 350);
+    };
+    setTimeout(function () { if (window.cxHideSplash) window.cxHideSplash(); }, 600);
     if (window.cxGateBoot) window.cxGateBoot();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
