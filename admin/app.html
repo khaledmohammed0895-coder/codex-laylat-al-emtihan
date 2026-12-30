@@ -656,6 +656,24 @@ tr:last-child td{border-bottom:0}
     });
     host.innerHTML = h + "</tbody></table>" + cards + "</div>";
   }
+  /* رقم الطالب بأرقام بس — نفس شكل الأرقام اللي في users */
+  function rcPhoneOf(uid) {
+    var u = RC_USERS[uid] || {};
+    return String(u.phone || "").replace(/\D/g, "");
+  }
+  /* قايمة الأرقام المحجوبة: وثيقة لكل رقم */
+  function rcBlockedPhoneWrite(phone, block, note) {
+    if (!phone || !FB.db) return Promise.resolve({ skipped: true });
+    try {
+      var ref = FB.db.collection("blockedPhones").doc(phone);
+      if (block) {
+        return ref.set({ blocked: true, blockNote: String(note || "").trim() }, { merge: true })
+          .then(function () { return { ok: true }; }, function (e) { return { err: (e && e.code) || "خطأ" }; });
+      }
+      return ref.delete()
+        .then(function () { return { ok: true }; }, function (e) { return { err: (e && e.code) || "خطأ" }; });
+    } catch (e) { return Promise.resolve({ err: "خطأ" }); }
+  }
   window.cxBlockUser = function (uid, block, note) {
     if (!uid || !FB.db) return;
     msg("rc-msg", block ? "بيحجب الحساب…" : "بيفك حجب الحساب…");
@@ -663,14 +681,20 @@ tr:last-child td{border-bottom:0}
     if (!block) {
       try { data.blockNote = firebase.firestore.FieldValue.delete(); } catch (e) {}
     }
+    var phone = rcPhoneOf(uid);
     FB.db.collection("users").doc(uid).set(data, { merge: true }).then(function () {
       RC_USERS[uid] = RC_USERS[uid] || {};
       RC_USERS[uid].blocked = !!block;
       if (block) RC_USERS[uid].blockNote = String(note || "").trim();
       else { try { delete RC_USERS[uid].blockNote; } catch (e) {} RC_USERS[uid].blockNote = ""; }
       RC_ROWS = rcRowsFromUsers(RC_USERS);
-      msg("rc-msg", block ? "اتحجب الحساب ✓" : "اتفك حجب الحساب ✓", true);
       rcRender();
+      var base = block ? "اتحجب الحساب ✓" : "اتفك حجب الحساب ✓";
+      return rcBlockedPhoneWrite(phone, block, note).then(function (r) {
+        if (r && r.err) { msg("rc-msg", base + " — لكن رقم الطالب في blockedPhones: " + r.err); return; }
+        if (r && r.skipped) { msg("rc-msg", base + " — الطالب مالوش رقم مسجل", true); return; }
+        msg("rc-msg", base, true);
+      });
     }).catch(function (e) { msg("rc-msg", "فشل — " + ((e && e.code) || "خطأ")); });
   };
   /* ---------- خانة سبب الحجب ---------- */
