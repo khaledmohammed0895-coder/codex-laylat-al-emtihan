@@ -253,6 +253,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       <div id="g-wait-msg" class="gate-msg"></div>
       <button id="g-wait-retry" class="gate-btn hidden" onclick="cxPhoneNext()">جرّب تاني</button>
       <button class="gate-btn ghost" style="margin-top:10px" onclick="cxNewRequest()">رقم تاني / ابعت طلب جديد</button>
+      <div class="gate-hint">مش فاكر الكود؟ كلّم صاحب التطبيق على <b id="g-support3"></b></div>
       <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
     </div>
 
@@ -589,9 +590,29 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   function paintWait(mode) {
     var el = $("g-wait-phone"); if (el) el.textContent = ST.phone || "";
     var t = document.querySelector("#g-wait .gate-h");
-    if (t) t.textContent = mode === "sending" ? "بنسجّل طلبك…" : "طلبك وصل لصاحب التطبيق";
-    var b = $("g-wait-retry"); if (b) b.classList.toggle("hidden", mode !== "failed");
+    if (t) t.textContent = mode === "sending" ? "بنسجّل طلبك…"
+      : mode === "approval" ? "حسابك لسه مستني موافقة صاحب التطبيق على رقمك"
+      : "طلبك وصل لصاحب التطبيق";
+    var p = document.querySelector("#g-wait .gate-p");
+    if (p) p.textContent = mode === "approval"
+      ? "يرجى الانتظار هنا في هذه الصفحة الآن — أول ما صاحب التطبيق يوافق على رقمك هيفتح معاك."
+      : "يرجى الانتظار هنا في هذه الصفحة الآن لاستلام رمز التحقق الخاص بك";
+    var b = $("g-wait-retry"); if (b) b.classList.toggle("hidden", mode !== "failed" && mode !== "approval");
+    var g = $("gate"); if (g) g.classList.remove("hidden");
+    var top = $("top"); if (top) top.classList.add("hidden");
   }
+
+  /* حالة «الرقم مستني موافقة» — شاشة كاملة لوحدها، مفيش هيدر ولا فوتر ولا اختيار صف */
+  window.cxShowApproval = function () {
+    entered = false;
+    try { stopWatch(); } catch (e) {}
+    var ch = $("chooser"); if (ch) ch.classList.add("hidden");
+    ["view-home", "view-sheet", "view-notifs", "view-settings"].forEach(function (id) {
+      var el = $(id); if (el) el.classList.add("hidden");
+    });
+    paintWait("approval");
+    screen("wait");
+  };
 
   /* ---------- ٣) متابعة الكود ---------- */
   var watchUnsub = [];
@@ -679,6 +700,8 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   var entered = false;
   function enter(fresh) {
     if (entered) return;
+    /* مفيش دخول للتطبيق قبل التحقق: كود صح أو رقم مالك بس */
+    if (!ST.verified) return;
     entered = true;
     $("gate").classList.add("hidden");
     var top = $("top"); if (top) top.classList.remove("hidden");
@@ -690,9 +713,10 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   }
 
   window.cxGateBoot = function () {
-    var sp = $("g-support"), s2 = $("g-support2");
+    var sp = $("g-support"), s2 = $("g-support2"), s3 = $("g-support3");
     if (sp) sp.textContent = A.CONFIG.support;
     if (s2) s2.textContent = A.CONFIG.support;
+    if (s3) s3.textContent = A.CONFIG.support;
     if (A.isOwner(ST.phone)) { ST.verified = true; save(); enter(false); return; }
     if (ST.verified && A.codeOk(ST.code)) { enter(false); return; }
     if (ST.status === "pending" && ST.phone) { paintWait("arrived"); screen("wait"); A.initFirebase().then(watch); return; }
@@ -785,9 +809,12 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         fin();
       }).catch(function (e) {
         var c = String((e && e.code) || "");
-        LOADERR = c.indexOf("permission-denied") !== -1
-          ? "حسابك لسه مستني موافقة صاحب التطبيق على رقمك."
-          : "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
+        if (c.indexOf("permission-denied") !== -1) {
+          LOADERR = "حسابك لسه مستني موافقة صاحب التطبيق على رقمك.";
+          if (window.cxShowApproval) window.cxShowApproval();
+        } else {
+          LOADERR = "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
+        }
         fin();
       });
     }).catch(function () { LOADERR = "حصل خطأ وأنا بجهّز التطبيق — جرّب تاني."; fin(); });
