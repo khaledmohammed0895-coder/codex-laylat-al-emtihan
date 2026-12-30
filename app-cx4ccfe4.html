@@ -52,6 +52,19 @@ button{font-family:inherit}
 .gate-lab{display:block;text-align:right;font-size:13.5px;font-weight:700;color:#374151;margin:0 2px 6px}
 .gate-lab.big{display:block;text-align:right;font-size:16px;font-weight:800;color:#16324f;margin:20px 2px 8px}
 .tel-ctx{margin:0 0 18px;font-size:13px}
+.wel{margin:12px 0 8px;text-align:right}
+.wel-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.wel-lab{font-size:13px;font-weight:800;color:#374151;white-space:nowrap}
+.wel-sel{flex:1;height:44px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;color:var(--ink);padding:0 10px;font-family:inherit;font-size:13.5px}
+.wel-stats{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.wel-stat{background:#eef5fd;border:1.5px solid #cfe3f8;border-radius:12px;padding:7px 11px;font-size:11.5px;color:#1c4f86;font-weight:700;text-align:center}
+.wel-stat b{display:block;font-size:17px;color:#2563eb;line-height:1.3}
+.wel-vid{border:1.5px solid var(--line);border-radius:16px;padding:10px;background:#fff}
+.wel-vid-t{font-size:12.5px;font-weight:800;color:#16324f;margin-bottom:8px}
+.wel-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0f172a}
+.wel-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.wel-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(15,23,42,.22);color:#fff;font-size:30px;cursor:pointer}
+.wel-frame iframe{width:100%;height:100%;border:0;display:block}
 .gate-field{position:relative;margin-bottom:12px}
 .gate-field .ic{position:absolute;top:50%;transform:translateY(-50%);right:14px;color:#2b7fd4;display:flex}
 .gate-in{width:100%;height:52px;border-radius:var(--radius-s);border:1.5px solid var(--line2);background:#fff;color:var(--ink);
@@ -260,6 +273,17 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       <div class="gate-pill">CODE.X</div>
       <h1 class="gate-h">مراجعة ليلة الامتحان</h1>
       <p class="gate-p">ادخل بحساب جوجل، وبعدها رقم موبايلك مرة واحدة — وخلاص.</p>
+      <div class="wel">
+        <div class="wel-row">
+          <span class="wel-lab">صفك</span>
+          <select id="g-wel-grade" class="wel-sel" aria-label="اختار صفك"></select>
+        </div>
+        <div id="g-wel-stats" class="wel-stats"></div>
+        <div class="wel-vid">
+          <div class="wel-vid-t">فيديو مجاني — اتفرج قبل ما تسجل</div>
+          <div id="g-wel-frame" class="wel-frame"></div>
+        </div>
+      </div>
       <button id="g-google" class="gate-g" onclick="cxGoogle()">
         <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.2h12.6c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.5-10.1 6.5-17.3z"/><path fill="#FBBC05" d="M10.4 28.2c-.5-1.5-.8-3.1-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.1 0 19.9 0 23.5s1 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 47c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2 1.4-4.7 2.4-7.7 2.4-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.1C6.5 42.1 14.6 47 24 47z"/></svg>
         <span>الدخول بحساب جوجل</span>
@@ -853,6 +877,69 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       tmsg("مش قادر أحفظ رقمك" + (c ? " (" + c + ")" : "") + " — جرّب تاني.");
     });
   };
+  /* ---------- واجهة الترحيب قبل التسجيل: أرقام الصف + فيديو مجاني ----------
+     الفيديو مضمّن بهويّة ثابتة (مش بيتقرا من Firestore) — الأرقام بس هي اللي بتتقرا،
+     وبقراءة مجهولة مسموح بيها للزوار. */
+  var WEL_YT = { prep1: "-wWz2vPAhLg", prep2: "zMGN6acUm44", prep3: "7ItrdaJObgA", sec1: "pkWV4h1LCe0", sec2: "oSx5U1_TZbs" };
+  var WEL = { grade: "", cache: {} };
+  function welPaintVideo() {
+    var host = $("g-wel-frame");
+    if (!host) return;
+    var id = WEL_YT[WEL.grade] || WEL_YT.prep1;
+    host.innerHTML = '<img src="https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg" alt="" loading="lazy">' +
+      '<button class="wel-play" type="button" aria-label="تشغيل الفيديو المجاني">▶</button>';
+    var b = host.querySelector(".wel-play");
+    if (b) b.addEventListener("click", function () {
+      host.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) +
+        '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="فيديو مجاني"></iframe>';
+    });
+  }
+  function welPaintStats() {
+    var host = $("g-wel-stats");
+    if (!host) return;
+    var g = WEL.grade;
+    if (!g) { host.innerHTML = ""; return; }
+    if (WEL.cache[g]) { host.innerHTML = WEL.cache[g]; return; }
+    host.innerHTML = '<span class="wel-stat">بنجهّز الأرقام…</span>';
+    A.initFirebase().then(function (ok) {
+      if (!ok) throw new Error("sdk");
+      if (A.FB.user && !A.FB.user.isAnonymous) return A.FB.user;
+      return A.anon();
+    }).then(function () {
+      return A.readContent(g);
+    }).then(function (c) {
+      var vids = (c && c.videos) ? c.videos.length : 0;
+      var sheets = (c && c.sheets) ? c.sheets : {};
+      var qs = 0;
+      Object.keys(sheets).forEach(function (k) {
+        ((sheets[k] || {}).blocks || []).forEach(function (b) { if (b && b.kind === "qa" && b.items) qs += b.items.length; });
+      });
+      (c && c.videos || []).forEach(function (v) { if (v.questions) qs += v.questions.length; });
+      var html = '<span class="wel-stat"><b>' + A.ar(vids) + "</b>فيديو</span>" +
+        '<span class="wel-stat"><b>' + A.ar(Object.keys(sheets).length) + "</b>ورقة مراجعة</span>" +
+        '<span class="wel-stat"><b>' + A.ar(qs) + "</b>سؤال</span>";
+      WEL.cache[g] = html;
+      if (WEL.grade === g) host.innerHTML = html;
+    }).catch(function () { if (WEL.grade === g) host.innerHTML = ""; });
+  }
+  function welFill() {
+    var sel = $("g-wel-grade");
+    if (!sel) return;
+    var cur = ST.grade || "";
+    sel.innerHTML = (A.CONFIG.grades || []).map(function (g) {
+      return '<option value="' + g.id + '"' + (g.id === cur ? " selected" : "") + ">" + g.name + "</option>";
+    }).join("");
+    if (!cur) sel.selectedIndex = 0;
+    WEL.grade = sel.value || "";
+    sel.addEventListener("change", function () {
+      WEL.grade = sel.value || "";
+      welPaintVideo();
+      welPaintStats();
+    });
+    welPaintVideo();
+    welPaintStats();
+  }
+  window.cxWelBoot = function () { try { welFill(); } catch (e) {} };
   window.cxSwitchGoogle = function () {
     try { if (A.FB.auth) A.FB.auth.signOut(); } catch (e) {}
     A.FB.user = null;
@@ -906,6 +993,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     }).catch(function () { screen("start"); });
   }
   window.cxGateBoot = function () {
+    try { welFill(); } catch (e) {}
     var s0 = $("g-support0");
     if (s0) s0.textContent = A.CONFIG.support;
     if (LEGACY) {
@@ -1179,6 +1267,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     PRES.on = true;
     PRES.sig = ACT.doing + "|" + ACT.sheetTitle;
     presWrite(true);
+    sessStart();
     presTimer();
   };
   document.addEventListener("visibilitychange", function () {
@@ -1187,9 +1276,45 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     else {
       if (PRES.timer) { clearInterval(PRES.timer); PRES.timer = null; }
       presAway();
+      sessEnd();
     }
   });
-  window.addEventListener("pagehide", function () { presAway(); });
+  window.addEventListener("pagehide", function () { presAway(); sessEnd(); });
+  /* ---------- سجل الجلسة: كتابة واحدة عند الدخول + تحديث عند الخروج ---------- */
+  var SESS = { id: "", start: 0, last: "home" };
+  function sessStart() {
+    if (SESS.id || !A.FB.db || !A.FB.user) return;
+    try {
+      A.FB.db.collection("sessions").add({
+        uid: A.FB.user.uid, grade: String(G.grade || ""),
+        start: Date.now(), lastScreen: "home", seconds: 0
+      }).then(function (ref) { SESS.id = ref.id; SESS.start = Date.now(); }).catch(function () {});
+    } catch (e) {}
+  }
+  function sessScreen(name) { if (name) SESS.last = String(name); }
+  function sessEnd() {
+    if (!SESS.id || !A.FB.db) return;
+    var secs = Math.round((Date.now() - SESS.start) / 1000);
+    var id = SESS.id;
+    SESS.id = "";
+    try {
+      A.FB.db.collection("sessions").doc(id).set({ end: Date.now(), seconds: secs, lastScreen: SESS.last }, { merge: true }).catch(function () {});
+    } catch (e) {}
+  }
+  /* ---------- آخر حاجة الطالب كان بيشوفها ---------- */
+  function lastSave(kind, val) {
+    try { localStorage.setItem("cx3_last", JSON.stringify({ grade: G.grade, kind: kind, v: val, at: Date.now() })); } catch (e) {}
+  }
+  function resumeOrOpen() {
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem("cx3_last") || "null"); } catch (e) {}
+    if (last && String(last.grade || "") === String(G.grade || "")) {
+      if (last.kind === "video" && CONTENT && (CONTENT.videos || [])[last.v]) { window.cxOpenVideo(last.v); return true; }
+      if (last.kind === "sheet" && CONTENT && (CONTENT.sheets || {})[last.v]) { window.cxOpenSheet(last.v); return true; }
+    }
+    if (CONTENT && (CONTENT.videos || []).length) { window.cxOpenVideo(0); return true; }
+    return false;
+  }
   /* من الإشعارات: افتح الرئيسية وروّح على كارت ملفات الصف */
   window.cxOpenFiles = function () {
     if (VIEW !== "home") cxGo("home");
@@ -1252,6 +1377,10 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     });
   };
   function homeHTML() {
+    if (!G.grade) {
+      return '<div class="card"><div class="empty">اختار صفك الأول عشان تشوف فيديوهات وورق صفك.' +
+        '<div class="bar" style="justify-content:center;margin-top:12px"><button class="btn pri" onclick="cxOpenChooser()">اختار صفك</button></div></div></div>';
+    }
     var c = CONTENT;
     if (!c) {
       if (LOADERR) {
@@ -1360,6 +1489,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (!v) return;
     var yt = String(v.yt || v.id || "");
     presSet("video", "بيتفرج على فيديو: " + String(v.title || ""), "");
+    lastSave("video", i);
     var h = '<div class="sheet">';
     h += '<div class="sheet-k">فيديو مراجعة</div><h2>' + esc(v.title || "") + "</h2>";
     if (v.channel) h += '<div class="meta">' + esc(v.channel) + "</div>";
@@ -1423,6 +1553,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     }
     var s = withAnswers(id, sh);
     presSet("sheet", "بيقرا ورقة: " + String(s.title || id), String(s.title || id));
+    lastSave("sheet", id);
     var h = '<div class="sheet">';
     h += '<div class="sheet-k">' + esc(s.kicker || "ورقة مراجعة") + "</div>";
     h += "<h2>" + esc(s.title || id) + "</h2>";
@@ -1523,6 +1654,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       presSet(SUBJ ? "subject" : "home", SUBJ ? ("بيتصفح مادة: " + sn) : "في الرئيسية", "");
     } else if (v === "notifs") presSet("notifs", "بيقرا الإشعارات", "");
     else if (v === "settings") presSet("settings", "في الإعدادات", "");
+    sessScreen(v);
     if (v === "notifs") renderNotifs();
     if (v === "settings") renderSettings();
     if (v === "home") {
@@ -1539,6 +1671,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   window.cxAllSubjects = function () { SUBJ = ""; cxGo("home"); };
 
   /* ---------- التشغيل ---------- */
+  var RESUMED = false;
   window.cxAppStart = function () {
     KILLED = false;
     paintGrade();
@@ -1551,7 +1684,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     }
     /* مفيش صف متحدد: شاشة الاختيار على طول، قبل أي اتصال */
     if (!G.grade) cxOpenChooser();
-    cxGo("home");
+    if (G.grade) cxGo("home");
     A.initFirebase().then(function (ok) {
       if (!ok) { if (!CONTENT) LOADERR = "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."; cxGo("home"); return; }
       /* المحتوى وملفات الصف بيبدأوا يتحمّلوا فورًا بالتوازي مع فحص الحساب —
@@ -1564,6 +1697,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
           if (KILLED) return;
           cxGo("home");
           if (window.cxHideSplash) window.cxHideSplash();
+          if (!RESUMED) { RESUMED = true; try { resumeOrOpen(); } catch (e) {} }
         });
       };
       startContent();
@@ -1584,6 +1718,12 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         if (String(PROFILE.phoneStatus || "") !== "approved") {
           notApproved("الموافقة على رقمك مش موجودة — سجّل دخول بحساب جوجل واكتب رقمك تاني، أو كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
           return;
+        }
+        /* الصف إجباري: لو مش متسجل على الجهاز بس متسجل على السيرفر بناخده */
+        if (!G.grade && PROFILE.grade) {
+          G.grade = String(PROFILE.grade);
+          try { if (window.CXGATE && window.CXGATE.save) window.CXGATE.save(); } catch (e) {}
+          try { paintGrade(); } catch (e) {}
         }
         if (!G.grade) { cxOpenChooser(); cxGo("home"); return; }
         paintGrade();
