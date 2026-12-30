@@ -337,7 +337,8 @@ tr:last-child td{border-bottom:0}
       { id: "sec2",  name: "تانية ثانوي أدبي" }
     ]
   };
-  var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  /* SDK محلي من /sdk/ — من غير أي رحلة لجوجل وقت الفتح */
+  var SDK = (function () { try { return new URL("../sdk/", location.href).href; } catch (e) { return "../sdk/"; } })();
   var FB = { ready: false, auth: null, db: null, user: null, admin: null };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) {
@@ -402,9 +403,11 @@ tr:last-child td{border-bottom:0}
   var REMEMBER = "cx_admin_user";
   function mail(u) { return String(u || "").trim().toLowerCase() + "@" + CONFIG.domain; }
   window.cxLogin = function () {
-    var u = String(($("lg-user") || {}).value || "").trim().toLowerCase();
+    var raw = String(($("lg-user") || {}).value || "").trim().toLowerCase();
+    /* بيقبل khaled أو khaled@admin.codex.app — الاتنين بيوصلوا لنفس الحساب */
+    var u = raw.indexOf("@") > 0 ? raw.slice(0, raw.indexOf("@")) : raw;
     var p = String(($("lg-pass") || {}).value || "");
-    if (!u || !/^[a-z0-9._-]{3,}$/.test(u)) { msg("lg-msg", "اكتب اسم المستخدم (حروف إنجليزية صغيرة أو أرقام)."); return; }
+    if (!u || !/^[a-z0-9._-]{3,}$/.test(u)) { msg("lg-msg", "اكتب اسم المستخدم (حروف إنجليزية صغيرة أو أرقام) أو بريدك الكامل."); return; }
     if (!p) { msg("lg-msg", "اكتب كلمة المرور."); return; }
     var b = $("lg-btn"); if (b) { b.disabled = true; b.textContent = "بيدخل…"; }
     msg("lg-msg", "");
