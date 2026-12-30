@@ -456,8 +456,58 @@ tr:last-child td{border-bottom:0}
     if (me) me.textContent = (FB.user && FB.user.email) || "";
     fillGrades();
     cxTab("codes");
+    cxPresStart();
   }
-  window.cxSignOut = function () { try { FB.auth.signOut(); } catch (e) {} location.reload(); };
+  /* ---------------- الحضور: presence/{uid} زي باقي التطبيق ---------------- */
+  var PRES = { on: false, timer: null, ms: 60000 };
+  function presTS() { try { return firebase.firestore.FieldValue.serverTimestamp(); } catch (e) { return new Date(); } }
+  function presRef() { return FB.db.collection("presence").doc(FB.user.uid); }
+  function presWrite(force, extra) {
+    if (!PRES.on || !FB.db || !FB.user) return Promise.resolve();
+    if (document.visibilityState !== "visible" && !force) return Promise.resolve();
+    var a = FB.admin || {};
+    var d = {
+      uid: FB.user.uid, kind: "admin",
+      name: a.name || FB.user.email || "",
+      email: FB.user.email || "",
+      role: a.role || "",
+      state: "online",
+      lastSeen: presTS()
+    };
+    if (extra) { Object.keys(extra).forEach(function (k) { d[k] = extra[k]; }); }
+    try { return presRef().set(d, { merge: true }).catch(function () {}); }
+    catch (e) { return Promise.resolve(); }
+  }
+  function presTimer() {
+    if (PRES.timer) clearInterval(PRES.timer);
+    PRES.timer = setInterval(function () { presWrite(false); }, PRES.ms);
+  }
+  function cxPresStart() {
+    if (PRES.on || !FB.db || !FB.user) return;
+    PRES.on = true;
+    presWrite(true, { loginAt: presTS() });
+    presTimer();
+  }
+  function cxPresStop() {
+    if (!PRES.on) return Promise.resolve();
+    PRES.on = false;
+    if (PRES.timer) { clearInterval(PRES.timer); PRES.timer = null; }
+    if (!FB.db || !FB.user) return Promise.resolve();
+    try {
+      return presRef().set({ state: "offline", lastSeen: presTS() }, { merge: true }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!PRES.on) return;
+    if (document.visibilityState === "visible") { presWrite(true); presTimer(); }
+    else if (PRES.timer) { clearInterval(PRES.timer); PRES.timer = null; }
+  });
+
+  window.cxSignOut = function () {
+    var go = function () { try { FB.auth.signOut(); } catch (e) {} location.reload(); };
+    var p = cxPresStop();
+    if (p && p.then) p.then(go, go); else go();
+  };
 
   /* ---------------- التبويبات ---------------- */
   var TABS = ["codes", "students", "content", "notifs", "reports", "settings"];
