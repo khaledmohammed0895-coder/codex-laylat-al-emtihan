@@ -879,7 +879,7 @@ body.dark .cx-fg-btn:hover{background:#1b2b34;border-color:var(--cx-green);color
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           </div>
           <div class="pi-h" id="ph-wait-title">طلبك وصل لصاحب التطبيق</div>
-          <div class="pi-p" id="ph-wait-sub">هيوصلك رمز التحقق على واتساب خلال ١٠ دقائق.</div>
+          <div class="pi-p" id="ph-wait-sub">يرجى الانتظار هنا في هذه الصفحة الآن لاستلام رمز التحقق الخاص بك.</div>
           <div class="cx-wait-num"><b dir="ltr" id="ph-wait-phone"></b></div>
           <div id="ph-wait-msg" class="auth-msg"></div>
           <button type="button" id="ph-wait-retry" class="btn pri wide hidden" style="margin-top:14px" onclick="cxLoginRetry()">جرّب تاني</button>
@@ -5064,7 +5064,7 @@ var CX_FB = {
       : m === "sending" ? "بنبعت طلبك…"
       : m === "connecting" ? "بنسجّل رقمك…"
       : "الطلب ما وصلش";
-    if (p) p.textContent = m === "arrived" ? "هيوصلك رمز التحقق على واتساب خلال ١٠ دقائق."
+    if (p) p.textContent = m === "arrived" ? "يرجى الانتظار هنا في هذه الصفحة الآن لاستلام رمز التحقق الخاص بك."
       : m === "sending" ? "بنسجّل رقمك عند صاحب التطبيق — ثانية واحدة."
       : m === "connecting" ? "بنجهز الاتصال بالسيرفر — أول ما يجهز بنكمّل لوحدنا، متقفلش الصفحة."
       : "الطلب ما اتسجلش عند صاحب التطبيق، فالرقم ده مش هيوصله كود. دوس «جرّب تاني» أو ابعت طلب جديد.";
