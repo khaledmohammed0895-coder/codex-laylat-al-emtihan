@@ -645,7 +645,9 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         var u = (res && res.user) || A.FB.auth.currentUser;
         if (!u) throw { code: "no-user" };
         A.FB.user = u;
-        ST.uid = u.uid; ST.email = u.email || ""; ST.displayName = u.displayName || ""; ST.google = true; save();
+        ST.uid = u.uid; ST.email = u.email || ""; ST.displayName = u.displayName || ""; ST.google = true;
+        /* حساب جديد: مناخدش اسم/رقم/صف حد تاني كان على الجهاز */
+        ST.phone = ""; ST.name = ""; ST.grade = ""; ST.code = ""; ST.reqId = ""; ST.status = "idle"; save();
         gBusy = false; if (btn) btn.disabled = false;
         smsg("");
         return afterGoogle();
@@ -670,7 +672,8 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       var ph = A.digits(PROFILE_.phone || "");
       if (PROFILE_.blocked === true) { blockedOut(); return; }
       if (A.phoneOk(ph) && String(PROFILE_.phoneStatus || "") === "approved") {
-        ST.phone = ph; ST.name = PROFILE_.name || ST.name || ST.displayName || "";
+        ST.phone = ph; ST.name = PROFILE_.name || ST.displayName || "";
+        if (!ST.grade && A.gradeById(String(PROFILE_.grade || ""))) ST.grade = String(PROFILE_.grade);
         ST.verified = true; ST.status = "in"; save();
         enter(true); return;
       }
@@ -688,7 +691,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (!A.phoneOk(ph)) { tmsg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015."); try { $("g-tel-in").focus(); } catch (e) {} return; }
     var btn = $("g-tel-btn"); if (btn) btn.disabled = true;
     tmsg("بنحفظ رقمك…", true);
-    var nm = ST.displayName || ST.name || "";
+    var nm = ST.google ? (ST.displayName || "") : (ST.name || ST.displayName || "");
     A.initFirebase().then(function (ok) {
       if (!ok) throw { code: "sdk" };
       return A.anon();
@@ -696,7 +699,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       if (!A.FB.user) throw { code: "no-auth" };
       ST.uid = A.FB.user.uid;
       return A.userRef().set({
-        email: ST.email || "", displayName: nm, name: (ST.name || nm), phone: ph,
+        email: ST.email || "", displayName: nm, name: (ST.google ? nm : (ST.name || nm)), phone: ph,
         phoneStatus: "approved", lastLoginAt: new Date()
       }, { merge: true });
     }).then(function () {
