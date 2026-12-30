@@ -10,7 +10,7 @@ self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys()
       .then(function (keys) {
-        return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        return Promise.all(keys.map(function (k) { if (k.indexOf('cx-app-') === 0) return null; return caches.delete(k); }));
       })
       .then(function () { return self.clients.claim(); })
   );
