@@ -111,6 +111,15 @@ tr:last-child td{border-bottom:0}
   .pillbar button svg{width:21px;height:21px;stroke:currentColor}
   .pillbar button.on{background:linear-gradient(135deg,#2563eb,#2aa9ea);color:#fff;box-shadow:0 6px 14px rgba(37,99,235,.34)}
 }
+.rc-cards{display:none}
+@media(max-width:760px){
+  .rc-tbl{display:none}
+  .rc-cards{display:block}
+  .rc-card{border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:#fff}
+  .rc-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;font-size:13.5px;font-weight:800}
+  .rc-m{font-size:12.5px;color:#475569;margin-bottom:4px;overflow-wrap:anywhere}
+  .rc-f{font-size:11.5px;color:#7b8a99;margin:7px 0 9px}
+  .rc-card .btn{width:100%}
 }
 .foot{text-align:center;font-size:11.5px;color:#7b8a99;padding:10px 0 20px;line-height:1.9}
 .foot b{color:#2563eb}
@@ -562,7 +571,7 @@ tr:last-child td{border-bottom:0}
     }).catch(function (e) { msg("ph-msg", "مش قادر أقرا الطلبات — " + ((e && e.code) || "خطأ")); });
   };
   /* ---------------- اللي استلموا ---------------- */
-  var RC_ROWS = [], RC_PRES = {}, RC_WIRED = false;
+  var RC_ROWS = [], RC_PRES = {}, RC_USERS = {}, RC_WIRED = false;
   function rcStamp(ms) {
     if (!ms) return "—";
     try { return new Date(ms).toLocaleString("ar-EG-u-nu-latn", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); }
@@ -584,15 +593,43 @@ tr:last-child td{border-bottom:0}
       return (b.at || 0) - (a.at || 0);
     });
     if (!rows.length) { host.innerHTML = '<div class="empty">لسه مفيش حد اتوافق عليه.</div>'; return; }
-    var h = '<table><thead><tr><th>الاسم</th><th>الرقم</th><th>الكود</th><th>وقت الموافقة</th><th>الحالة</th></tr></thead><tbody>';
+    var h = '<table class="rc-tbl"><thead><tr><th>الاسم</th><th>الرقم</th><th>الإيميل</th><th>آخر دخول</th><th>الحالة</th><th></th></tr></thead><tbody>';
+    var cards = '<div class="rc-cards">';
     rows.forEach(function (r) {
+      var u = RC_USERS[r.uid] || {};
       var on = rcOnline(r.uid);
-      h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone) + "</td><td dir=\"ltr\">" + esc(r.code) +
-        "</td><td>" + esc(rcStamp(r.at)) + "</td><td>" +
-        (on ? '<span class="tag ok">أونلاين</span>' : '<span class="tag info">مش موجود</span>') + "</td></tr>";
+      var blocked = u.blocked === true;
+      var email = String(u.email || "").trim();
+      var last = rcLastSeen(r.uid);
+      var stateTag = blocked ? '<span class="tag bad">محجوب</span>'
+        : (on ? '<span class="tag ok">أونلاين</span>' : '<span class="tag info">مش موجود</span>');
+      var btn = '<button class="btn ' + (blocked ? "" : "danger") + '" onclick="cxBlockUser(\'' + esc(r.uid) + '\',' + (blocked ? "false" : "true") + ')">' +
+        (blocked ? "فك الحجب" : "حجب") + "</button>";
+      h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone) + "</td><td dir=\"ltr\">" + esc(email || "—") +
+        "</td><td>" + esc(last ? rcStamp(last) : "—") + "</td><td>" + stateTag + "</td><td><div class=\"row\">" + btn + "</div></td></tr>";
+      cards += '<div class="rc-card"><div class="rc-h"><span>' + esc(r.name || "—") + "</span>" + stateTag + "</div>" +
+        '<div class="rc-m" dir="ltr">' + esc(r.phone) + "</div>" +
+        '<div class="rc-m" dir="ltr">' + esc(email || "—") + "</div>" +
+        '<div class="rc-f">آخر دخول: ' + esc(last ? rcStamp(last) : "—") + "</div>" + btn + "</div>";
     });
-    host.innerHTML = h + "</tbody></table>";
+    host.innerHTML = h + "</tbody></table>" + cards + "</div>";
   }
+  function rcLastSeen(uid) {
+    var p = RC_PRES[uid], u = RC_USERS[uid] || {};
+    var a = p && p.lastSeen && p.lastSeen.toMillis ? p.lastSeen.toMillis() : 0;
+    var b = u.last && u.last.toMillis ? u.last.toMillis() : 0;
+    return Math.max(a, b);
+  }
+  window.cxBlockUser = function (uid, block) {
+    if (!uid || !FB.db) return;
+    msg("rc-msg", block ? "بيحجب…" : "بيفك الحجب…");
+    FB.db.collection("users").doc(uid).set({ blocked: !!block }, { merge: true }).then(function () {
+      RC_USERS[uid] = RC_USERS[uid] || {};
+      RC_USERS[uid].blocked = !!block;
+      msg("rc-msg", block ? "اتحجب ✓" : "اتفك الحجب ✓", true);
+      rcRender();
+    }).catch(function (e) { msg("rc-msg", "فشل — " + ((e && e.code) || "خطأ")); });
+  };
   window.cxLoadReceived = function () {
     if (!FB.db) { rcRender(); return; }
     msg("rc-msg", "بيقرا…");
@@ -620,6 +657,12 @@ tr:last-child td{border-bottom:0}
       RC_PRES = m;
       rcRender();
     }).catch(function () {});
+    FB.db.collection("users").limit(400).get().then(function (snap) {
+      var m = {};
+      snap.forEach(function (d) { m[d.id] = d.data() || {}; });
+      RC_USERS = m;
+      rcRender();
+    }).catch(function () {});
     rcWire();
   };
   /* تحديث حي: أي تغيير في الحضور أو في الطلبات بيعيد الرسم */
@@ -631,6 +674,14 @@ tr:last-child td{border-bottom:0}
         var m = {};
         snap.forEach(function (d) { m[d.id] = d.data() || {}; });
         RC_PRES = m;
+        if ($("s-received") && !$("s-received").classList.contains("hidden")) rcRender();
+      }, function () {});
+    } catch (e) {}
+    try {
+      FB.db.collection("users").limit(400).onSnapshot(function (snap) {
+        var m = {};
+        snap.forEach(function (d) { m[d.id] = d.data() || {}; });
+        RC_USERS = m;
         if ($("s-received") && !$("s-received").classList.contains("hidden")) rcRender();
       }, function () {});
     } catch (e) {}
