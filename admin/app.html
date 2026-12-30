@@ -353,6 +353,32 @@ tr:last-child td{border-bottom:0}
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  /* ---------- ربط أزرار البيانات: مفيش onclick مبني من قيمة ---------- */
+  document.addEventListener("click", function (ev) {
+    var el = ev.target;
+    while (el && el !== document && !(el.getAttribute && el.getAttribute("data-act"))) el = el.parentNode;
+    if (!el || el === document || !el.getAttribute) return;
+    var a = el.getAttribute("data-act") || "";
+    var uid = el.getAttribute("data-uid") || "";
+    var id = el.getAttribute("data-id") || "";
+    var phone = el.getAttribute("data-phone") || "";
+    var code = el.getAttribute("data-code") || "";
+    var block = el.getAttribute("data-block");
+    var status = el.getAttribute("data-status") || "";
+    if (a === "block") { ev.preventDefault(); return window.cxBlockUser(uid, block === "1"); }
+    if (a === "sendcode") { ev.preventDefault(); return window.cxSendCode(id); }
+    if (a === "wa") { ev.preventDefault(); return window.cxWaSend(phone, code); }
+    if (a === "reject") { ev.preventDefault(); return window.cxRejectPhone(uid, phone); }
+    if (a === "student") {
+      ev.preventDefault();
+      var patch = {};
+      if (status) patch.phoneStatus = status;
+      if (block !== null) patch.blocked = (block === "1");
+      return window.cxSetStudent(uid, patch);
+    }
+    if (a === "schedule") { ev.preventDefault(); return window.cxSchedule(id); }
+    if (a === "clearrelease") { ev.preventDefault(); return window.cxClearRelease(id); }
+  });
   function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
   function digits(v) { return String(v == null ? "" : v).replace(/\D/g, ""); }
   function stamp(v) {
@@ -603,7 +629,7 @@ tr:last-child td{border-bottom:0}
       var last = rcLastSeen(r.uid);
       var stateTag = blocked ? '<span class="tag bad">محجوب</span>'
         : (on ? '<span class="tag ok">أونلاين</span>' : '<span class="tag info">مش موجود</span>');
-      var btn = '<button class="btn ' + (blocked ? "" : "danger") + '" onclick="cxBlockUser(\'' + esc(r.uid) + '\',' + (blocked ? "false" : "true") + ')">' +
+      var btn = '<button class="btn ' + (blocked ? "" : "danger") + '" data-act="block" data-uid="' + esc(r.uid) + '" data-block="' + (blocked ? "0" : "1") + '">' +
         (blocked ? "فك الحجب" : "حجب") + "</button>";
       h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone) + "</td><td dir=\"ltr\">" + esc(email || "—") +
         "</td><td>" + esc(last ? rcStamp(last) : "—") + "</td><td>" + stateTag + "</td><td><div class=\"row\">" + btn + "</div></td></tr>";
@@ -720,9 +746,9 @@ tr:last-child td{border-bottom:0}
         (r.justSent ? '<span class="tag ok">تم ✓ · ' + esc(r.code) + "</span>"
           : r.code ? '<span class="tag ok">موافق · ' + esc(r.code) + "</span>" : '<span class="tag wait">مستني</span>') + "</td><td>" +
         '<div class="row">' +
-        '<button class="btn pri" onclick="cxSendCode(\'' + esc(r.id) + '\')">' + (r.code ? "كود جديد" : "إرسال الكود") + "</button>" +
-        (r.code ? '<button class="btn" onclick="cxWaSend(\'' + esc(r.phone) + '\',\'' + esc(r.code) + '\')">واتساب</button>' : "") +
-        '<button class="btn danger" onclick="cxRejectPhone(\'' + esc(r.uid) + '\',\'' + esc(r.phone) + '\')">رفض</button>' +
+        '<button class="btn pri" data-act="sendcode" data-id="' + esc(r.id) + '">' + (r.code ? "كود جديد" : "إرسال الكود") + "</button>" +
+        (r.code ? '<button class="btn" data-act="wa" data-phone="' + esc(r.phone) + '" data-code="' + esc(r.code) + '">واتساب</button>' : "") +
+        '<button class="btn danger" data-act="reject" data-uid="' + esc(r.uid) + '" data-phone="' + esc(r.phone) + '">رفض</button>' +
         "</div></td></tr>";
     });
     host.innerHTML = h + "</tbody></table>";
@@ -846,9 +872,9 @@ tr:last-child td{border-bottom:0}
         : r.status === "rejected" ? '<span class="tag bad">مرفوض</span>' : '<span class="tag wait">مستني</span>';
       h += "<tr><td>" + esc(r.name || "—") + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td>" + esc(r.grade || "—") + "</td><td>" + tag +
         "</td><td>" + esc(r.last ? stamp(r.last) : "—") + "</td><td><div class=\"row\">" +
-        '<button class="btn" onclick="cxSetStudent(\'' + esc(r.uid) + '\',{phoneStatus:\'approved\'})">موافقة</button>' +
-        '<button class="btn" onclick="cxSetStudent(\'' + esc(r.uid) + '\',{phoneStatus:\'rejected\'})">رفض</button>' +
-        '<button class="btn danger" onclick="cxSetStudent(\'' + esc(r.uid) + '\',{blocked:' + (r.blocked ? "false" : "true") + '})">' + (r.blocked ? "فك الحجب" : "حجب") + "</button>" +
+        '<button class="btn" data-act="student" data-uid="' + esc(r.uid) + '" data-status="approved">موافقة</button>' +
+        '<button class="btn" data-act="student" data-uid="' + esc(r.uid) + '" data-status="rejected">رفض</button>' +
+        '<button class="btn danger" data-act="student" data-uid="' + esc(r.uid) + '" data-block="' + (r.blocked ? "0" : "1") + '">' + (r.blocked ? "فك الحجب" : "حجب") + "</button>" +
         "</div></td></tr>";
     });
     host.innerHTML = h + "</tbody></table>";
@@ -884,8 +910,8 @@ tr:last-child td{border-bottom:0}
         h += "<tr><td>" + esc(s.title || id) + "</td><td>" + esc(s.subject || "—") + "</td><td>" +
           (locked ? '<span class="tag wait">مقفولة · ' + esc(stamp(rel)) + "</span>" : '<span class="tag ok">مفتوحة</span>') +
           "</td><td><div class=\"row\">" +
-          '<button class="btn" onclick="cxSchedule(\'' + esc(id) + '\')">جدولة</button>' +
-          (locked ? '<button class="btn danger" onclick="cxClearRelease(\'' + esc(id) + '\')">فتح فورًا</button>' : "") +
+          '<button class="btn" data-act="schedule" data-id="' + esc(id) + '">جدولة</button>' +
+          (locked ? '<button class="btn danger" data-act="clearrelease" data-id="' + esc(id) + '">فتح فورًا</button>' : "") +
           "</div></td></tr>";
       });
       host.innerHTML = h + "</tbody></table>";
