@@ -879,7 +879,7 @@ body.dark .cx-fg-btn:hover{background:#1b2b34;border-color:var(--cx-green);color
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           </div>
           <div class="pi-h" id="ph-wait-title">طلبك وصل لصاحب التطبيق</div>
-          <div class="pi-p" id="ph-wait-sub">سيتم إرسال الرمز الخاص بك على رقم هاتفك قريبًا — خلال ١٠ إلى ٢٠ دقيقة.</div>
+          <div class="pi-p" id="ph-wait-sub">يرجى الانتظار هنا لبضع دقائق لإرسال كود التحقق الخاص بك على واتساب.</div>
           <div class="cx-wait-num"><b dir="ltr" id="ph-wait-phone"></b></div>
           <div id="ph-wait-msg" class="auth-msg"></div>
           <button type="button" id="ph-wait-retry" class="btn pri wide hidden" style="margin-top:14px" onclick="cxLoginRetry()">جرّب تاني</button>
@@ -893,12 +893,8 @@ body.dark .cx-fg-btn:hover{background:#1b2b34;border-color:var(--cx-green);color
           <div class="pi-ic good">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           </div>
-          <div class="pi-h" id="ph-code-title">الكود بتاعك وصل</div>
-          <div class="pi-p" id="ph-code-sub">ده كودك — انسخه واحفظه، وهتحتاجه كل مرة تدخل.</div>
-          <div class="cx-code-row">
-            <div class="pi-code" id="ph-code-show" dir="ltr"></div>
-            <button type="button" class="btn" id="ph-copy" onclick="cxCopyCode()">كوبي</button>
-          </div>
+          <div class="pi-h" id="ph-code-title">اكتب كود التحقق</div>
+          <div class="pi-p" id="ph-code-sub">اكتب كود التحقق اللي وصلك على واتساب.</div>
           <input id="ph-code" class="in pi-code-in" type="text" inputmode="numeric" maxlength="6" placeholder="اكتب الكود هنا" dir="ltr" autocomplete="one-time-code" aria-label="الكود" onkeydown="if(event.key==='Enter'){cxLoginSubmitCode();}">
           <button type="button" class="btn pri wide cx-btn-lg" onclick="cxLoginSubmitCode()">متابعة</button>
           <div id="ph-code-msg" class="auth-msg"></div>
@@ -5064,7 +5060,7 @@ var CX_FB = {
       : m === "sending" ? "بنبعت طلبك…"
       : m === "connecting" ? "بنسجّل رقمك…"
       : "الطلب ما وصلش";
-    if (p) p.textContent = m === "arrived" ? "سيتم إرسال الرمز الخاص بك على رقم هاتفك قريبًا — خلال ١٠ إلى ٢٠ دقيقة."
+    if (p) p.textContent = m === "arrived" ? "يرجى الانتظار هنا لبضع دقائق لإرسال كود التحقق الخاص بك على واتساب."
       : m === "sending" ? "بنسجّل رقمك عند صاحب التطبيق — ثانية واحدة."
       : m === "connecting" ? "بنجهز الاتصال بالسيرفر — أول ما يجهز بنكمّل لوحدنا، متقفلش الصفحة."
       : "الطلب ما اتسجلش عند صاحب التطبيق، فالرقم ده مش هيوصله كود. دوس «جرّب تاني» أو ابعت طلب جديد.";
@@ -5148,14 +5144,13 @@ var CX_FB = {
   /* ---------- ٥) شاشة الكود ---------- */
   function openCode(fresh) {
     screen("code");
+    /* الكود عمره ما بيتعرض للطالب — بنتحقق منه بس */
     var sh = $("ph-code-show"), cp = $("ph-copy");
-    if (sh) { sh.textContent = fresh ? PG.code : ""; sh.classList.toggle("hidden", !fresh); }
-    if (cp) { cp.classList.toggle("hidden", !fresh); cp.textContent = "كوبي"; }
+    if (sh) { sh.textContent = ""; sh.classList.add("hidden"); }
+    if (cp) { cp.classList.add("hidden"); }
     var t = $("ph-code-title"), p = $("ph-code-sub");
-    if (t) t.textContent = fresh ? "الكود بتاعك وصل" : "ادخل بالكود بتاعك";
-    if (p) p.textContent = fresh
-      ? "ده كودك — انسخه واحفظه، وهتحتاجه كل مرة تدخل."
-      : "اكتب الكود اللي وصلك على رقمك.";
+    if (t) t.textContent = "اكتب كود التحقق";
+    if (p) p.textContent = "اكتب كود التحقق اللي وصلك على واتساب.";
     var inp = $("ph-code");
     if (inp) { inp.value = ""; setTimeout(function () { try { inp.focus(); } catch (e) {} }, 160); }
     cmsg("", "");
@@ -5197,7 +5192,7 @@ var CX_FB = {
     var raw = String((inp || {}).value || "").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
     var v = raw.replace(/[^0-9]/g, "");
     var exp = String(PG.code || "");
-    if (!codeOk(exp)) { cmsg("الكود لسه مش متسجل — استنى شوية وجرّب تاني.", "err"); return; }
+    if (!codeOk(exp)) { cmsg("لسه مفيش كود — هيوصلك على واتساب خلال بضع دقائق.", "err"); return; }
     if (v.length !== 6) { cmsg("اكتب الكود كامل — ٦ أرقام.", "err"); return; }
     if (v !== exp) {
       cmsg("الكود غلط. راجع الكود وجرّب تاني.", "err");

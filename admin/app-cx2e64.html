@@ -5,7 +5,7 @@
 <script>
 /* معرف البناء + فحص تحديث ذاتي: يشتغل مرة واحدة عند فتح الصفحة، وما بيعملش أي حاجة لو فشل */
 (function(){
-  var BUILD="2026-12-30-3000";
+  var BUILD="2026-12-30-3200";
   window.CX_BUILD=BUILD;
   var KEY_T="cx_ver_targets", KEY_B="cx_ver_tried";
   function readSet(k){
@@ -761,7 +761,7 @@ select option{background:#fff;color:var(--ink)}
   </div>
 <div class="card">
         <h2>طلبات دخول بالموبايل</h2>
-        <p class="small">الطالب بيكتب رقمه وبيستنى موافقتك. الرقم مش متأكد منه — إنت اللي بتقرر. دوس <b>«إرسال الكود»</b> وهو اللي بيوافق على الرقم ويولّد كود ٦ أرقام ثابت للطالب، والتطبيق بيعرضه له ويكتبه ويدخل. الموافقة لوحدها بتخليه يدخل من الموبايل، والرفض بيمنعه من الرقم ده لحد ما تشيل الرفض.</p>
+        <p class="small">الطالب بيكتب رقمه وبيستنى موافقتك. الرقم مش متأكد منه — إنت اللي بتقرر. دوس <b>«إرسال الكود»</b> وهو اللي بيوافق على الرقم ويولّد كود ٦ أرقام ثابت للطالب، والتطبيق بيعرضه له ويكتبه ويدخل. الموافقة لوحدها بتخليه يدخل من الموبايل، والرفض بيمنعه من الرقم ده لحد ما تشيل الرفض. وزرار <b>«ابعت على واتساب»</b> بيفتح واتساب بتاعك برسالة جاهزة فيها الكود — الإرسال بيحصل من واتسابك إنت بضغطة، مفيش إرسال أوتوماتيك من السيرفر.</p>
         <div class="bar">
           <select id="ph-filter" style="max-width:180px" onchange="cxRenderPhones()">
             <option value="pending">المستنية</option>
@@ -4523,6 +4523,11 @@ function cxRenderPhones(){
       cb.style.letterSpacing="3px"; cb.style.fontSize="16px"; cb.textContent=r.code;
       cd.appendChild(cb);
       c.appendChild(cd);
+      var wv=document.createElement("div"); wv.className="req-meta";
+      wv.style.whiteSpace="pre-line"; wv.style.background="#f4faf7"; wv.style.border="1px solid #d8ece2";
+      wv.style.borderRadius="10px"; wv.style.padding="8px 10px"; wv.style.marginTop="6px";
+      wv.textContent="رسالة واتساب اللي هتتبعت:\n"+cxWaText(r.code);
+      c.appendChild(wv);
     }
 
     if(r.status!=="pending" && r.by){
@@ -4536,6 +4541,11 @@ function cxRenderPhones(){
       var send=document.createElement("button"); send.className="btn pri"; send.textContent="إرسال الكود";
       send.onclick=function(){ cxPhSendCode(r.uid, r.phone, r.reqId); };
       bar.appendChild(send);
+      var wa=document.createElement("button"); wa.className="btn"; wa.textContent="ابعت على واتساب";
+      wa.disabled=!r.code;
+      if(!r.code) wa.title="لازم تبعت الكود الأول";
+      wa.onclick=function(){ if(!r.code) return; cxWaSend(r.phone, r.code); };
+      bar.appendChild(wa);
       if(r.src==="log"){
         var drop=document.createElement("button"); drop.className="btn danger"; drop.textContent="شيل الطلب";
         drop.onclick=function(){ cxPhDropRequest(r.reqId, r.phone); };
@@ -4554,6 +4564,11 @@ function cxRenderPhones(){
         var rs=document.createElement("button"); rs.className="btn pri"; rs.textContent=(r.code?"إرسال الكود تاني":"إرسال الكود");
         rs.onclick=function(){ cxPhSendCode(r.uid, r.phone); };
         bar.appendChild(rs);
+        var wa2=document.createElement("button"); wa2.className="btn"; wa2.textContent="ابعت على واتساب";
+        wa2.disabled=!r.code;
+        if(!r.code) wa2.title="لازم تبعت الكود الأول";
+        wa2.onclick=function(){ if(!r.code) return; cxWaSend(r.phone, r.code); };
+        bar.appendChild(wa2);
       }
       var cl=document.createElement("button"); cl.className="btn";
       cl.textContent=(r.status==="rejected")?"شيل الرفض":"إلغاء الموافقة";
@@ -4564,6 +4579,33 @@ function cxRenderPhones(){
     host.appendChild(c);
   });
 }
+/* واتساب: لينك جاهز بالكود — الإرسال بيحصل من واتساب المالك بضغطة، مفيش إرسال أوتوماتيك من السيرفر */
+function cxWaDigits(ph){
+  var d=String(ph||"").replace(/\D/g,"");
+  if(d.indexOf("00")===0) d=d.slice(2);
+  if(d.charAt(0)==="0" && d.length===11) d="20"+d.slice(1);
+  return d;
+}
+function cxWaText(code){
+  return "هذا هو رمز التحقق الخاص بك من تطبيق مراجعة ليلة الامتحان، رجاء أخذ الرقم ووضعه في مراجعة ليلة الامتحان وسيتم فتح التطبيق فورًا\n"+String(code||"");
+}
+function cxWaLink(phone,code){
+  var d=cxWaDigits(phone);
+  if(!/^[0-9]{8,15}$/.test(d)) return "";
+  return "https://wa.me/"+d+"?text="+encodeURIComponent(cxWaText(code)).replace(/%20/g,"+");
+}
+function cxWaSend(phone,code){
+  var m=document.getElementById("ph-msg");
+  if(!/^[0-9]{6}$/.test(String(code||""))){
+    if(m){ m.textContent="مفيش كود لسه — دوس «إرسال الكود» الأول."; m.className="msg err"; }
+    return;
+  }
+  var u=cxWaLink(phone,code);
+  if(!u){ if(m){ m.textContent="رقم الطالب مش صالح للواتساب."; m.className="msg err"; } return; }
+  try{ window.open(u,"_blank","noopener"); }catch(e){ try{ location.href=u; }catch(e2){} }
+  if(m){ m.textContent="فتحنا واتساب بالكود — ابعت الرسالة من هناك بضغطة."; m.className="msg ok"; }
+}
+
 /* «ابعت الكود»: بيوافق على الرقم + بيولّد كود ٦ أرقام مرة واحدة + بيخزنه للطالب */
 function cxPhSendCode(uid,phone,reqId){
   var m=document.getElementById("ph-msg");
