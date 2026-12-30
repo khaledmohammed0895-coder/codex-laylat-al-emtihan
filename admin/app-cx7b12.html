@@ -401,15 +401,17 @@ tr:last-child td{border-bottom:0}
   function onAuth(u) {
     FB.user = u || null;
     if (!u) { showLogin(); return; }
+    /* أي جلسة مش أدمن (زي جلسة مجهولة من التطبيق على نفس الدومين) بتتقفل فورًا */
     FB.db.collection("admins").doc(u.uid).get().then(function (d) {
-      if (!d.exists) {
-        msg("lg-msg", "الحساب ده مش أدمن على اللوحة.");
-        FB.auth.signOut();
-        return;
-      }
+      if (!d.exists) { notAdmin(); return; }
       FB.admin = d.data() || {};
       startApp();
-    }).catch(function () { startApp(); });
+    }).catch(function () { notAdmin(); });
+  }
+  function notAdmin() {
+    msg("lg-msg", "الجلسة الحالية مش حساب أدمن — ادخل باسم المستخدم وكلمة المرور.");
+    try { FB.auth.signOut(); } catch (e) {}
+    showLogin();
   }
   function showLogin() {
     var b = $("lg-btn"); if (b) { b.disabled = false; b.textContent = "دخول 🔓"; }
