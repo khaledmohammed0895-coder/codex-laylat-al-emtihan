@@ -63,6 +63,12 @@ button{font-family:inherit}
 .gate-btn.ghost{background:#eef5fd;color:#2563eb;box-shadow:none;border:1.5px solid var(--line2)}
 .gate-msg{min-height:20px;font-size:12.5px;color:#c0392b;margin-top:8px}
 .gate-msg.ok{color:#1c7c54}
+.gate-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;border-radius:999px;background:#fff;
+  border:1.5px solid #dadce0;color:#3c4043;font-size:15.5px;font-weight:800;cursor:pointer;font-family:inherit;
+  box-shadow:0 6px 16px rgba(23,73,133,.10);margin-top:4px}
+.gate-g:disabled{opacity:.55;cursor:default}
+.gate-link{display:inline-block;background:none;border:0;color:#2563eb;font-size:13px;font-weight:700;cursor:pointer;
+  font-family:inherit;text-decoration:underline;text-underline-offset:3px;margin-top:12px;padding:6px}
 .gate-ico{width:64px;height:64px;border-radius:20px;background:#eaf4fd;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 .gate-num{display:inline-block;background:#eef5fd;color:#1c4f86;font-weight:800;font-size:18px;letter-spacing:1px;
   border-radius:999px;padding:8px 20px;margin:4px 0 14px;direction:ltr}
@@ -212,6 +218,47 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 <!-- بوابة التحقق: شاشة كاملة لوحدها -->
 <div id="gate">
   <div class="gate-card">
+    <!-- ٠) الدخول بحساب جوجل -->
+    <div id="g-start">
+      <div class="gate-logo">
+        <svg viewBox="0 0 96 96" width="42" height="42" aria-hidden="true">
+          <g fill="none" stroke="#fff" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M48 16 20 28l28 12 28-12z" fill="rgba(255,255,255,.22)"/>
+            <path d="M30 35v12c0 5 8 9 18 9s18-4 18-9V35"/>
+          </g>
+        </svg>
+      </div>
+      <div class="gate-pill">CODE.X</div>
+      <h1 class="gate-h">مراجعة ليلة الامتحان</h1>
+      <p class="gate-p">ادخل بحساب جوجل، وبعدها رقم موبايلك مرة واحدة — وخلاص.</p>
+      <button id="g-google" class="gate-g" onclick="cxGoogle()">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.7l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.2h12.6c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.5-10.1 6.5-17.3z"/><path fill="#FBBC05" d="M10.4 28.2c-.5-1.5-.8-3.1-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.1 0 19.9 0 23.5s1 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 47c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2 1.4-4.7 2.4-7.7 2.4-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.1C6.5 42.1 14.6 47 24 47z"/></svg>
+        <span>الدخول بحساب جوجل</span>
+      </button>
+      <div id="g-start-msg" class="gate-msg"></div>
+      <button class="gate-link" onclick="cxCodeMode()">دخول بكود</button>
+      <div class="gate-hint">محتاج مساعدة؟ كلّم صاحب التطبيق على <b id="g-support0"></b></div>
+      <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
+    </div>
+
+    <!-- ٠.٥) رقم الموبايل بعد جوجل -->
+    <div id="g-tel" class="hidden">
+      <div class="gate-ico">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2b7fd4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+      </div>
+      <h1 class="gate-h">اكتب رقم موبايلك</h1>
+      <p class="gate-p" id="g-tel-sub">مرة واحدة بس — عشان صاحب التطبيق يعرفك ويتواصل معاك.</p>
+      <label class="gate-lab" for="g-tel-in">رقم الموبايل</label>
+      <div class="gate-field">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
+        <input id="g-tel-in" class="gate-in ltr" type="tel" inputmode="numeric" maxlength="16" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel">
+      </div>
+      <button id="g-tel-btn" class="gate-btn" onclick="cxTelNext()">دخول</button>
+      <div id="g-tel-msg" class="gate-msg"></div>
+      <button class="gate-link" onclick="cxSwitchGoogle()">مش حسابك؟ بدّل الحساب</button>
+      <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
+    </div>
+
     <!-- ١) الرقم -->
     <div id="g-phone">
       <div class="gate-logo">
@@ -436,10 +483,34 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       });
     return sdkP;
   }
+  /* أول ما الصفحة تفتح، Firebase بيرجّع جلسة الدخول المحفوظة بشكل غير متزامن.
+     لو استعجلنا وقلنا signInAnonymously قبل ما الجلسة توصل، الحساب المجهول
+     بيحل محل حساب جوجل. الدالة دي بتستنى الجلسة الأول. */
+  var authReadyP = null;
+  function authReady() {
+    if (!FB.auth) return Promise.resolve(null);
+    if (authReadyP) return authReadyP;
+    authReadyP = new Promise(function (res) {
+      var done = false;
+      var fin = function (u) { if (done) return; done = true; FB.user = u || null; res(FB.user); };
+      try {
+        var un = FB.auth.onAuthStateChanged(function (u) { try { un(); } catch (e) {} fin(u); },
+                                           function () { try { un(); } catch (e) {} fin(null); });
+      } catch (e) { fin(null); }
+      setTimeout(function () { fin(FB.auth.currentUser || null); }, 4000);
+    });
+    return authReadyP;
+  }
   function anon() {
     if (FB.user) return Promise.resolve(FB.user);
     if (!FB.auth) return Promise.reject({ code: "no-auth" });
-    return FB.auth.signInAnonymously().then(function (c) { FB.user = c.user; return c.user; });
+    var cur = FB.auth.currentUser;
+    if (cur) { FB.user = cur; return Promise.resolve(cur); }
+    return authReady().then(function () {
+      var cur = FB.auth.currentUser;
+      if (cur) { FB.user = cur; return cur; }
+      return FB.auth.signInAnonymously().then(function (c) { FB.user = c.user; return c.user; });
+    });
   }
   function userRef() { return FB.db.collection("users").doc(FB.user.uid); }
 
@@ -499,7 +570,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   window.CXAPI = {
     CONFIG: CONFIG, FB: FB, $: $, esc: esc, ar: ar, digits: digits, phoneOk: phoneOk, codeOk: codeOk,
     gradeById: gradeById, stamp: stamp, fmtLeft: fmtLeft, rich: rich,
-    initFirebase: initFirebase, anon: anon,
+    initFirebase: initFirebase, anon: anon, authReady: authReady,
     readContent: readContent, readAnswers: readAnswers, readFiles: readFiles,
     readProfile: readProfile, readProfileStrict: readProfileStrict, saveProfile: saveProfile, normalize: normalize,
     userRef: userRef
@@ -515,7 +586,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   "use strict";
   var A = window.CXAPI, $ = A.$, esc = A.esc, ar = A.ar;
   var SKEY = "cx2_state";
-  var ST = { name: "", phone: "", grade: "", code: "", verified: false, status: "idle", reqId: "", uid: "", at: 0, phoneApproved: false, approvedAt: 0 };
+  var ST = { name: "", phone: "", grade: "", code: "", verified: false, status: "idle", reqId: "", uid: "", at: 0, phoneApproved: false, approvedAt: 0, google: false, email: "", displayName: "" };
 
   function load() {
     try { var v = JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; Object.keys(v).forEach(function (k) { if (k in ST) ST[k] = v[k]; }); }
@@ -532,11 +603,120 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   function gmsg(t, ok) { var m = $("g-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
   function wmsg(t, ok) { var m = $("g-wait-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
   function cmsg(t, ok) { var m = $("g-code-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
+  function smsg(t, ok) { var m = $("g-start-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
+  function tmsg(t, ok) { var m = $("g-tel-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
   function screen(name) {
-    ["g-phone", "g-wait", "g-code"].forEach(function (id) {
+    ["g-start", "g-tel", "g-phone", "g-wait", "g-code"].forEach(function (id) {
       var el = $(id); if (el) el.classList.toggle("hidden", id !== "g-" + name);
     });
   }
+
+  /* ---------- ٠) الدخول بحساب جوجل ---------- */
+  var gBusy = false, PROFILE_ = {};
+  window.cxCodeMode = function () {
+    smsg(""); screen("phone");
+    var n = $("g-name"); if (n && ST.name) n.value = ST.name;
+    var p = $("g-phone-in"); if (p && ST.phone) p.value = ST.phone;
+  };
+  /* الطالب المحجوب: مفيش دخول ومفيش محتوى من الكاش */
+  function blockedOut() {
+    ST.verified = false; ST.status = "idle"; save();
+    try { stopWatch(); } catch (e) {}
+    entered = false;
+    ["view-home", "view-sheet", "view-notifs", "view-settings"].forEach(function (id) {
+      var el = $(id); if (el) el.classList.add("hidden");
+    });
+    var ch = $("chooser"); if (ch) ch.classList.add("hidden");
+    var g = $("gate"); if (g) g.classList.remove("hidden");
+    var top = $("top"); if (top) top.classList.add("hidden");
+    smsg("حسابك محجوب — كلّم صاحب التطبيق على " + A.CONFIG.support);
+    screen("start");
+  }
+  window.cxGoogle = function () {
+    if (gBusy) return;
+    var btn = $("g-google");
+    gBusy = true; if (btn) btn.disabled = true;
+    smsg("بنجهّز الدخول…", true);
+    A.initFirebase().then(function (ok) {
+      if (!ok) { gBusy = false; if (btn) btn.disabled = false; smsg("مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."); return; }
+      var provider = new firebase.auth.GoogleAuthProvider();
+      try { provider.setCustomParameters({ prompt: "select_account" }); } catch (e) {}
+      return A.FB.auth.signInWithPopup(provider).then(function (res) {
+        var u = (res && res.user) || A.FB.auth.currentUser;
+        if (!u) throw { code: "no-user" };
+        A.FB.user = u;
+        ST.uid = u.uid; ST.email = u.email || ""; ST.displayName = u.displayName || ""; ST.google = true; save();
+        gBusy = false; if (btn) btn.disabled = false;
+        smsg("");
+        return afterGoogle();
+      });
+    }).catch(function (e) {
+      gBusy = false; if (btn) btn.disabled = false;
+      var c = String((e && e.code) || "");
+      if (c.indexOf("popup-closed-by-user") !== -1 || c.indexOf("cancelled-popup-request") !== -1) { smsg(""); return; }
+      if (c.indexOf("popup-blocked") !== -1) { smsg("المتصفح منع نافذة جوجل — دوس على الزرار تاني."); return; }
+      if (c.indexOf("operation-not-allowed") !== -1) { smsg("الدخول بجوجل مقفول على السيرفر — كلّم صاحب التطبيق."); return; }
+      if (c.indexOf("unauthorized-domain") !== -1) { smsg("الدخول بجوجل مش مفعّل على اللينك ده — استخدم «دخول بكود»."); return; }
+      smsg("مش قادر أدخّلك بجوجل" + (c ? " (" + c + ")" : "") + " — جرّب تاني، أو استخدم «دخول بكود».");
+    });
+  };
+  /* بعد جوجل: وثيقة فيها رقم + موافقة ومالهاش blocked؟ يدخل على طول.
+     غير كده بنسأل الرقم مرة واحدة وبنسجّله ونخش. */
+  function afterGoogle() {
+    var t = $("g-tel-sub");
+    if (t) t.textContent = "دخلت بحساب " + (ST.email || "جوجل") + " — اكتب رقم موبايلك مرة واحدة وخلاص.";
+    return A.readProfileStrict().then(function (p) {
+      PROFILE_ = p || {};
+      var ph = A.digits(PROFILE_.phone || "");
+      if (PROFILE_.blocked === true) { blockedOut(); return; }
+      if (A.phoneOk(ph) && String(PROFILE_.phoneStatus || "") === "approved") {
+        ST.phone = ph; ST.name = PROFILE_.name || ST.name || ST.displayName || "";
+        ST.verified = true; ST.status = "in"; save();
+        enter(true); return;
+      }
+      ST.verified = false; save();
+      var inp = $("g-tel-in"); if (inp) inp.value = ph || ST.phone || "";
+      screen("tel");
+      setTimeout(function () { try { $("g-tel-in").focus(); } catch (e) {} }, 150);
+    }, function () {
+      var inp = $("g-tel-in"); if (inp) inp.value = ST.phone || "";
+      screen("tel");
+    });
+  }
+  window.cxTelNext = function () {
+    var ph = A.digits(($("g-tel-in") || {}).value || "");
+    if (!A.phoneOk(ph)) { tmsg("اكتب رقم موبايل مصري صحيح — ١١ رقم يبدأ بـ 010 أو 011 أو 012 أو 015."); try { $("g-tel-in").focus(); } catch (e) {} return; }
+    var btn = $("g-tel-btn"); if (btn) btn.disabled = true;
+    tmsg("بنحفظ رقمك…", true);
+    var nm = ST.displayName || ST.name || "";
+    A.initFirebase().then(function (ok) {
+      if (!ok) throw { code: "sdk" };
+      return A.anon();
+    }).then(function () {
+      if (!A.FB.user) throw { code: "no-auth" };
+      ST.uid = A.FB.user.uid;
+      return A.userRef().set({
+        email: ST.email || "", displayName: nm, name: (ST.name || nm), phone: ph,
+        phoneStatus: "approved", lastLoginAt: new Date()
+      }, { merge: true });
+    }).then(function () {
+      ST.phone = ph; if (!ST.name) ST.name = nm;
+      ST.verified = true; ST.status = "in"; ST.code = ""; save();
+      if (btn) btn.disabled = false; tmsg("");
+      enter(true);
+    }).catch(function (e) {
+      if (btn) btn.disabled = false;
+      var c = String((e && e.code) || "");
+      if (c.indexOf("permission-denied") !== -1) { tmsg("السيرفر رفض حفظ رقمك — كلّم صاحب التطبيق على " + A.CONFIG.support + "."); return; }
+      tmsg("مش قادر أحفظ رقمك" + (c ? " (" + c + ")" : "") + " — جرّب تاني.");
+    });
+  };
+  window.cxSwitchGoogle = function () {
+    try { if (A.FB.auth) A.FB.auth.signOut(); } catch (e) {}
+    A.FB.user = null;
+    ST.google = false; ST.verified = false; ST.email = ""; ST.displayName = ""; ST.uid = ""; save();
+    tmsg(""); screen("start");
+  };
 
   /* ---------- ١) الرقم ---------- */
   window.cxPhoneNext = function () {
@@ -748,6 +928,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     $("gate").classList.add("hidden");
     var top = $("top"); if (top) top.classList.remove("hidden");
     var patch = { phone: ST.phone, name: ST.name, lastLoginAt: new Date() };
+    if (ST.google) { patch.email = ST.email || ""; patch.displayName = ST.displayName || ""; }
     if (ST.grade) { patch.grade = ST.grade; patch.gradeName = (A.gradeById(ST.grade) || {}).name || ""; }
     A.saveProfile(patch);
     /* مفيش موافقة من الجهاز: phoneStatus بيتكتب من لوحة صاحب التطبيق بس.
@@ -845,8 +1026,9 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     var ch = $("chooser"); if (ch) ch.classList.add("hidden");
     var g = $("gate"); if (g) g.classList.remove("hidden");
     var top = $("top"); if (top) top.classList.add("hidden");
-    screen("phone");
-    gmsg(msg || "الكود اللي على الجهاز مش صالح — اطلب كود جديد من صاحب التطبيق.");
+    screen(ST.google ? "start" : "phone");
+    if (ST.google) smsg(msg || "مش قادر أفتح حسابك — جرّب تدخل تاني.");
+    else gmsg(msg || "الكود اللي على الجهاز مش صالح — اطلب كود جديد من صاحب التطبيق.");
   }
   /* من التطبيق: رجّع الطالب للبوابة (لما السيرفر يقول مش متوافق) */
   window.cxBackToGate = lockOut;
@@ -865,17 +1047,32 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   }
 
   window.cxGateBoot = function () {
-    var sp = $("g-support"), s2 = $("g-support2"), s3 = $("g-support3");
+    var sp = $("g-support"), s0 = $("g-support0"), s2 = $("g-support2"), s3 = $("g-support3");
     if (sp) sp.textContent = A.CONFIG.support;
+    if (s0) s0.textContent = A.CONFIG.support;
     if (s2) s2.textContent = A.CONFIG.support;
     if (s3) s3.textContent = A.CONFIG.support;
+    /* جلسة جوجل محفوظة؟ بنستنى Firebase يرجّعها الأول، وبعدين ندخل */
+    if (ST.google) {
+      screen("start");
+      A.initFirebase().then(function (ok) {
+        if (!ok) return;
+        return A.authReady().then(function (u) {
+          if (!u || u.isAnonymous) { ST.google = false; ST.verified = false; save(); screen("start"); return; }
+          A.FB.user = u;
+          ST.uid = u.uid; ST.email = u.email || ST.email; ST.displayName = u.displayName || ST.displayName; save();
+          if (ST.verified && A.phoneOk(ST.phone)) enter(false);
+          else afterGoogle();
+        });
+      }).catch(function () { screen("start"); });
+      return;
+    }
     if (ST.verified && A.codeOk(ST.code)) { enter(false); checkStored(); return; }
     if (ST.status === "pending" && ST.phone) { paintWait("arrived"); screen("wait"); A.initFirebase().then(watch); return; }
-    screen("phone");
+    screen("start");
     var n = $("g-name"), p = $("g-phone-in");
     if (n && ST.name) n.value = ST.name;
     if (p && ST.phone) p.value = ST.phone;
-    refreshLocalCode();     /* كود قديم على الجهاز؟ بنحدّثه من السيرفر في الخلفية */
   };
 
   window.CXGATE = { ST: ST, save: save, enter: enter };
@@ -990,8 +1187,8 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       }).catch(function (e) {
         var c = String((e && e.code) || "");
         if (c.indexOf("permission-denied") !== -1) {
-          /* السيرفر قال «مش متوافق عليه» — الكاش بيتشال والطالب بيرجع للبوابة */
-          notApproved("الموافقة على رقمك مش موجودة — اطلب كود جديد من صاحب التطبيق على " + A.CONFIG.support + ".");
+          /* السيرفر رفض القراءة: الطالب محجوب أو مش متوافق عليه — الكاش بيتشال والطالب بيرجع للبوابة */
+          notApproved("مش قادر أفتح المحتوى — لو حسابك محجوب كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
         } else {
           LOADERR = "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
         }
@@ -1341,6 +1538,11 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         return A.readProfileStrict();
       }).then(function (p) {
         PROFILE = p || {};
+        /* وثيقة الطالب على السيرفر بتقول محجوب: مفيش دخول ومفيش محتوى — لا من السيرفر ولا من الكاش */
+        if (PROFILE.blocked === true) {
+          notApproved("حسابك محجوب — كلّم صاحب التطبيق على " + A.CONFIG.support);
+          return;
+        }
         /* وثيقة الطالب على السيرفر بتقول مش متوافق: مفيش محتوى — لا من السيرفر ولا من الكاش */
         if (String(PROFILE.phoneStatus || "") !== "approved") {
           notApproved("الموافقة على رقمك مش موجودة — اطلب كود جديد من صاحب التطبيق على " + A.CONFIG.support + ".");
