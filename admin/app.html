@@ -1153,6 +1153,8 @@ tr:last-child td{border-bottom:0}
         setp(n);
         msg("fl-msg", "اترفع ✓ — هيبان لطلبة " + (($("ct-grade") && $("ct-grade").selectedOptions && $("ct-grade").selectedOptions[0]) ? $("ct-grade").selectedOptions[0].textContent : g) + " دلوقتي.", true);
         if (inp) inp.value = ""; if (t) t.value = "";
+        var nmEl = $("fl-name"); if (nmEl) nmEl.textContent = "مفيش ملف مختار";
+        flNotify(g, title, ref && ref.id, f.type, Number(f.size) || 0);
         reset(); window.cxLoadFiles();
       }).catch(function (e) {
         msg("fl-msg", "الرفع وقف — " + ((e && e.code) || "خطأ") + (ref ? " — الملف اتحفظ ناقص، امسحه وارفع تاني." : ""));
@@ -1161,6 +1163,36 @@ tr:last-child td{border-bottom:0}
       });
     };
     fr.readAsArrayBuffer(f);
+  }
+  /* إشعار لطلبة الصف لما ملف يتنزل: بيتكتب في notifs بنفس شكل باقي الإشعارات،
+     و«to» فيه أرقام الطلبة الحاليين للصف عشان القواعد الحالية تسمح لهم يقراوه.
+     action/files + fileId بيفرقوا إشعار الملف عن أي إشعار تاني. */
+  function flTS() { try { return firebase.firestore.FieldValue.serverTimestamp(); } catch (e) { return new Date(); } }
+  function flNotify(grade, title, fileId, type, size) {
+    if (!FB.db || !grade) return Promise.resolve();
+    var kindTxt = /pdf/i.test(String(type || "")) ? "PDF" : (/^image\//.test(String(type || "")) ? "صورة" : "ملف");
+    var gname = "";
+    try {
+      var sel = $("ct-grade");
+      if (sel && sel.selectedOptions && sel.selectedOptions[0]) gname = String(sel.selectedOptions[0].textContent || "");
+    } catch (e) {}
+    return FB.db.collection("users").where("grade", "==", grade).get().then(function (snap) {
+      var to = [];
+      snap.forEach(function (d) {
+        var v = d.data() || {};
+        var em = String(v.email || "").toLowerCase();
+        if (em && em.indexOf("@" + CONFIG.domain) > -1) return;
+        if (String(v.role || "") === "admin") return;
+        to.push(d.id);
+      });
+      return FB.db.collection("notifs").add({
+        title: "تم تنزيل ملف: " + String(title || "ملف"),
+        body: (gname ? gname + " · " : "") + kindTxt + (size ? (" · " + flSize(size)) : ""),
+        audience: "grade", grade: grade, to: to.slice(0, 5000), readBy: [],
+        at: flTS(), by: (FB.user && FB.user.email) || "",
+        action: "files", fileId: String(fileId || "")
+      });
+    }).catch(function () { return null; });
   }
   window.cxDeleteFile = function (id) {
     if (!id) return;
@@ -1172,6 +1204,12 @@ tr:last-child td{border-bottom:0}
       snap.forEach(function (d) { ps.push(d.ref["delete"]().catch(function () {})); });
       return Promise.all(ps);
     }).then(function () { return ref["delete"](); }).then(function () {
+      return FB.db.collection("notifs").where("fileId", "==", id).get().then(function (snap) {
+        var ps = [];
+        snap.forEach(function (d) { ps.push(d.ref["delete"]().catch(function () {})); });
+        return Promise.all(ps);
+      }).catch(function () {});
+    }).then(function () {
       msg("fl-msg", "اتحذف ✓", true); window.cxLoadFiles();
     }).catch(function (e) { msg("fl-msg", "الحذف فشل — " + ((e && e.code) || "خطأ")); });
   };

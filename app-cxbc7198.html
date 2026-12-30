@@ -186,6 +186,10 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 /* ---------- الإعدادات ---------- */
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eef2f7}
 .row:last-child{border-bottom:0}
+.nf-go{cursor:pointer;border-color:#bcd9f6;background:#f7fbff}
+.nf-go:active{transform:scale(.995)}
+.nf-c{margin-top:6px;font-size:12.5px;font-weight:800;color:var(--blue)}
+.card.hl{box-shadow:0 0 0 3px rgba(37,99,235,.35),var(--shadow);transition:box-shadow .3s}
 .fl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eef2f7}
 .fl-row:last-child{border-bottom:0}
 .fl-n{font-size:14px;font-weight:800;color:#16324f;line-height:1.5}
@@ -1185,6 +1189,19 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     }
   });
   window.addEventListener("pagehide", function () { presAway(); });
+  /* من الإشعارات: افتح الرئيسية وروّح على كارت ملفات الصف */
+  window.cxOpenFiles = function () {
+    if (VIEW !== "home") cxGo("home");
+    setTimeout(function () {
+      var c = $("files-card");
+      if (!c) return;
+      try { c.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { try { c.scrollIntoView(); } catch (x) {} }
+      try {
+        c.classList.add("hl");
+        setTimeout(function () { c.classList.remove("hl"); }, 2200);
+      } catch (e) {}
+    }, 60);
+  };
   function sizeTxt(n) {
     n = Number(n || 0);
     if (n >= 1048576) return ar((n / 1048576).toFixed(1)) + " ميجا";
@@ -1287,7 +1304,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       h += "</div></div>";
     }
     if ((FILES || []).length) {
-      h += '<div class="card"><h2>ملفات صفك</h2>';
+      h += '<div class="card" id="files-card"><h2>ملفات صفك</h2>';
       FILES.forEach(function (f) {
         var nm = String(f.name || "");
         var ext = nm.indexOf(".") > -1 ? nm.split(".").pop().toUpperCase() : "ملف";
@@ -1433,8 +1450,14 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       var l = $("nf-list"); if (!l) return;
       if (!rows.length) { l.innerHTML = '<div class="empty">مفيش إشعارات لحد الآن.</div>'; return; }
       l.innerHTML = rows.map(function (n) {
-        return '<div class="nf"><div class="nf-t">' + esc(n.title || "") + '</div><div class="nf-b">' + esc(n.body || "") +
-          '</div><div class="nf-m">' + esc(n.at ? A.stamp(n.at) : "") + "</div></div>";
+        var inner = '<div class="nf-t">' + esc(n.title || "") + '</div><div class="nf-b">' + esc(n.body || "") +
+          '</div><div class="nf-m">' + esc(n.at ? A.stamp(n.at) : "") + "</div>";
+        /* إشعار ملف: الضغط عليه بيفتح قسم ملفات الصف */
+        if (String(n.action || "") === "files") {
+          return '<div class="nf nf-go" data-act="notif" data-arg="files">' + inner +
+            '<div class="nf-c">افتح ملفات صفك ›</div></div>';
+        }
+        return '<div class="nf">' + inner + "</div>";
       }).join("");
     };
     A.initFirebase().then(function (ok) {
@@ -1451,7 +1474,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
             if (seen[d.id]) return; seen[d.id] = 1;
             var v = d.data() || {};
             var at = v.at && v.at.toMillis ? v.at.toMillis() : (typeof v.at === "number" ? v.at : 0);
-            rows.push({ title: v.title, body: v.body, at: at });
+            rows.push({ title: v.title, body: v.body, at: at, action: v.action || "", fileId: v.fileId || "" });
           });
         });
         rows.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
@@ -1583,6 +1606,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     else if (act === "done") cxMarkDone(arg);
     else if (act === "allsub") cxAllSubjects();
     else if (act === "file") cxOpenFile(arg);
+    else if (act === "notif") cxOpenFiles();
   });
 
   /* السبلاش */
