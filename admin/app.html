@@ -366,7 +366,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2026-12-30-4000",
+    build: "2026-12-31-4037",
     grades: [
       { id: "prep1", name: "الأول الإعدادي" },
       { id: "prep2", name: "الثاني الإعدادي" },
@@ -532,9 +532,10 @@ tr:last-child td{border-bottom:0}
     fillGrades();
     cxTab("received");
     cxPresStart();
+    rcAutoStart();
   }
   /* ---------------- الحضور: presence/{uid} زي باقي التطبيق ---------------- */
-  var PRES = { on: false, timer: null, ms: 60000 };
+  var PRES = { on: false, timer: null, ms: 180000 };
   function presTS() { try { return firebase.firestore.FieldValue.serverTimestamp(); } catch (e) { return new Date(); } }
   function presRef() { return FB.db.collection("presence").doc(FB.user.uid); }
   function presWrite(force, extra) {
@@ -584,6 +585,33 @@ tr:last-child td{border-bottom:0}
     if (p && p.then) p.then(go, go); else go();
   };
 
+  /* تحديث تلقائي بطيء لتبويب «اللي دخلوا» بدل الـlisteners: ٥ دقايق، وبس
+     لو الصفحة ظاهرة والتبويب مفتوح. كفاية للمتابعة وكلفته ~١٥ قراءة في المرة. */
+  var RC_AUTO_MS = 300000, RC_AUTO = null;
+  function rcAutoStart() {
+    if (RC_AUTO) return;
+    RC_AUTO = setInterval(function () {
+      try {
+        if (document.visibilityState !== "visible") return;
+        var sec = $("s-received");
+        if (!sec || sec.classList.contains("hidden")) return;
+        window.cxLoadReceived();
+      } catch (e) {}
+    }, RC_AUTO_MS);
+  }
+  document.addEventListener("visibilitychange", function () {
+    /* رجوع للصفحة: بنقرا مرة واحدة بدل ما نستنى الدورة الجاية */
+    try {
+      if (document.visibilityState === "visible" && RC_AUTO && FB.db && FB.user) {
+        var sec = $("s-received");
+        if (sec && !sec.classList.contains("hidden")) {
+          if (RC_PRES_AT) RC_PRES_AT = 0;      /* خلّيها تقرا حضور جديد */
+          window.cxLoadReceived();
+        }
+      }
+    } catch (e) {}
+  });
+
   /* ---------------- التبويبات ---------------- */
   var TABS = ["received", "content", "notifs", "reports", "settings"];
   window.cxTab = function (s) {
@@ -617,6 +645,11 @@ tr:last-child td{border-bottom:0}
 
   /* ---------------- اللي دخلوا: قايمة كل اللي دخلوا التطبيق ---------------- */
   var RC_ROWS = [], RC_PRES = {}, RC_USERS = {}, RC_WIRED = false;
+  /* كاش القراءة: users مابتتغيرش كل شوية، والحضور هو اللي بيتحرك.
+     من غير الكاش ده كل دوسة على التبويب كانت بتكلف ~٩٠ قراءة. */
+  var RC_USERS_AT = 0, RC_PRES_AT = 0;
+  var RC_USERS_TTL = 900000;    /* ربع ساعة: أسماء وأرقام وحجب — مابتتغيرش كتير */
+  var RC_PRES_MIN = 30000;      /* مش قراءتين حضور ورا بعض في أقل من ٣٠ ثانية */
   function gradeName(g) {
     var id = String(g || "");
     if (!id) return "—";
@@ -637,9 +670,10 @@ tr:last-child td{border-bottom:0}
     if (v.seconds) return v.seconds * 1000;
     return 0;
   }
-  /* متصل = التطبيق مفتوح عنده وآخر نبضة خلال دقيقتين ونص.
-     النبضة كل دقيقة، فسامحنا بنبضة ضايعة. لو أخفى الصفحة التطبيق بيكتب away فورًا. */
-  var RC_ONLINE_MS = 150000;
+  /* متصل = التطبيق مفتوح عنده وآخر نبضة خلال ٥ دقايق ونص.
+     النبضة بقت كل ٣ دقايق (كانت كل دقيقة وبتحرق الكوتة)، فالسماحية اتوسّعت
+     عشان الطالب مايتهزش بين متصل/غير متصل. لو أخفى الصفحة التطبيق بيكتب away فورًا. */
+  var RC_ONLINE_MS = 330000;
   function rcPresOf(uid) { return RC_PRES[uid] || null; }
   function rcOnline(uid) {
     var p = rcPresOf(uid);
@@ -888,7 +922,9 @@ tr:last-child td{border-bottom:0}
   function rcPresenceTick(m) {
     var now = {};
     Object.keys(m || {}).forEach(function (uid) {
-      if (String((m[uid] || {}).state || "") === "online") now[uid] = true;
+      if (String((m[uid] || {}).state || "") !== "online") return;
+      if (!rcOnline(uid)) return;                      /* نبضة قديمة = مش متصل دلوقتي */
+      now[uid] = true;
     });
     var prev = PRES_ONLINE;
     var prevSeen = {};
@@ -929,50 +965,47 @@ tr:last-child td{border-bottom:0}
     var box = $("rc-block-box"); if (box) box.classList.add("hidden");
   }
   window.cxAskBlock = rcAskBlock;
+  /* «اللي دخلوا»: قراءة عند الطلب بس (فتح التبويب / زرار تحديث / تحديث تلقائي كل ٥ دقايق).
+     • users: كل وثيقة بقراءة — بنقراها مرة كل ربع ساعة (الكاش بيتحدّث محليًا عند الحجب).
+     • presence: بنقرا اللي state=online بس، فبندفع بعدد المتصلين مش بعدد الحسابات كلها.
+     • الضغط على التبويب مرتين ورا بعض في أقل من ٣٠ ثانية مابيكلفش حضور تاني. */
   window.cxLoadReceived = function () {
     if (!FB.db) { rcRender(); return; }
-    msg("rc-msg", "بيقرا…");
+    var now = Date.now();
+    var usersFresh = !!RC_USERS_AT && (now - RC_USERS_AT) < RC_USERS_TTL && Object.keys(RC_USERS).length > 0;
+    var presFresh = !!RC_PRES_AT && (now - RC_PRES_AT) < RC_PRES_MIN;
+    if (usersFresh && presFresh) { rcRender(); return; }
+    if (!usersFresh) msg("rc-msg", "بيقرا…");
     rcRender();
-    FB.db.collection("users").limit(400).get().then(function (snap) {
-      var m = {};
-      snap.forEach(function (d) { m[d.id] = d.data() || {}; });
-      RC_USERS = m;
-      RC_ROWS = rcRowsFromUsers(m);
-      msg("rc-msg", "");
-      rcRender();
-    }).catch(function (e) { msg("rc-msg", "مش قادر أقرا الطلبة — " + ((e && e.code) || "خطأ")); });
-    FB.db.collection("presence").limit(400).get().then(function (snap) {
-      var m = {};
-      snap.forEach(function (d) { m[d.id] = d.data() || {}; });
-      RC_PRES = m;
-      rcRender();
-    }).catch(function () {});
-    rcWire();
-  };
-  /* تحديث حي: أي تغيير في users أو الحضور بيعيد الرسم */
-  function rcWire() {
-    if (RC_WIRED || !FB.db) return;
-    RC_WIRED = true;
-    PRES_ARM = Date.now() + 15000;
-    try {
-      FB.db.collection("presence").limit(400).onSnapshot(function (snap) {
-        var m = {};
-        snap.forEach(function (d) { m[d.id] = d.data() || {}; });
-        RC_PRES = m;
-        rcPresenceTick(m);
-        if ($("s-received") && !$("s-received").classList.contains("hidden")) rcRender();
-      }, function () {});
-    } catch (e) {}
-    try {
-      FB.db.collection("users").limit(400).onSnapshot(function (snap) {
+    if (!usersFresh) {
+      FB.db.collection("users").limit(400).get().then(function (snap) {
         var m = {};
         snap.forEach(function (d) { m[d.id] = d.data() || {}; });
         RC_USERS = m;
         RC_ROWS = rcRowsFromUsers(m);
-        if ($("s-received") && !$("s-received").classList.contains("hidden")) rcRender();
-      }, function () {});
-    } catch (e) {}
-  }
+        RC_USERS_AT = Date.now();
+        msg("rc-msg", "");
+        rcRender();
+      }).catch(function (e) { msg("rc-msg", "مش قادر أقرا الطلبة — " + ((e && e.code) || "خطأ")); });
+    } else {
+      msg("rc-msg", "");
+    }
+    if (presFresh) return;
+    FB.db.collection("presence").where("state", "==", "online").limit(200).get().then(function (snap) {
+      /* بندمج مع اللي عرفناه قبل كده: اللي خرج بيفضل معاه آخر ظهوره */
+      var m = {};
+      Object.keys(RC_PRES).forEach(function (k) { m[k] = RC_PRES[k]; });
+      snap.forEach(function (d) { m[d.id] = d.data() || {}; });
+      RC_PRES = m;
+      RC_PRES_AT = Date.now();
+      rcPresenceTick(m);
+      rcRender();
+    }).catch(function () {});
+  };
+  /* الـlisteners الحيّة اتشالت خلاص (كانت أغلى حاجة في المشروع):
+     كل نبضة حضور من أي طالب كانت بتتحسب قراءة هنا، يعني ~٢٧٦٠ قراءة في الساعة
+     لمجرد إن اللوحة مفتوحة. بدالها: قراءة عند الطلب + تحديث تلقائي كل ٥ دقايق. */
+  function rcWire() { /* مفيش realtime — اتشال عن قصد */ }
 
   /* ---------------- ٣) المحتوى ---------------- */
   window.cxLoadContent = function () {
@@ -1248,20 +1281,30 @@ tr:last-child td{border-bottom:0}
   };
 
   /* ---------------- ٥) التقارير ---------------- */
+  function rcPaintReports(m) {
+    var k = $("rp-kpi"); if (!k) return;
+    var total = 0, ok = 0, wait = 0;
+    Object.keys(m || {}).forEach(function (uid) {
+      var v = m[uid] || {}; total++;
+      if (String(v.phoneStatus || "") === "approved") ok++; else wait++;
+    });
+    k.innerHTML =
+      '<div><b>' + ar(total) + "</b><span>حساب</span></div>" +
+      '<div><b>' + ar(ok) + "</b><span>موافق</span></div>" +
+      '<div><b>' + ar(wait) + "</b><span>مستني</span></div>";
+  }
   window.cxLoadReports = function () {
     var k = $("rp-kpi"); if (k) k.innerHTML = '<div><b>…</b><span>بيحسب</span></div>';
-    var usersP = FB.db.collection("users").limit(400).get().catch(function () { return null; });
-    Promise.all([usersP]).then(function (r) {
-      var total = 0, ok = 0, wait = 0;
-      if (r[0]) r[0].forEach(function (d) {
-        var v = d.data() || {}; total++;
-        if (String(v.phoneStatus || "") === "approved") ok++; else wait++;
-      });
-      if (k) k.innerHTML =
-        '<div><b>' + ar(total) + "</b><span>حساب</span></div>" +
-        '<div><b>' + ar(ok) + "</b><span>موافق</span></div>" +
-        '<div><b>' + ar(wait) + "</b><span>مستني</span></div>";
-    });
+    /* نفس بيانات «اللي دخلوا» — لو حديثة بنحسب منها على طول بدل ما نقرا تاني */
+    if (RC_USERS_AT && (Date.now() - RC_USERS_AT) < RC_USERS_TTL && Object.keys(RC_USERS).length) { rcPaintReports(RC_USERS); return; }
+    FB.db.collection("users").limit(400).get().then(function (snap) {
+      var m = {};
+      snap.forEach(function (d) { m[d.id] = d.data() || {}; });
+      RC_USERS = m;
+      RC_ROWS = rcRowsFromUsers(m);
+      RC_USERS_AT = Date.now();
+      rcPaintReports(m);
+    }).catch(function () {});
   };
 
   /* ---------------- ٦) الإعدادات ---------------- */

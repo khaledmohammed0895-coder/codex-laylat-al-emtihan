@@ -585,8 +585,17 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     if (!FB.db || !FB.user) return Promise.reject({ code: "no-auth" });
     return userRef().get().then(function (d) { return (d && d.exists && d.data()) || {}; });
   }
+  /* كل كتابة بتتحسب: لو نفس المحتوى بالظبط اتكتب في آخر نص ساعة مفيش داعي نكتبه تاني
+     (فتح التطبيق بيحفظ lastLoginAt كل مرة — ده اللي بنوقفه). أي تغيير حقيقي بيعدي عادي. */
   function saveProfile(patch) {
     if (!FB.db || !FB.user) return Promise.resolve();
+    var sig = "";
+    try { sig = JSON.stringify(patch, function (k, v) { return k === "lastLoginAt" ? undefined : v; }); } catch (e) { sig = ""; }
+    var prev = null;
+    try { prev = JSON.parse(localStorage.getItem("cx4_psave") || "null"); } catch (e) { prev = null; }
+    var now = Date.now();
+    if (prev && sig && prev.sig === sig && (now - Number(prev.at || 0)) < 1800000) return Promise.resolve();
+    try { localStorage.setItem("cx4_psave", JSON.stringify({ sig: sig, at: now })); } catch (e) {}
     try { return userRef().set(patch, { merge: true }).catch(function () {}); }
     catch (e) { return Promise.resolve(); }
   }
@@ -716,7 +725,9 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     return Promise.resolve();
   }
   /* إظهار بوابة الدخول (بعد ما كانت مستخبية لحد ما نعرف فيه جلسة محفوظة ولا لأ) */
-  function gateShow() { var g = $("gate"); if (g) g.classList.remove("hidden"); }
+  /* بوابة الدخول ماتظهرش تاني لو الطالب داخل بالفعل (كانت بترجع تظهر بعد ١.٢ ثانية
+     لو الجلسة المحفوظة دخلت أسرع من التايمر) */
+  function gateShow() { if (entered) return; var g = $("gate"); if (g) g.classList.remove("hidden"); }
   /* التحويل لصفحة جوجل (redirect): الحل لما النافذة المنبثقة تفشل */
   function goRedirect() {
     var provider = new firebase.auth.GoogleAuthProvider();
@@ -1001,6 +1012,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   var KILLED = false;            /* اتقفل من السيرفر: مفيش رسم للشاشات لحد ما يدخل تاني */
   var ANS = {};                  /* إجابات الورق اللي اتفتح */
   var FILES = [];                /* ملفات الصف (PDF وغيره) */
+  var FILES_OK = {};             /* الصفوف اللي ملفاتها اتقريت في الجلسة دي — مش بنعيد القراءة */
   var TRIED = {};                /* محاولات قراءة الإجابات */
   var PROFILE = {};
   var VIEW = "home";
@@ -1011,7 +1023,31 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   function writeCache(g, d) { try { localStorage.setItem(ckey(g), JSON.stringify(d)); } catch (e) {} }
   function fckey(g) { return ckey(g) + "_files"; }     /* بيبدأ بنفس بادئة الكاش، فبيتشال مع wipeCache */
   function readFCache(g) { try { return JSON.parse(localStorage.getItem(fckey(g)) || "null"); } catch (e) { return null; } }
-  function writeFCache(g, d) { try { localStorage.setItem(fckey(g), JSON.stringify(d)); } catch (e) {} }
+  function writeFCache(g, d) {
+    try {
+      localStorage.setItem(fckey(g), JSON.stringify(d));
+      localStorage.setItem(fckey(g) + "_at", String(Date.now()));
+    } catch (e) {}
+  }
+  /* ملفات الصف بتتقري من السيرفر مرة كل ١٠ دقايق بدل كل فتحة.
+     الإشعارات بتوصل فورًا (كاش ٣ دقايق)، ولو نزل ملف جديد بتظهر في خلال ١٠ دقايق بالكتير. */
+  var FILES_TTL = 600000;
+  function filesFresh(g) {
+    try { return (Date.now() - Number(localStorage.getItem(fckey(g) + "_at") || 0)) < FILES_TTL; } catch (e) { return false; }
+  }
+  /* كاش إجابات الورق المقفول: بيبدأ ببادئة CKEY عشان يتشال مع wipeCache */
+  var ANS_TTL = 1800000;
+  function ackey(g, id) { return ckey(g) + "_ans_" + id; }
+  function ansCacheGet(g, id) {
+    try {
+      var v = JSON.parse(localStorage.getItem(ackey(g, id)) || "null");
+      if (v && v.b && (Date.now() - Number(v.at || 0)) < ANS_TTL) return v.b;
+    } catch (e) {}
+    return null;
+  }
+  function ansCacheSet(g, id, b) {
+    try { localStorage.setItem(ackey(g, id), JSON.stringify({ at: Date.now(), b: b })); } catch (e) {}
+  }
   /* كاش النسخة القديمة (cx2) بيتشال مرة واحدة عند الفتح */
   (function () {
     try {
@@ -1107,9 +1143,19 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       }).then(function (data) {
         if (data) { CONTENT = stripAnswers(g, data); writeCache(g, CONTENT); LOADERR = ""; }
         else if (!CONTENT) { LOADERR = "مفيش محتوى لصفك لحد الآن — أول ما صاحب التطبيق ينزّل ورق صفك هيظهر هنا."; }
-        /* ملفات الصف بتتقري في نفس الخطوة — لو فشلت مفيش كسر للمحتوى */
+        /* ملفات الصف بتتقري في نفس الخطوة — لو فشلت مفيش كسر للمحتوى.
+           مرة واحدة في الجلسة للصف الواحد: كل ملف وثيقة، والقراءة بتتحسب. */
+        if (FILES_OK[g] || filesFresh(g)) {
+          var __f = readFCache(g);
+          FILES = __f || [];          /* صف من غير ملفات = قايمة فاضية، مش ملفات الصف اللي قبله */
+          FILES_OK[g] = 1;
+          if (window.cxPresStart) window.cxPresStart();
+          fin();
+          return;
+        }
         return A.readFiles(g).then(function (fl) {
           FILES = fl || [];
+          FILES_OK[g] = 1;
           writeFCache(g, FILES);
           if (window.cxPresStart) window.cxPresStart();
           fin();
@@ -1189,17 +1235,30 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
     return h;
   }
 
-  /* ---------- الحضور: presence/{uid} — نبضة كل دقيقة طول ما الشاشة مفتوحة ----------
-     اللوحة بتعتبره متصل لو آخر نبضة خلال دقيقتين ونص، وبتشيله من المتصلين فورًا
-     لما الصفحة تتخفي (state: away). ومع كل نبضة بنبعت هو بيعمل إيه دلوقتي. */
+  /* ---------- الحضور: presence/{uid} ----------
+     كل كتابة بتتحسب من كوتة اليوم (٢٠ ألف)، فالحساب هنا ضيق:
+     • النبضة كل ٣ دقايق بدل دقيقة (كانت لوحدها بتاكل الكوتة).
+     • أي تغيير في «بيعمل إيه» بيتكتب على الأكثر مرة في الدقيقة، ولو اتخنق بيتأجل مش بيتشال.
+     • الصفحة لو اتخفت: away واحدة والعداد بيقف (زي الأول)، والرجوع السريع (أقل من دقيقة) مابيكتبش.
+     • اللوحة بتعتبره متصل لو آخر نبضة خلال ٥ دقايق ونص (RC_ONLINE_MS هناك). */
   var ACT = { doing: "home", label: "في الرئيسية", sheetTitle: "" };
-  var PRES = { on: false, timer: null, last: 0, sig: "" };
+  var PRES = { on: false, timer: null, last: 0, sig: "", later: null, hiddenAt: 0, away: 0, heartbeat: 180000, minGap: 60000 };
   function presTS() { try { return firebase.firestore.FieldValue.serverTimestamp(); } catch (e) { return Date.now(); } }
   function presWrite(force) {
     if (!PRES.on || !A.FB.db || !A.FB.user) return Promise.resolve();
     if (document.visibilityState !== "visible" && !force) return Promise.resolve();
     var now = Date.now();
-    if (now - PRES.last < (force ? 3000 : 20000)) return Promise.resolve();   /* مش نبضة كل ثانية */
+    var gap = now - PRES.last;
+    if (gap < (force ? PRES.minGap : PRES.heartbeat - 30000)) {
+      /* مش بنكتب دلوقتي — لو التغيير مهم بنأجّله لحد أقرب لحظة مسموحة */
+      if (force && !PRES.later) {
+        PRES.later = setTimeout(function () {
+          PRES.later = null;
+          presWrite(true);
+        }, Math.max(5000, PRES.minGap - gap));
+      }
+      return Promise.resolve();
+    }
     PRES.last = now;
     var g = A.gradeById(G.grade);
     try {
@@ -1222,6 +1281,9 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   }
   function presAway() {
     if (!PRES.on || !A.FB.db || !A.FB.user) return Promise.resolve();
+    if (Date.now() - PRES.last < 1000) return Promise.resolve();   /* كتبنا لسه — مفيش كتابة تانية */
+    PRES.last = Date.now();
+    PRES.away = 1;
     try {
       return A.FB.db.collection("presence").doc(A.FB.user.uid)
         .set({ state: "away", lastSeen: presTS() }, { merge: true }).catch(function () {});
@@ -1229,7 +1291,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   }
   function presTimer() {
     if (PRES.timer) clearInterval(PRES.timer);
-    PRES.timer = setInterval(function () { presWrite(false); }, 60000);
+    PRES.timer = setInterval(function () { presWrite(false); }, PRES.heartbeat);
   }
   window.cxPresStart = function () {
     if (PRES.on || !A.FB.db || !A.FB.user) return;
@@ -1241,9 +1303,18 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   };
   document.addEventListener("visibilitychange", function () {
     if (!PRES.on) return;
-    if (document.visibilityState === "visible") { PRES.last = 0; presWrite(true); presTimer(); }
-    else {
+    if (document.visibilityState === "visible") {
+      var gone = PRES.hiddenAt ? (Date.now() - PRES.hiddenAt) : 0;
+      PRES.hiddenAt = 0;
+      /* رجع بعد ما كتبنا away (حتى لو كان غايب دقيقة): لازم نرجّعه online،
+         وإلا اللوحة تفضل شايفاه مش متصل لحد النبضة الجاية */
+      if (gone > 60000 || PRES.away) { PRES.last = 0; presWrite(true); }
+      PRES.away = 0;
+      presTimer();
+    } else {
+      PRES.hiddenAt = Date.now();
       if (PRES.timer) { clearInterval(PRES.timer); PRES.timer = null; }
+      if (PRES.later) { clearTimeout(PRES.later); PRES.later = null; }
       presAway();
       sessEnd();
     }
@@ -1511,11 +1582,16 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
       cxGo("sheet");
       return;
     }
-    /* الإجابات: بتتقرا بعد الفتح بس */
+    /* الإجابات: بتتقرا بعد الفتح بس — وبتتكاش نص ساعة عشان إعادة الفتح مابتدفعش قراءة */
     if (sh.releaseAt && !(ANS[G.grade] || {})[id] && !TRIED[G.grade + "/" + id]) {
       TRIED[G.grade + "/" + id] = 1;
+      var ac = ansCacheGet(G.grade, id);
+      if (ac) { ANS[G.grade] = ANS[G.grade] || {}; ANS[G.grade][id] = ac; window.cxOpenSheet(id); return; }
       A.readAnswers(G.grade, id).then(function (blocks) {
-        if (blocks) { ANS[G.grade] = ANS[G.grade] || {}; ANS[G.grade][id] = blocks; }
+        if (blocks) {
+          ANS[G.grade] = ANS[G.grade] || {}; ANS[G.grade][id] = blocks;
+          ansCacheSet(G.grade, id, blocks);
+        }
         window.cxOpenSheet(id);
       });
       return;
@@ -1544,6 +1620,19 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
   };
 
   /* ---------- الإشعارات ---------- */
+  /* الكاش ده بيبدأ بنفس بادئة كاش المحتوى (CKEY) عشان يتشال مع wipeCache عند الحجب */
+  var NFKEY = CKEY + "_nf";
+  var NF_TTL = 180000;   /* ٣ دقايق: تكرار فتح التبويب مابيكلفش قراءة */
+  function nfCacheGet() {
+    try {
+      var v = JSON.parse(localStorage.getItem(NFKEY) || "null");
+      if (v && v.rows && (Date.now() - Number(v.at || 0)) < NF_TTL) return v.rows;
+    } catch (e) {}
+    return null;
+  }
+  function nfCacheSet(rows) {
+    try { localStorage.setItem(NFKEY, JSON.stringify({ at: Date.now(), rows: rows })); } catch (e) {}
+  }
   function renderNotifs() {
     var host = $("view-notifs");
     host.innerHTML = '<div class="card"><h2>الإشعارات</h2><div id="nf-list"><div class="empty">بنقرا إشعاراتك…</div></div></div>';
@@ -1561,14 +1650,17 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
         return '<div class="nf">' + inner + "</div>";
       }).join("");
     };
+    var hit = nfCacheGet();
+    if (hit) { paint(hit); return; }
     A.initFirebase().then(function (ok) {
       if (!ok || !A.FB.db || !A.FB.user) { paint([]); return; }
       var col = A.FB.db.collection("notifs");
       Promise.all([
-        col.where("audience", "==", "all").limit(30).get().catch(function () { return null; }),
-        col.where("to", "array-contains", A.FB.user.uid).limit(30).get().catch(function () { return null; }),
+        /* كل وثيقة بترجع بتتحسب قراءة — الليمت اتقلّم لأن الشاشة بتعرض آخر الإشعارات بس */
+        col.where("audience", "==", "all").limit(12).get().catch(function () { return null; }),
+        col.where("to", "array-contains", A.FB.user.uid).limit(10).get().catch(function () { return null; }),
         /* إشعارات الصف: بتوصل لأي طالب في الصف، حتى اللي سجل بعد ما الإشعار اتبعت */
-        (G.grade ? col.where("grade", "==", G.grade).limit(40).get().catch(function () { return null; }) : Promise.resolve(null))
+        (G.grade ? col.where("grade", "==", G.grade).limit(15).get().catch(function () { return null; }) : Promise.resolve(null))
       ]).then(function (res) {
         var rows = [], seen = {};
         res.forEach(function (snap) {
@@ -1581,6 +1673,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
           });
         });
         rows.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+        nfCacheSet(rows);
         paint(rows);
       });
     });
