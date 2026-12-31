@@ -245,6 +245,74 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 .blk-p{font-size:13.5px;color:#61707f;line-height:2;margin:0;overflow-wrap:anywhere;word-break:break-word}
 .blk-p b{direction:ltr;display:inline-block;color:#c0392b;font-weight:800}
 @media (max-width:360px){.blk-h{font-size:17.5px;line-height:1.9}.blk-p{font-size:12.5px}}
+
+/* ===== إعلان الترم التاني (إعلان بس — مفيش دفع ولا قفل محتوى) ===== */
+/* شريط ثابت تحت جوه التطبيق، بيفتح الإعلان تاني */
+#cx-ann-bar{position:fixed;left:0;right:0;bottom:0;z-index:6500;width:100%;display:flex;align-items:center;gap:10px;
+  border-radius:16px 16px 0 0;
+  background:linear-gradient(100deg,#1a72cf 0%,#2563eb 52%,#3b8bf5 100%);color:#fff;border:0;cursor:pointer;
+  font-family:inherit;text-align:right;overflow:hidden;
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -10px 26px rgba(15,23,42,.22)}
+#cx-ann-bar.hidden{display:none!important}
+#cx-ann-bar::after{content:"";position:absolute;top:0;bottom:0;left:-75%;width:65%;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0));
+  animation:cxShine 6s ease-in-out infinite}
+@keyframes cxShine{0%{left:-75%}60%{left:125%}100%{left:125%}}
+#cx-ann-bar .cab-i{position:relative;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+#cx-ann-bar .cab-i i{position:absolute;top:-3px;left:-3px;width:10px;height:10px;border-radius:50%;background:#ffd166;
+  box-shadow:0 0 0 3px rgba(255,209,102,.28);animation:cxDot 2.4s ease-in-out infinite}
+@keyframes cxDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.75}}
+#cx-ann-bar .cab-t{flex:1;min-width:0;line-height:1.5}
+#cx-ann-bar .cab-t b{display:block;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cx-ann-bar .cab-t span{display:block;font-size:11.5px;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cx-ann-bar .cab-go{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
+  background:#fff;color:#1d5fd0;border:0;box-shadow:0 6px 14px rgba(9,40,90,.22)}
+body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+
+/* نافذة الإعلان */
+#cx-ann{position:fixed;inset:0;z-index:9450;background:rgba(10,28,52,.6);display:flex;align-items:center;justify-content:center;
+  padding:16px;overflow:auto}
+#cx-ann.hidden{display:none!important}
+#cx-ann:not(.hidden){animation:cxFade .2s ease both}
+@keyframes cxFade{from{opacity:0}to{opacity:1}}
+.cxann-card{width:100%;max-width:392px;background:#fff;border-radius:26px;overflow:hidden;text-align:right;
+  box-shadow:0 30px 70px rgba(6,28,58,.38);animation:cxPop .34s cubic-bezier(.2,.85,.3,1) both}
+@keyframes cxPop{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+.cxann-hero{position:relative;overflow:hidden;padding:20px 18px 18px;text-align:center;color:#fff;
+  background:linear-gradient(140deg,#1a72cf 0%,#2563eb 55%,#4b9bf8 100%)}
+.cxann-hero::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;top:-105px;left:-55px;
+  background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,0) 70%)}
+.cxann-hero::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;bottom:-90px;right:-40px;
+  background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%)}
+.cxann-ico{position:relative;width:58px;height:58px;border-radius:20px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3),0 10px 22px rgba(4,28,62,.22);
+  animation:cxFloat 3.6s ease-in-out infinite}
+@keyframes cxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.cxann-kicker{position:relative;display:inline-block;font-size:11px;font-weight:800;letter-spacing:.6px;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 12px;margin-bottom:8px}
+.cxann-h{position:relative;font-size:21px;font-weight:800;margin:0;line-height:1.5;color:#fff}
+.cxann-sub{position:relative;font-size:12.5px;color:rgba(255,255,255,.9);margin-top:4px}
+.cxann-body{padding:16px}
+.cxann-p{font-size:13.8px;color:#3f4b5b;line-height:2;margin:0 0 12px;text-align:center}
+.cxann-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+.cxann-chip{background:#f5faff;border:1.5px solid #e0eefa;border-radius:14px;padding:9px 4px;text-align:center}
+.cxann-chip .ci{width:26px;height:26px;border-radius:9px;background:#e6f1fe;color:#2563eb;display:flex;align-items:center;justify-content:center;margin:0 auto 5px}
+.cxann-chip .cl{font-size:11px;font-weight:800;color:#1c4f86;line-height:1.3}
+.cxann-hl{background:linear-gradient(135deg,#eaf4fd,#f4faff);border:1.5px solid #cfe3f8;color:#12406e;border-radius:18px;
+  padding:12px 14px;font-size:14.5px;font-weight:800;line-height:1.85;text-align:center}
+.cxann-hl b{font-size:23px;font-weight:900;color:#1d5fd0;margin:0 3px;vertical-align:-2px}
+.cxann-s{font-size:11.5px;color:#7b8a99;margin:9px 2px 0;line-height:1.9;text-align:center}
+.cxann-b{margin-top:13px;width:100%;height:50px;border:0;border-radius:999px;background:linear-gradient(90deg,#22a7e8,#2563eb);
+  color:#fff;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;box-shadow:0 12px 24px rgba(37,99,235,.28)}
+.cxann-b:active{transform:scale(.985)}
+@media (max-width:360px){
+  .cxann-hero{padding:17px 14px 15px}.cxann-body{padding:14px 13px}
+  .cxann-h{font-size:19px}.cxann-p{font-size:13px}.cxann-hl{font-size:13.5px}.cxann-hl b{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  #cx-ann-bar::after,#cx-ann-bar .cab-i i,.cxann-ico,.cxann-card,#cx-ann{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -1958,6 +2026,102 @@ try {
     if (deferred || shown) return;
     show("اضغط «إزاي؟» واتبع خطوتين — يفتح أسرع من المتصفح", "إزاي؟");
   }, 2500);
+})();
+</script>
+
+<!-- إعلان الترم التاني: شريط ثابت + نافذة (إعلان بس — مفيش دفع ولا قفل محتوى) -->
+<button id="cx-ann-bar" class="hidden" type="button" onclick="cxAnnOpen()" aria-label="تفاصيل اشتراك الترم التاني">
+  <span class="cab-i">
+    <i aria-hidden="true"></i>
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M8 7h8"/></svg>
+  </span>
+  <span class="cab-t">
+    <b>شرح كل المواد مع مدرسين</b>
+    <span>من الترم التاني · ٢٥٠ جنيه للترم كامل</span>
+  </span>
+  <span class="cab-go" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+  </span>
+</button>
+
+<div id="cx-ann" class="hidden" role="dialog" aria-modal="true" aria-labelledby="cx-ann-h">
+  <div class="cxann-card">
+    <div class="cxann-hero">
+      <div class="cxann-ico">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8.5 12 4l9 4.5-9 4.5z"/><path d="M7 11v5.2c0 1.6 2.2 2.8 5 2.8s5-1.2 5-2.8V11"/><path d="M21 8.5v6"/>
+        </svg>
+      </div>
+      <div class="cxann-kicker">CODE.X</div>
+      <h2 class="cxann-h" id="cx-ann-h">جديد في CODE.X</h2>
+      <div class="cxann-sub">استعد للترم التاني</div>
+    </div>
+    <div class="cxann-body">
+      <p class="cxann-p">من الترم التاني إن شاء الله: شرح كل المواد مع مدرسين، فيديوهات وأسئلة على كل درس.</p>
+      <div class="cxann-chips">
+        <div class="cxann-chip">
+          <div class="ci"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.1-3.5 3.8-5.2 7-5.2s5.9 1.7 7 5.2"/></svg></div>
+          <div class="cl">مدرسين</div>
+        </div>
+        <div class="cxann-chip">
+          <div class="ci"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2l5 2.8-5 2.8z" fill="currentColor" stroke="none"/></svg></div>
+          <div class="cl">فيديوهات</div>
+        </div>
+        <div class="cxann-chip">
+          <div class="ci"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5h9a2 2 0 0 1 2 2v11"/><rect x="4" y="7.5" width="12" height="12" rx="2.5"/><path d="M7.5 12h5M7.5 15.5h3.5"/></svg></div>
+          <div class="cl">أسئلة</div>
+        </div>
+      </div>
+      <div class="cxann-hl">الاشتراك <b>٢٥٠</b> جنيه للترم كامل.</div>
+      <div class="cxann-s">الاشتراك هيفتح مع بداية الترم التاني إن شاء الله.</div>
+      <button class="cxann-b" type="button" onclick="cxAnnClose()">تمام</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   إعلان الترم التاني: يظهر مرة واحدة لكل جهاز + شريط ثابت جوه التطبيق.
+   عرض بس — مفيش قراءة من السيرفر، ولا دفع، ولا أي تغيير في صلاحيات الطالب.
+   ============================================================ */
+(function () {
+  "use strict";
+  var KEY = "cx_ann_t2_seen";        /* مرة واحدة لكل جهاز */
+  var bar = document.getElementById("cx-ann-bar");
+  var box = document.getElementById("cx-ann");
+  if (!bar || !box) return;
+
+  function seen() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+  function markSeen() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
+
+  window.cxAnnOpen = function () {
+    markSeen();
+    box.classList.remove("hidden");
+  };
+  window.cxAnnClose = function () {
+    markSeen();
+    box.classList.add("hidden");
+  };
+
+  box.addEventListener("click", function (e) { if (e.target === box) window.cxAnnClose(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Escape" || e.key === "Esc") && !box.classList.contains("hidden")) window.cxAnnClose();
+  });
+
+  /* الإعلان جوه التطبيق مش على شاشة الدخول:
+     بيظهر لما البوابة تتقفل والهيدر يبان. */
+  function appOn() {
+    var g = document.getElementById("gate"), t = document.getElementById("top");
+    return !!(g && g.classList.contains("hidden") && t && !t.classList.contains("hidden"));
+  }
+  function sync() {
+    var on = appOn();
+    bar.classList.toggle("hidden", !on);
+    document.body.classList.toggle("cx-ann-on", on);
+    if (on && !seen() && box.classList.contains("hidden")) window.cxAnnOpen();
+  }
+  sync();
+  setInterval(sync, 600);
 })();
 </script>
 </body>
