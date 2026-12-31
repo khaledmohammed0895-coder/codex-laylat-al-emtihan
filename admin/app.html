@@ -155,6 +155,22 @@ tr:last-child td{border-bottom:0}
 .rc-tbl td:last-child{white-space:nowrap}
 .rc-tbl td:last-child .row{flex-wrap:nowrap}
 .rc-cards{display:none}
+/* ---------- بحث «اللي دخلوا»: فلترة client-side فوق الجدول والكروت ---------- */
+.rc-search{margin:0 0 12px}
+.rc-search-w{position:relative;display:flex;align-items:center}
+.rc-search-w svg{position:absolute;right:13px;width:19px;height:19px;stroke:#7b8a99;pointer-events:none}
+.rc-q{width:100%;height:48px;border-radius:14px;border:1.5px solid var(--line2);background:#fff;color:var(--ink);
+  padding:0 42px 0 44px;font-size:15px;font-family:inherit;line-height:1.2;-webkit-appearance:none;appearance:none}
+.rc-q::placeholder{color:#8b98a7;font-size:14px}
+.rc-q::-webkit-search-cancel-button,.rc-q::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.rc-q:focus{outline:none;border-color:#2b7fd4;box-shadow:0 0 0 3px rgba(43,127,212,.12)}
+.rc-q-clr{position:absolute;left:9px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#eef2f7;color:#475569;
+  font-size:19px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rc-count{font-size:12px;font-weight:700;color:var(--muted);margin:8px 2px 0}
+.rc-count b{color:#2563eb}
+.rc-empty{padding:26px 14px}
+.rc-empty-t{font-size:14px;font-weight:800;color:#374151}
+.rc-empty-s{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.9}
 @media(max-width:760px){
   .rc-tbl{display:none}
   .rc-cards{display:block}
@@ -163,6 +179,9 @@ tr:last-child td{border-bottom:0}
   .rc-m{font-size:12.5px;color:#475569;margin-bottom:4px;overflow-wrap:anywhere}
   .rc-f{font-size:11.5px;color:#7b8a99;margin:7px 0 9px}
   .rc-card .btn{width:100%}
+  .rc-search{margin-bottom:10px}
+  .rc-q{height:50px;font-size:15.5px;padding-right:44px;padding-left:46px}
+  .rc-q::placeholder{font-size:14px}
 }
 .foot{text-align:center;font-size:11.5px;color:#7b8a99;padding:10px 0 20px;line-height:1.9}
 .foot b{color:#2563eb}
@@ -272,6 +291,14 @@ tr:last-child td{border-bottom:0}
           <p class="sub">كل حساب دخل التطبيق: الاسم، الرقم، الإيميل، الصف، وآخر ظهور. «متصل دلوقتي» يعني التطبيق مفتوح عنده وآخر نبضة منه خلال دقيقتين ونص، وعمود «بيعمل إيه» بيقول هو فاتح إيه دلوقتي. اللي متصل بيظهر الأول، وزرار Block بيقفل الحساب في التطبيق.</p>
           <div class="row" style="margin-bottom:10px">
             <button class="btn" onclick="cxLoadReceived()">تحديث</button>
+          </div>
+          <div class="rc-search">
+            <div class="rc-search-w">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+              <input id="rc-q" class="rc-q" type="search" placeholder="ابحث بالاسم أو الرقم أو الإيميل" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="بحث عن طالب بالاسم أو الرقم أو الإيميل">
+              <button type="button" id="rc-q-clr" class="rc-q-clr hidden" onclick="cxRcClearSearch()" aria-label="مسح البحث" title="مسح البحث">×</button>
+            </div>
+            <div id="rc-count" class="rc-count"></div>
           </div>
           <div id="rc-msg" class="msg"></div>
           <div id="rc-block-box" class="blk-box hidden">
@@ -735,15 +762,98 @@ tr:last-child td{border-bottom:0}
       };
     });
   }
+  /* ---------- بحث فوري في «اللي دخلوا» ----------
+     الفلترة client-side بالكامل على RC_ROWS المحمّلة أصلاً: صفر قراءات من Firestore،
+     فالبحث مش بيكلّف كوتة. بيشتغل على العربي والإنجليزي، والأرقام بأي شكل
+     (01xxxxxxxxx أو +2010xxxxxxxx أو من غير مقدمة). الفلتر بيفضل شغال مع
+     زرار «تحديث» والتحديث التلقائي، لأن كل رسم بيعيد الفلترة على أحدث بيانات. */
+  var RC_Q = "";
+  function rcNormText(v) {
+    var s = String(v == null ? "" : v).toLowerCase();
+    try { s = s.normalize("NFKD"); } catch (e) {}
+    s = s.replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640\u06d6-\u06ed]/g, "");   /* تشكيل وتطويل وعلامات NFKD */
+    s = s.replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627");            /* أ إ آ ٱ ← ا */
+    s = s.replace(/\u0649/g, "\u064a");                                  /* ى ← ي */
+    s = s.replace(/\u0629/g, "\u0647");                                  /* ة ← ه */
+    s = s.replace(/\u0624/g, "\u0648");                                  /* ؤ ← و */
+    s = s.replace(/\u0626/g, "\u064a");                                  /* ئ ← ي */
+    s = s.replace(/[^0-9a-z\u0600-\u06ff]+/g, " ");
+    return s.replace(/\s+/g, " ").trim();
+  }
+  /* رقم الطالب بشكل واحد: من غير 00 أو 20 أو الصفر اللي في الأول */
+  function rcPhoneKey(v) {
+    var d = String(v == null ? "" : v).replace(/\D+/g, "");
+    if (!d) return "";
+    if (d.indexOf("00") === 0) d = d.slice(2);
+    if (d.indexOf("20") === 0 && d.length > 10) d = d.slice(2);
+    return d.replace(/^0+/, "");
+  }
+  /* كل الأشكال الممكنة للجزء اللي المستخدم كتبه، عشان +2010 و010 و10 كلهم يطابقوا */
+  function rcPhoneCands(v) {
+    var d = String(v == null ? "" : v).replace(/\D+/g, ""), out = [];
+    function add(x) { if (x && x.length >= 2 && out.indexOf(x) < 0) out.push(x); }
+    if (!d) return out;
+    add(d);
+    var e = d;
+    if (e.indexOf("00") === 0) { e = e.slice(2); add(e); }
+    if (e.indexOf("20") === 0 && e.length > 2) add(e.slice(2));
+    add(d.replace(/^0+/, ""));
+    return out;
+  }
+  function rcMatchRow(r, q) {
+    if (!q) return true;
+    var hay = rcNormText(r.name) + " " + rcNormText(r.email);
+    var phone = rcPhoneKey(r.phone);
+    var toks = q.split(" ");
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i];
+      if (!t) continue;
+      var ok = false;
+      if (/^[0-9]+$/.test(t) && phone) {
+        var cands = rcPhoneCands(t);
+        for (var k = 0; k < cands.length; k++) {
+          if (phone.indexOf(cands[k]) > -1) { ok = true; break; }
+        }
+      }
+      if (!ok) ok = hay.indexOf(t) > -1;
+      if (!ok) return false;
+    }
+    return true;
+  }
+  function rcPaintCount(q, shown, total) {
+    var el = $("rc-count"); if (!el) return;
+    if (!q) { el.textContent = total ? "إجمالي " + ar(total) + " حساب" : ""; return; }
+    el.innerHTML = "نتيجة البحث: <b>" + ar(shown) + "</b> من " + ar(total);
+  }
+  function rcPaintClear() {
+    var b = $("rc-q-clr"); if (!b) return;
+    b.classList.toggle("hidden", !String(RC_Q || ""));
+  }
+  window.cxRcClearSearch = function () {
+    var i = $("rc-q");
+    if (i) i.value = "";
+    RC_Q = "";
+    rcPaintClear();
+    rcRender();
+    try { if (i) i.focus(); } catch (e) {}
+  };
   function rcRender() {
     var host = $("rc-list"); if (!host) return;
-    var rows = RC_ROWS.slice();
+    var q = rcNormText(RC_Q);
+    var rows = q ? RC_ROWS.filter(function (r) { return rcMatchRow(r, q); }) : RC_ROWS.slice();
     rows.sort(function (a, b) {
       var ao = rcOnline(a.uid) ? 1 : 0, bo = rcOnline(b.uid) ? 1 : 0;
       if (ao !== bo) return bo - ao;
       return (b.at || 0) - (a.at || 0);
     });
-    if (!rows.length) { host.innerHTML = '<div class="empty">لسه مفيش حد دخل التطبيق.</div>'; return; }
+    rcPaintCount(q, rows.length, RC_ROWS.length);
+    if (!rows.length) {
+      host.innerHTML = q
+        ? '<div class="empty rc-empty"><div class="rc-empty-t">مفيش طالب بالاسم أو الرقم ده</div>' +
+          '<div class="rc-empty-s">جرّب جزء من الاسم، أو رقم الموبايل بأي شكل (01… أو +2010…)، أو الإيميل.</div></div>'
+        : '<div class="empty">لسه مفيش حد دخل التطبيق.</div>';
+      return;
+    }
     var h = '<table class="rc-tbl"><thead><tr><th>الاسم</th><th>الرقم</th><th>الإيميل</th><th>الصف</th><th>آخر ظهور</th><th>الحالة</th><th>بيعمل إيه</th><th></th></tr></thead><tbody>';
     var cards = '<div class="rc-cards">';
     rows.forEach(function (r) {
@@ -1336,6 +1446,14 @@ tr:last-child td{border-bottom:0}
   });
   if (bCx) bCx.addEventListener("click", rcHideBlockBox);
   if (bIn) bIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { if (bGo) bGo.click(); } });
+  /* خانة البحث: فلترة فورية مع كل حرف، من غير أي قراءة جديدة */
+  var rq = $("rc-q");
+  if (rq) {
+    rq.addEventListener("input", function () { RC_Q = rq.value || ""; rcPaintClear(); rcRender(); });
+    rq.addEventListener("change", function () { RC_Q = rq.value || ""; rcPaintClear(); rcRender(); });
+    rq.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); window.cxRcClearSearch(); } });
+    rcPaintClear();
+  }
   /* تحميل Firebase وفتح الجلسة المحفوظة على طول — مش مستنيين الزرار */
   try { if (window.cxInit) window.cxInit().catch(function () {}); } catch (e) {}
   /* صوت التنبيه */
