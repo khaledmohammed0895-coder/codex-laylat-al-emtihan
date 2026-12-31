@@ -274,44 +274,71 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 
 /* نافذة الإعلان */
-#cx-ann{position:fixed;inset:0;z-index:9800;background:rgba(10,28,52,.6);display:flex;align-items:center;justify-content:center;
+#cx-ann{position:fixed;inset:0;z-index:9800;background:rgba(10,28,52,.6);display:flex;align-items:flex-start;justify-content:center;
   padding:16px;overflow:auto}
 #cx-ann.hidden{display:none!important}
 #cx-ann:not(.hidden){animation:cxFade .2s ease both}
 @keyframes cxFade{from{opacity:0}to{opacity:1}}
-.cxann-card{width:100%;max-width:392px;background:#fff;border-radius:26px;overflow:hidden;text-align:right;
+.cxann-card{width:100%;max-width:392px;margin:auto;background:#fff;border-radius:26px;overflow:hidden;text-align:right;
   box-shadow:0 30px 70px rgba(6,28,58,.38);animation:cxPop .34s cubic-bezier(.2,.85,.3,1) both}
 @keyframes cxPop{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
-.cxann-hero{position:relative;overflow:hidden;padding:20px 18px 18px;text-align:center;color:#fff;
+.cxann-hero{position:relative;overflow:hidden;padding:16px 16px 14px;text-align:center;color:#fff;
   background:linear-gradient(140deg,#1a72cf 0%,#2563eb 55%,#4b9bf8 100%)}
 .cxann-hero::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;top:-105px;left:-55px;
   background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,0) 70%)}
 .cxann-hero::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;bottom:-90px;right:-40px;
   background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%)}
-.cxann-ico{position:relative;width:58px;height:58px;border-radius:20px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;
+.cxann-ico{position:relative;width:52px;height:52px;border-radius:18px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;
   background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3),0 10px 22px rgba(4,28,62,.22);
   animation:cxFloat 3.6s ease-in-out infinite}
 @keyframes cxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .cxann-kicker{position:relative;display:inline-block;font-size:11px;font-weight:800;letter-spacing:.6px;
-  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 12px;margin-bottom:8px}
-.cxann-h{position:relative;font-size:21px;font-weight:800;margin:0;line-height:1.5;color:#fff}
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 12px;margin-bottom:6px}
+.cxann-h{position:relative;font-size:20px;font-weight:800;margin:0;line-height:1.5;color:#fff}
 .cxann-sub{position:relative;font-size:12.5px;color:rgba(255,255,255,.9);margin-top:4px}
-.cxann-body{padding:16px}
-.cxann-p{font-size:13.8px;color:#3f4b5b;line-height:2;margin:0 0 12px;text-align:center}
-.cxann-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
-.cxann-chip{background:#f5faff;border:1.5px solid #e0eefa;border-radius:14px;padding:9px 4px;text-align:center}
-.cxann-chip .ci{width:26px;height:26px;border-radius:9px;background:#e6f1fe;color:#2563eb;display:flex;align-items:center;justify-content:center;margin:0 auto 5px}
-.cxann-chip .cl{font-size:11px;font-weight:800;color:#1c4f86;line-height:1.3}
+.cxann-body{padding:14px}
+.cxann-p{font-size:13.5px;color:#3f4b5b;line-height:1.85;margin:0 0 10px;text-align:center}
+.cxann-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:11px}
+.cxann-chip{background:linear-gradient(165deg,#f9fcff 0%,#e8f2fe 100%);border:1.5px solid #dceafa;border-radius:16px;
+  padding:6px 7px 5px;text-align:center;box-shadow:0 4px 12px rgba(23,74,138,.07)}
+.cxann-chip .ca{display:block;height:66px;margin:0 auto 3px}
+.cxann-chip .ca svg{display:block;width:100%;height:100%}
+.cxann-chip .cl{font-size:12px;font-weight:800;color:#1c4f86;line-height:1.3}
+.cxann-cert{margin-top:8px;background:#eef7ff;border:1.5px solid #cfe6fb;border-radius:14px;padding:6px 10px;
+  font-size:12.5px;font-weight:800;color:#12406e;line-height:1.7;text-align:center}
+.cxann-cert b{color:#1d5fd0}
+@media (max-width:360px){
+  .cxann-chip .ca{height:60px}.cxann-chip .cl{font-size:11.5px}
+  .cxann-cert{font-size:12px}
+}
 .cxann-hl{background:linear-gradient(135deg,#eaf4fd,#f4faff);border:1.5px solid #cfe3f8;color:#12406e;border-radius:18px;
-  padding:12px 14px;font-size:14.5px;font-weight:800;line-height:1.85;text-align:center}
+  padding:10px 12px;font-size:14.5px;font-weight:800;line-height:1.8;text-align:center}
 .cxann-hl b{font-size:23px;font-weight:900;color:#1d5fd0;margin:0 3px;vertical-align:-2px}
-.cxann-s{font-size:11.5px;color:#7b8a99;margin:9px 2px 0;line-height:1.9;text-align:center}
-.cxann-b{margin-top:13px;width:100%;height:50px;border:0;border-radius:999px;background:linear-gradient(90deg,#22a7e8,#2563eb);
+.cxann-s{font-size:11.5px;color:#7b8a99;margin:7px 2px 0;line-height:1.85;text-align:center}
+.cxann-b{margin-top:11px;width:100%;height:48px;border:0;border-radius:999px;background:linear-gradient(90deg,#22a7e8,#2563eb);
   color:#fff;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;box-shadow:0 12px 24px rgba(37,99,235,.28)}
 .cxann-b:active{transform:scale(.985)}
 @media (max-width:360px){
   .cxann-hero{padding:17px 14px 15px}.cxann-body{padding:14px 13px}
   .cxann-h{font-size:19px}.cxann-p{font-size:13px}.cxann-hl{font-size:13.5px}.cxann-hl b{font-size:20px}
+}
+/* شاشات قصيرة (موبايل قديم أو المتصفح واخد مساحة): صف واحد بأربع كروت عشان النافذة تفضل كاملة */
+@media (max-height:720px){
+  .cxann-hero{padding:13px 14px 11px}
+  .cxann-ico{width:44px;height:44px;border-radius:15px;margin-bottom:6px}
+  .cxann-ico svg{width:24px;height:24px}
+  .cxann-h{font-size:18px}
+  .cxann-body{padding:12px}
+  .cxann-chips{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px}
+  .cxann-chip{padding:5px 3px 4px;border-radius:13px}
+  .cxann-chip .ca{height:42px;margin-bottom:2px}
+  .cxann-chip .cl{font-size:10.5px}
+  .cxann-p{font-size:12.5px;line-height:1.75;margin-bottom:8px}
+  .cxann-hl{padding:8px 10px;font-size:13px;line-height:1.7}
+  .cxann-hl b{font-size:19px}
+  .cxann-cert{font-size:11.5px;padding:5px 8px;margin-top:7px;line-height:1.6}
+  .cxann-s{font-size:11px;margin-top:5px}
+  .cxann-b{height:44px;margin-top:9px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){
   #cx-ann-bar::after,#cx-ann-bar .cab-i i,.cxann-ico,.cxann-card,#cx-ann{animation:none!important}
@@ -2120,19 +2147,102 @@ try {
       <p class="cxann-p">من الترم التاني إن شاء الله: شرح كل المواد مع مدرسين، فيديوهات وأسئلة على كل درس.</p>
       <div class="cxann-chips">
         <div class="cxann-chip">
-          <div class="ci"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.1-3.5 3.8-5.2 7-5.2s5.9 1.7 7 5.2"/></svg></div>
-          <div class="cl">مدرسين</div>
+          <span class="ca">
+          <svg class="cxann-art" viewBox="0 0 96 68" fill="none" aria-hidden="true">
+            <defs><linearGradient id="cxA1b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d5a94"/><stop offset="1" stop-color="#123a63"/></linearGradient></defs>
+            <ellipse cx="48" cy="59" rx="42" ry="4" fill="#c7ddf4" opacity=".45"/>
+            <rect x="2" y="7" width="55" height="39" rx="5" fill="#ffffff"/>
+            <rect x="4.5" y="9.5" width="50" height="34" rx="3.5" fill="url(#cxA1b)"/>
+            <rect x="9" y="14" width="24" height="3.4" rx="1.7" fill="#bfe0ff" opacity=".92"/>
+            <rect x="9" y="21" width="31" height="2.8" rx="1.4" fill="#8fc0f2" opacity=".7"/>
+            <rect x="9" y="27.5" width="17" height="2.8" rx="1.4" fill="#8fc0f2" opacity=".5"/>
+            <path d="M13 38.6h13" stroke="#ffd166" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+            <rect x="15" y="30.5" width="3.2" height="7" rx="1.2" fill="#ffd166" opacity=".85"/>
+            <rect x="20.2" y="34" width="3.2" height="3.5" rx="1.2" fill="#ffd166" opacity=".65"/>
+            <rect x="71" y="43.5" width="5" height="12" rx="2.5" fill="#1e3a5f"/>
+            <rect x="76.4" y="43.5" width="5" height="12" rx="2.5" fill="#2a4a70"/>
+            <rect x="69.6" y="54" width="7.6" height="3.8" rx="1.9" fill="#16324f"/>
+            <rect x="75.4" y="54" width="7.6" height="3.8" rx="1.9" fill="#16324f"/>
+            <path d="M76.5 23.5c-4.6 0-8.1 2.5-8.5 6.7l-.6 13.3h18.2l-.6-13.3c-.4-4.2-3.9-6.7-8.5-6.7z" fill="#2563eb"/>
+            <path d="M73.8 24.3 76.5 28l2.7-3.7" fill="#ffffff"/>
+            <rect x="74.2" y="20" width="4.6" height="4" rx="1.5" fill="#e6b489"/>
+            <circle cx="76.5" cy="14.2" r="7" fill="#f3c39a"/>
+            <path d="M69.4 14c0-4.6 3.1-7.6 7.1-7.6s7.1 3 7.1 7.6c-1.9-2.9-4-3.7-7.1-3.7s-5.2.8-7.1 3.7z" fill="#23384f"/>
+            <path d="M84.2 26.4c1.6 2.8 2 5.8 1.7 8.6" stroke="#f3c39a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M69.6 27.6c-2.4 0-4.8-1-6.6-2.8" stroke="#f3c39a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M63.4 25.2 41.2 23.4" stroke="#c98b52" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="40.9" cy="23.3" r="1.1" fill="#8a5a24"/>
+            <circle cx="63.6" cy="25.2" r="2.2" fill="#f3c39a"/>
+          </svg>
+          </span>
+          <span class="cl">مدرسين</span>
         </div>
         <div class="cxann-chip">
-          <div class="ci"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2l5 2.8-5 2.8z" fill="currentColor" stroke="none"/></svg></div>
-          <div class="cl">فيديوهات</div>
+          <span class="ca">
+          <svg class="cxann-art" viewBox="0 0 96 68" fill="none" aria-hidden="true">
+            <defs><linearGradient id="cxA2s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5aa8fb"/><stop offset="1" stop-color="#1d5fd0"/></linearGradient></defs>
+            <ellipse cx="48" cy="62" rx="38" ry="3.6" fill="#c7ddf4" opacity=".5"/>
+            <rect x="6" y="8" width="84" height="50" rx="9" fill="#0f2f57"/>
+            <rect x="10" y="12" width="76" height="34" rx="5.5" fill="url(#cxA2s)"/>
+            <circle cx="26" cy="22" r="13" fill="#ffffff" opacity=".12"/>
+            <circle cx="48" cy="29" r="11.6" fill="#ffffff"/>
+            <path d="M44.5 23.4 54.3 29l-9.8 5.6z" fill="#2563eb"/>
+            <rect x="12" y="50.4" width="72" height="3.8" rx="1.9" fill="#ffffff" opacity=".26"/>
+            <rect x="12" y="50.4" width="33" height="3.8" rx="1.9" fill="#7cc4ff"/>
+            <circle cx="45" cy="52.3" r="3.3" fill="#ffffff"/>
+          </svg>
+          </span>
+          <span class="cl">فيديوهات</span>
         </div>
         <div class="cxann-chip">
-          <div class="ci"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5h9a2 2 0 0 1 2 2v11"/><rect x="4" y="7.5" width="12" height="12" rx="2.5"/><path d="M7.5 12h5M7.5 15.5h3.5"/></svg></div>
-          <div class="cl">أسئلة</div>
+          <span class="ca">
+          <svg class="cxann-art" viewBox="0 0 96 68" fill="none" aria-hidden="true">
+            <ellipse cx="48" cy="63" rx="31" ry="3.2" fill="#c7ddf4" opacity=".5"/>
+            <g transform="rotate(-3 48 34)">
+              <rect x="20" y="5" width="56" height="58" rx="6" fill="#ffffff" stroke="#dbeafc" stroke-width="1.6"/>
+              <path d="M20 11a6 6 0 0 1 6-6h44a6 6 0 0 1 6 6v8.5H20z" fill="#2563eb"/>
+              <rect x="27" y="7.6" width="23" height="3" rx="1.5" fill="#ffffff" opacity=".92"/>
+              <rect x="27" y="12.4" width="13" height="2.2" rx="1.1" fill="#ffffff" opacity=".55"/>
+              <rect x="26" y="25.6" width="24" height="3" rx="1.5" fill="#dce9f7"/>
+              <rect x="26" y="36.4" width="20" height="3" rx="1.5" fill="#dce9f7"/>
+              <rect x="26" y="47.2" width="16" height="3" rx="1.5" fill="#dce9f7"/>
+              <circle cx="62.5" cy="27.1" r="5.8" fill="#2fb56a"/>
+              <path d="M59.8 27.2 61.7 29.2 65.3 25.1" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="62.5" cy="37.9" r="5.8" fill="#2fb56a"/>
+              <path d="M59.8 38 61.7 40 65.3 35.9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="62.5" cy="48.7" r="5.8" fill="#2fb56a"/>
+              <path d="M59.8 48.8 61.7 50.8 65.3 46.7" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>
+          </span>
+          <span class="cl">أسئلة</span>
+        </div>
+        <div class="cxann-chip">
+          <span class="ca">
+          <svg class="cxann-art" viewBox="0 0 96 68" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="cxA4p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#fdf1d8"/></linearGradient>
+              <linearGradient id="cxA4g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd77a"/><stop offset="1" stop-color="#e5a52a"/></linearGradient>
+            </defs>
+            <ellipse cx="48" cy="63" rx="33" ry="3.2" fill="#c7ddf4" opacity=".5"/>
+            <path d="M57.4 47.6 52.6 62.4l4.2-2.6 3 2.9 1-14.2z" fill="#e5a52a"/>
+            <path d="M66.6 47.6 71.4 62.4l-4.2-2.6-3 2.9-1-14.2z" fill="#f0bb4a"/>
+            <rect x="9" y="8" width="70" height="48" rx="5" fill="url(#cxA4p)" stroke="#e9d9b2" stroke-width="1.6"/>
+            <rect x="13.4" y="12.4" width="61.2" height="39.2" rx="3" stroke="#e2c98d" stroke-width="1.2"/>
+            <rect x="26" y="17.6" width="36" height="3.4" rx="1.7" fill="#1d5fd0"/>
+            <rect x="32" y="23.6" width="24" height="2.2" rx="1.1" fill="#c9d9ea"/>
+            <rect x="22" y="29.6" width="44" height="2.2" rx="1.1" fill="#dfe9f4"/>
+            <rect x="27" y="34.8" width="34" height="2.2" rx="1.1" fill="#dfe9f4"/>
+            <circle cx="62" cy="45" r="9" fill="url(#cxA4g)"/>
+            <circle cx="62" cy="45" r="6.2" stroke="#fffdf6" stroke-width="1.2" stroke-dasharray="2 1.6"/>
+            <path d="M62 40.6l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z" fill="#fffdf6"/>
+          </svg>
+          </span>
+          <span class="cl">شهادة</span>
         </div>
       </div>
       <div class="cxann-hl">الاشتراك <b>٢٥٠</b> جنيه للترم كامل.</div>
+      <div class="cxann-cert">وفي آخر الترم بتستلم <b>شهادة إتمام</b> من CODE.X</div>
       <div class="cxann-s">الاشتراك هيفتح مع بداية الترم التاني إن شاء الله.</div>
       <div class="cxann-s">اضغط تمام للمتابعة</div>
       <button class="cxann-b" type="button" onclick="cxAnnClose()">تمام</button>
