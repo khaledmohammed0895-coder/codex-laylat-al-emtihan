@@ -130,6 +130,9 @@ main{padding:14px 0 40px}
 .sub-i{width:36px;height:36px;border-radius:12px;background:#e8f2fe;color:#2563eb;display:flex;align-items:center;justify-content:center;
   font-weight:800;flex:0 0 auto;font-size:15px}
 .sub-x{display:flex;flex-direction:column;min-width:0;flex:1}
+/* أيقونات مواد الرئيسية */
+.sub-i svg{display:block;width:22px;height:22px;flex:0 0 auto}
+
 .sub-n{font-size:13.5px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sub-c{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .day{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eef2f7}
@@ -271,7 +274,7 @@ td.term{font-weight:700;color:#1c4f86;width:38%}
 body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 
 /* نافذة الإعلان */
-#cx-ann{position:fixed;inset:0;z-index:9450;background:rgba(10,28,52,.6);display:flex;align-items:center;justify-content:center;
+#cx-ann{position:fixed;inset:0;z-index:9800;background:rgba(10,28,52,.6);display:flex;align-items:center;justify-content:center;
   padding:16px;overflow:auto}
 #cx-ann.hidden{display:none!important}
 #cx-ann:not(.hidden){animation:cxFade .2s ease both}
@@ -1284,6 +1287,63 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       '<span class="sub-c">' + (locked ? ("بتفتح بعد " + esc(A.fmtLeft(sh.releaseAt - Date.now()))) : esc(sh.kicker || "ورقة مراجعة")) + "</span></span></button>";
   }
 
+  function subjectIcon(name) {
+    var n = String(name || "").toLowerCase()
+      .replace(/[\u064b-\u065f\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي");
+    var kind = "book";
+    var rules = [
+      ["physics", ["فيزياء", "فيزيا", "physics"]],
+      ["chemistry", ["كيمياء", "chemistry"]],
+      ["biology", ["احياء", "بيولوجيا", "biology"]],
+      ["math", ["رياضيات", "رياضه", "حساب", "mathematics", "math"]],
+      ["foreign", ["لغة اجنبية", "لغه اجنبيه", "انجليزي", "انجليزية", "الانجليزية", "فرنسي", "فرنسية", "فرنساوي", "english", "french"]],
+      ["history", ["تاريخ", "history"]],
+      ["geography", ["جغرافيا", "جغرافي", "geography"]],
+      ["philosophy", ["فلسفة", "فلسفه", "منطق", "philosophy"]],
+      ["quran", ["قران", "قرآن", "quran"]],
+      ["hadith", ["حديث", "hadith"]],
+      ["tawheed", ["توحيد", "عقيدة", "عقيده"]],
+      ["sarf", ["صرف"]],
+      ["nahw", ["نحو"]],
+      ["balagha", ["بلاغة", "بلاغه"]],
+      ["tafsir", ["تفسير"]],
+      ["literature", ["ادب", "أدب", "نصوص"]],
+      ["technology", ["تكنولوجيا", "تقنية", "حاسب", "كمبيوتر", "ict", "technology"]],
+      ["art", ["تربية فنية", "تربيه فنيه", "فنية", "فنون", "رسم", "art"]],
+      ["arabic", ["لغة عربية", "لغه عربيه", "عربي", "arabic"]]
+    ];
+    for (var i = 0; i < rules.length; i++) {
+      for (var j = 0; j < rules[i][1].length; j++) {
+        var key = rules[i][1][j].toLowerCase().replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي");
+        if (n.indexOf(key) !== -1) { kind = rules[i][0]; i = rules.length; break; }
+      }
+    }
+    var paths = {
+      physics: '<ellipse cx="12" cy="12" rx="9" ry="3.7"/><ellipse cx="12" cy="12" rx="9" ry="3.7" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.7" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+      chemistry: '<path d="M9 3h6M10 3v6l-5.2 8.4A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2-3.6L14 9V3"/><path d="M8 15h8"/>',
+      biology: '<path d="M20.5 3.5C12 3.3 5.2 6.4 5.2 12.5c0 4.1 3.1 6.5 6.4 6.5 6.1 0 9-7.4 8.9-15.5Z"/><path d="M3.5 21c3.7-5.4 7.2-8.1 13-11"/>',
+      math: '<path d="M17.5 5H7l5.8 7L7 19h10.5"/>',
+      arabic: '<path d="M4 5.5c3.2-1.4 5.8-.7 8 1.2 2.2-1.9 4.8-2.6 8-1.2v13c-3.2-1.1-5.8-.6-8 1.2-2.2-1.8-4.8-2.3-8-1.2z"/><path d="M12 7v12M7 10h2m6 0h2m-10 3h3m4 0h3"/>',
+      foreign: '<path d="M4 5.5h8a3 3 0 0 1 3 3v10H7a3 3 0 0 0-3 2z"/><path d="M20 5.5h-5v13h2a3 3 0 0 1 3 2zM7 9h4M7 12h4"/>',
+      history: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v15H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 7h12a2 2 0 0 1 2 2v10M8 8v7l2-1.5 2 1.5V8"/>',
+      geography: '<circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c2.2 2.4 3.3 5.4 3.3 9S14.2 18.6 12 21c-2.2-2.4-3.3-5.4-3.3-9S9.8 5.4 12 3Z"/>',
+      philosophy: '<path d="M9 18h6m-5 3h4M8.2 14.5A7 7 0 1 1 16 14c-.8.6-1 1.2-1 2H9c0-.7-.2-1.1-.8-1.5Z"/><path d="M12 2v2M4.9 5l1.4 1.4M19.1 5l-1.4 1.4"/>',
+      quran: '<path d="M4 6c3-1.3 5.7-.7 8 1.2C14.3 5.3 17 4.7 20 6v13c-3-1-5.7-.5-8 1.2C9.7 18.5 7 18 4 19z"/><path d="M12 7v12M8 10h2m4 0h2m-8 3h3m3 0h2"/><path d="m18.3 2 .5 1.2L20 3.7l-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/>',
+      hadith: '<path d="M4 5.5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
+      tawheed: '<path d="m12 3 2.1 5.1 5.5.4-4.2 3.6 1.3 5.4-4.7-2.9-4.7 2.9 1.3-5.4-4.2-3.6 5.5-.4z"/><path d="M6 20h12"/>',
+      sarf: '<path d="M7 7h12l-2.5-2.5M17 17H5l2.5 2.5"/><path d="M19 7l-3 3M5 17l3-3"/>',
+      nahw: '<path d="M8 4H6a2 2 0 0 0-2 2v3a3 3 0 0 1-3 3 3 3 0 0 1 3 3v3a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v3a3 3 0 0 0 3 3 3 3 0 0 0-3 3v3a2 2 0 0 1-2 2h-2M9 9h6M9 12h6M9 15h6"/>',
+      balagha: '<path d="m4 18 9.5-9.5 3 3L7 21H4zM12 7l2-2 3 3-2 2M18 4l.6 1.4L20 6l-1.4.6L18 8l-.6-1.4L16 6l1.4-.6z"/>',
+      tafsir: '<path d="M4 6c3-1.3 5.7-.7 8 1.2C14.3 5.3 17 4.7 20 6v13c-3-1-5.7-.5-8 1.2C9.7 18.5 7 18 4 19z"/><path d="M12 7v12M7 10h2m6 0h2m-8 3h3"/><circle cx="18" cy="17" r="2.5"/><path d="m20 19 2 2"/>',
+      literature: '<path d="M5 20 16.5 4l3 2L8 22zM4 19l4 3M14 7l3 2"/><path d="M4 4h7M4 7h4"/>',
+      technology: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/>',
+      art: '<path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h1.4A4.5 4.5 0 0 0 22 10.2C22 6.2 17.5 3 12 3Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/>',
+      book: '<path d="M4 5.5c3-1.3 5.7-.7 8 1.2 2.3-1.9 5-2.5 8-1.2v13c-3-1-5.7-.5-8 1.2-2.3-1.7-5-2.2-8-1.2z"/><path d="M12 7v12M7 10h3m5 0h3m-11 3h3m5 0h3"/>'
+    };
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + paths[kind] + '</svg>';
+  }
+
   /* مادة مختارة: الرئيسية بتتعرض مفلترة عليها */
   var SUBJ = "";
   function subjectHTML(c) {
@@ -1513,7 +1573,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
         var s = subj[id] || {};
         var n = Object.keys(c.sheets || {}).filter(function (k) { return (c.sheets[k] || {}).subject === id; }).length;
         h += '<button class="sub" data-act="subject" data-arg="' + esc(id) + '">' +
-          '<span class="sub-i">' + esc((s.name || id).slice(0, 1)) + "</span>" +
+          '<span class="sub-i" aria-hidden="true">' + subjectIcon(s.name || id) + "</span>" +
           '<span class="sub-x"><span class="sub-n">' + esc(s.name || id) + "</span>" +
           '<span class="sub-c">' + (n ? ar(n) + " ورقة" : "—") + "</span></span></button>";
       });
@@ -2074,6 +2134,7 @@ try {
       </div>
       <div class="cxann-hl">الاشتراك <b>٢٥٠</b> جنيه للترم كامل.</div>
       <div class="cxann-s">الاشتراك هيفتح مع بداية الترم التاني إن شاء الله.</div>
+      <div class="cxann-s">اضغط تمام للمتابعة</div>
       <button class="cxann-b" type="button" onclick="cxAnnClose()">تمام</button>
     </div>
   </div>
@@ -2108,17 +2169,20 @@ try {
     if ((e.key === "Escape" || e.key === "Esc") && !box.classList.contains("hidden")) window.cxAnnClose();
   });
 
-  /* الإعلان جوه التطبيق مش على شاشة الدخول:
-     بيظهر لما البوابة تتقفل والهيدر يبان. */
+  /* الإعلان يظهر قبل الدخول لأول مرة، بينما شريطه يظل محصورًا داخل التطبيق. */
   function appOn() {
     var g = document.getElementById("gate"), t = document.getElementById("top");
     return !!(g && g.classList.contains("hidden") && t && !t.classList.contains("hidden"));
+  }
+  function gateReady() {
+    var g = document.getElementById("gate"), sp = document.getElementById("splash"), start = document.getElementById("g-start");
+    return !!(g && !g.classList.contains("hidden") && start && !start.classList.contains("hidden") && (!sp || sp.classList.contains("out")));
   }
   function sync() {
     var on = appOn();
     bar.classList.toggle("hidden", !on);
     document.body.classList.toggle("cx-ann-on", on);
-    if (on && !seen() && box.classList.contains("hidden")) window.cxAnnOpen();
+    if ((on || gateReady()) && !seen() && box.classList.contains("hidden")) window.cxAnnOpen();
   }
   sync();
   setInterval(sync, 600);
