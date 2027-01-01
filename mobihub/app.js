@@ -158,6 +158,8 @@
   auth.onAuthStateChanged(function (user) {
     MH.user = user || null;
     if (!user) { MH.shop = null; showAuth(); return; }
+    // الجلسة المجهولة بتاعة تطبيق تاني على نفس الدومين مش بتاعتنا
+    if (user.isAnonymous) { auth.signOut(); return; }
     showApp();
     MH.loadShop();
   });
@@ -171,7 +173,7 @@
         MH.shop = { name: MH.user.email, city: "", phone: "", active: true };
         MH.rulesBlocked = true;
       }
-      MH.$("#shop-name").textContent = MH.shop.name || MH.user.email;
+      MH.$("#shop-name").textContent = MH.shop.name || MH.user.email || "محل جديد";
       if (MH.shop.active === false) {
         MH.$("#screen").innerHTML = '<div class="card"><h3>الحساب موقوف</h3><p>المحل ده متوقف من لوحة التحكم. كلّم الإدارة لتفعيله تاني.</p></div>';
         return;
@@ -182,7 +184,8 @@
       if (MH.loadOffers) MH.loadOffers();
     }).catch(function (e) {
       MH.rulesBlocked = true;
-      MH.$("#shop-name").textContent = MH.user.email;
+      MH.shop = MH.shop || { name: MH.user.email || "محل جديد", city: "", phone: "", active: true };
+      MH.$("#shop-name").textContent = MH.shop.name;
       MH.render();
     });
   };
@@ -252,7 +255,7 @@
     var recent = MH.devices.slice(0, 5);
     return '' +
       rulesBanner() +
-      '<div class="tabhead"><h2>أهلاً، ' + MH.esc(MH.shop.name || "") + '</h2></div>' +
+      '<div class="tabhead"><h2>أهلاً، ' + MH.esc((MH.shop && MH.shop.name) || "") + '</h2></div>' +
       '<div class="stats">' +
         '<div class="stat"><div class="k">أجهزة في المخزون</div><div class="v blue">' + MH.num(s.inStock) + '</div></div>' +
         '<div class="stat"><div class="k">صافي الربح</div><div class="v green">' + MH.money(s.profit) + '</div></div>' +
