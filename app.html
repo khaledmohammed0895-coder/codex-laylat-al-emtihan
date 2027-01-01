@@ -866,7 +866,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     smsg("بنجهّز صفحة جوجل…", true);
     try {
       return ensurePersistence().then(function () { return A.FB.auth.signInWithRedirect(provider); }).catch(function (e) {
-        var c = String((e && e.code) || "");
+        var c = String((e && (e.code || e.name || e.message)) || "");
         if (c.indexOf("unauthorized-domain") !== -1) { smsg("الدخول بجوجل مش مفعّل على اللينك ده — كلّم صاحب التطبيق."); return; }
         if (c.indexOf("operation-not-allowed") !== -1) { smsg("الدخول بجوجل مقفول على السيرفر — كلّم صاحب التطبيق."); return; }
         showWebHelp();
