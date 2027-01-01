@@ -1,0 +1,16 @@
+{
+  "name": "MobiHub OS — سيستم محلات الموبايلات",
+  "short_name": "MobiHub",
+  "description": "سيستم إدارة محلات الموبايلات + بورصة التجار المشتركة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f6fb",
+  "theme_color": "#0a2540",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

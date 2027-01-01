@@ -1,0 +1,100 @@
+rules_version = '2';
+
+/* ============================================================
+   MobiHub OS — Firestore rules
+   تصميم&تطوير Eng.khaled Mohammed — CODE.X © 2026
+
+   مهم: ده مش ملف بديل لقواعدك الحالية.
+   خد القواعد الشغالة عندك دلوقتي (بتاعة تطبيق المراجعة) وضيف
+   البلوكات اللي تحت جواها، جوه match /databases/{database}/documents
+   وقبل القوس الأخير. متشيلش أي قاعدة موجودة.
+
+   قبل النشر: بدّل OWNER_EMAIL_HERE بجيميلك (لو عايز لوحة التحكم
+   تفتحلك بالجيميل ده من غير ما تعمل وثيقة admins).
+   ============================================================ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ---------- helpers ---------- */
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwnerOf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return signedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email in ['OWNER_EMAIL_HERE']
+      );
+    }
+
+    /* ---------- shops ---------- */
+    match /shops/{shopId} {
+      // صاحب المحل بس (أو المالك) يقدر يقرأ بيانات المحل
+      allow read: if isOwnerOf(shopId) || isAdmin();
+
+      // أول تسجيل: الإيميل لازم يطابق إيميل الحساب، والوثيقة تبدأ نشطة
+      allow create: if isOwnerOf(shopId)
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.active == true;
+
+      // صاحب المحل يعدّل بياناته بس — ميقدرش يغيّر active
+      // (active بيتغير من لوحة تحكم المالك بس)
+      allow update: if (isOwnerOf(shopId)
+                        && request.resource.data.active == resource.data.active
+                        && request.resource.data.email == resource.data.email)
+                    || isAdmin();
+
+      allow delete: if isAdmin();
+
+      // أجهزة المحل — صاحب المحل بس. مفيش أي محل تاني يقدر يقرأ أسعار الشراء
+      match /devices/{deviceId} {
+        allow read, write: if isOwnerOf(shopId) || isAdmin();
+      }
+
+      // تذاكر الصيانة — صاحب المحل بس
+      match /tickets/{ticketId} {
+        allow read, write: if isOwnerOf(shopId) || isAdmin();
+      }
+    }
+
+    /* ---------- البورصة (offers) ----------
+       كل محل مسجّل يقدر يقرأ العروض، وكل محل يكتب عرضه هو بس.
+       سعر الشراء ممنوع يتكتب في العرض أصلًا. */
+    match /offers/{offerId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && request.resource.data.shopId == request.auth.uid
+                    && !('buyPrice' in request.resource.data);
+      allow update: if signedIn()
+                    && resource.data.shopId == request.auth.uid
+                    && request.resource.data.shopId == request.auth.uid
+                    && !('buyPrice' in request.resource.data);
+      allow delete: if signedIn() && resource.data.shopId == request.auth.uid;
+    }
+
+    /* ---------- طلبات البورصة ----------
+       المرسل يكتب، والمرسل والمستلم بس يقرأوا. */
+    match /requests/{reqId} {
+      allow create: if signedIn() && request.resource.data.fromShopId == request.auth.uid;
+      allow read: if signedIn()
+                  && (resource.data.toShopId == request.auth.uid
+                      || resource.data.fromShopId == request.auth.uid);
+      allow update, delete: if false;
+    }
+
+    /* ---------- admins ----------
+       وثيقة admins/<uid> = مالك. بتتعمل من الكونسول بس. */
+    match /admins/{uid} {
+      allow read: if isOwnerOf(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    /* ============================================================
+       ↓↓↓ القواعد الحالية بتاعتك (تطبيق المراجعة) تتحط هنا زي ما هي ↓↓↓
+       ============================================================ */
+
+  }
+}
