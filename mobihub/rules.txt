@@ -1,0 +1,405 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    function isSuspended() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('status', 'active') is string
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('status', 'active').trim() == 'suspended';
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && !isSuspended();
+    }
+
+    function isOwner() {
+      return isAdmin()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', 'owner') is string
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', 'owner').trim() == 'owner';
+    }
+
+    // رقم الطالب المسجّل في وثيقته (أرقام بس)
+    function myPhone() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phone', '')
+        : '';
+    }
+
+    // صف الطالب من وثيقته (prep1 … sec2) — بيتستخدم لملفات الصفوف
+    function myGrade() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('grade', '')
+        : '';
+    }
+
+    // الحجب بقى ماسك بالاتنين: علامة blocked على الحساب، أو الرقم في blockedPhones
+    function isBlocked() {
+      return signedIn()
+        && (
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('blocked', false) == true)
+          || (myPhone() is string
+              && myPhone().matches('^[0-9]{8,15}$')
+              && exists(/databases/$(database)/documents/blockedPhones/$(myPhone())))
+        );
+    }
+
+    // موافقة صاحب التطبيق على رقم الطالب: الحقل اللي اللوحة بتكتبه هو phoneStatus
+    function isApproved() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phoneStatus', '') is string
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phoneStatus', '').trim() == 'approved'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('blocked', false) != true;
+    }
+
+    // أي مستخدم مسجّل (جوجل أو كود) بيقرا المحتوى — من غير موافقة.
+    // الحجب من الأدمن لسه بيمنعه.
+    function mayRead() {
+      return signedIn() && !isBlocked();
+    }
+
+    // ===== admins: قراءة للأدمن بس، ومفيش كتابة من التطبيق خالص (الكونسول بس) =====
+    match /admins/{uid} {
+      // كل أدمن يقرا وثيقته هو بس (اللوحة بتقرا admins/{uid} بتاعها).
+      // مفيش كتابة من العميل خالص — الأدوار بتتظبط من الكونسول بس.
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // ===== blockedPhones: الأرقام المحجوبة =====
+    // الأدمن بس هو اللي بيكتب فيها. الطالب يقرا وثيقة رقمه هو بس.
+    match /blockedPhones/{phone} {
+      allow read: if isAdmin()
+                    || (signedIn()
+                        && phone.matches('^[0-9]{8,15}$')
+                        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+                        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phone', '') == phone);
+      allow write: if isAdmin();
+    }
+
+    // ===== users: كل طالب على وثيقته هو، وبحقول محددة بس =====
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.keys()
+                         .hasOnly(['phone','name','email','displayName','phoneStatus','notifications','lang','progress','notes','grade','gradeName','lastLoginAt','videoProgress','approvedAt'])
+                    && !request.resource.data.get('blocked', false)
+                    && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 160))
+                    && (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 80))
+                    && (!('phoneStatus' in request.resource.data) || request.resource.data.phoneStatus == 'pending')
+                    && (!('phone' in request.resource.data) || (request.resource.data.phone is string && request.resource.data.phone.size() <= 20))
+                    && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 80))
+                    && (!('grade' in request.resource.data) || (request.resource.data.grade is string && request.resource.data.grade.size() <= 16))
+                    && (!('gradeName' in request.resource.data) || (request.resource.data.gradeName is string && request.resource.data.gradeName.size() <= 40));
+
+      // الطالب بيعدّل بياناته هو بس وبحقول محددة. phoneStatus مش من ضمنها خالص:
+      // الموافقة بيكتبها الأدمن من اللوحة، ومفيش أي استثناء لرقم حد.
+      allow update: if isAdmin()
+                    || (signedIn() && request.auth.uid == uid
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['phone','name','email','displayName','phoneStatus','notifications','lang','progress','notes','grade','gradeName','lastLoginAt','videoProgress'])
+                        && (!('email' in request.resource.data.diff(resource.data).affectedKeys())
+                            || (request.resource.data.email is string && request.resource.data.email.size() <= 160))
+                        && (!('displayName' in request.resource.data.diff(resource.data).affectedKeys())
+                            || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 80))
+                        && (!('phoneStatus' in request.resource.data.diff(resource.data).affectedKeys())
+                            || request.resource.data.phoneStatus == 'pending')
+                        && (!('phone' in request.resource.data.diff(resource.data).affectedKeys())
+                            || (request.resource.data.phone is string
+                                && request.resource.data.phone.size() <= 20
+                                && request.resource.data.phone.matches('^[0-9]{8,15}$')))
+                        && (!('name' in request.resource.data.diff(resource.data).affectedKeys())
+                            || (request.resource.data.name is string && request.resource.data.name.size() <= 80))
+                        && (!('grade' in request.resource.data.diff(resource.data).affectedKeys())
+                            || (request.resource.data.grade is string && request.resource.data.grade.size() <= 16))
+                        && (!('gradeName' in request.resource.data.diff(resource.data).affectedKeys())
+                            || (request.resource.data.gradeName is string && request.resource.data.gradeName.size() <= 40)));
+
+      allow delete: if isOwner()
+                    || (signedIn() && request.auth.uid == uid
+                        && resource.data.get('blocked', false) != true);
+    }
+
+    // ===== المحتوى: قراءة لأي مستخدم مسجّل، وكتابة للأدمن بس =====
+    match /content/{grade} {
+      // إجابات الأوراق (‎__ans_) ليها بند لوحده تحت
+      allow read: if (isAdmin() || (mayRead() && isApproved())) && !grade.matches('.*__ans_.*');
+      allow create, update: if isAdmin();
+      allow delete: if isOwner();
+    }
+
+    // إجابات الأوراق: ممنوعة قبل وقت الإفراج، وبتتقرا بعد releaseAt (مللي ثانية) بس
+    match /content/{docId} {
+      allow read: if isAdmin()
+                    || ((mayRead() && isApproved())
+                        && docId.matches('.*__ans_.*')
+                        && 'releaseAt' in resource.data
+                        && (resource.data.releaseAt is int || resource.data.releaseAt is float)
+                        && request.time.toMillis() >= resource.data.releaseAt);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ===== ملفات الصفوف (PDF وغيره) =====
+    // كل ملف وثيقة في files فيها grade/title/size/chunks، والملف نفسه أجزاء في
+    // files/{id}/chunks (كل جزء سلسلة base64). مفيش Storage على الخطة المجانية.
+    // القراءة: الأدمن، أو طالب مسجّل مش محجوب وصفه هو صف الملف بالظبط.
+    // صف تاني أو حساب محجوب: ممنوع تمامًا. الكتابة للأدمن بس.
+    match /files/{fileId} {
+      allow read: if isAdmin()
+                    || ((mayRead() && isApproved())
+                        && myGrade() != ''
+                        && resource.data.grade == myGrade());
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+
+      match /chunks/{idx} {
+        allow read: if isAdmin()
+                      || ((mayRead() && isApproved())
+                          && myGrade() != ''
+                          && resource.data.g == myGrade());
+        allow create, update, delete: if isAdmin();
+      }
+    }
+
+    // ===== سجل الجلسات: وثيقة واحدة لكل جلسة =====
+    // الطالب بيكتب جلسته هو بس (وقت الدخول، آخر شاشة، المدة)، والأدمن بس بيقراها.
+    match /sessions/{id} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    match /subjects/{id} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin();
+      allow delete: if isOwner();
+    }
+
+    match /days/{id} {
+      allow read: if isAdmin() || mayRead();
+      allow create, update: if isAdmin();
+      allow delete: if isOwner();
+    }
+
+    match /sheets/{id} {
+      allow read: if isAdmin() || (mayRead() && isApproved());
+      allow create, update: if isAdmin();
+      allow delete: if isOwner();
+    }
+
+    // إعدادات التطبيق (رقم الدعم + بانر الصيانة): التطبيق بيقراها قبل الدخول
+    match /meta/app {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if isOwner();
+    }
+
+    // meta/securityCheck فيه إيميلات أدمن وملاحظات حالة — للأدمن بس
+    match /meta/securityCheck {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if isOwner();
+    }
+
+    match /meta/{id} {
+      allow read: if (isAdmin() || mayRead()) && id != 'securityCheck';
+      allow create, update: if isAdmin();
+      allow delete: if isOwner();
+    }
+
+    // ===== طلبات الدخول بالرقم: وثيقة ثابتة لكل رقم اسمها p<الرقم> + طلبات عشوائية للجهاز =====
+    match /phoneLogins/{reqId} {
+      // القراءة: الأدمن أو صاحب الوثيقة بس — مفيش قراءة لأرقام تانية
+      allow read: if isAdmin()
+                    || (signedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if (isAdmin()
+                        && reqId.matches('^p[0-9]{8,15}$')
+                        && request.resource.data.keys().hasOnly(['phone','uid','code','name','at','reqId','phoneStatus']))
+                    || (signedIn()
+                        && reqId.size() >= 16 && reqId.size() <= 64
+                        && request.resource.data.keys().hasAll(['phone','uid','at','reqId'])
+                        && request.resource.data.keys().hasOnly(['phone','uid','name','at','reqId'])
+                        && request.resource.data.reqId == reqId
+                        && request.resource.data.uid == request.auth.uid
+                        && request.resource.data.phone is string
+                        && request.resource.data.phone.matches('^[0-9]{8,15}$')
+                        && request.resource.data.at is timestamp
+                        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 80)));
+
+      allow update: if isAdmin()
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['code','seen','uid','name','phone','phoneStatus']);
+
+      allow delete: if isAdmin();
+    }
+
+    // ===== سجل محاولات الدخول: إنشاء مسموح، قراءة للأدمن بس =====
+    match /loginAttempts/{doc} {
+      allow create: if request.resource.data.keys().hasOnly(['email','at','ok','outcome','method','err','pwLen','ua','platform','screen','lang','ip','app'])
+        && request.resource.data.keys().hasAll(['email','at','ok','outcome','method','err','pwLen','ua','platform','screen','lang','ip','app'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 160
+        && request.resource.data.at is timestamp
+        && request.resource.data.ok is bool
+        && request.resource.data.outcome in ['ok','failed','suspended']
+        && request.resource.data.method in ['password','google']
+        && request.resource.data.err is string && request.resource.data.err.size() <= 120
+        && request.resource.data.pwLen is int && request.resource.data.pwLen >= 0 && request.resource.data.pwLen <= 200
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 300
+        && request.resource.data.platform is string && request.resource.data.platform.size() <= 120
+        && request.resource.data.screen is string && request.resource.data.screen.size() <= 32
+        && request.resource.data.lang is string && request.resource.data.lang.size() <= 24
+        && request.resource.data.ip is string && request.resource.data.ip.size() <= 64
+        && request.resource.data.app in ['student','admin'];
+      allow read: if isAdmin();
+      allow update: if false;
+      allow delete: if isOwner();
+    }
+
+    // ===== حضور الطلبة =====
+    match /presence/{uid} {
+      allow read: if isAdmin();
+      allow write: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // ===== سجل الخروج =====
+    match /logouts/{doc} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','kind','name','email','at'])
+        && request.resource.data.keys().hasAll(['uid','kind','name','email','at'])
+        && request.resource.data.kind in ['admin','student']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() <= 160
+        && request.resource.data.at is timestamp;
+      allow read: if isAdmin();
+      allow update, delete: if isOwner();
+    }
+
+    // ===== سجل التدقيق =====
+    match /audit/{id} {
+      allow create: if isAdmin()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.get('at', null) != null;
+      allow read: if isOwner();
+      allow update, delete: if false;
+    }
+
+    // ===== طلبات الأدمن (إيقاف/حذف حساب) =====
+    match /requests/{doc} {
+      allow create: if isAdmin()
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['kind','targetUid','targetEmail','targetName','byUid','byName','at','status','note'])
+        && request.resource.data.keys().hasAll(['kind','targetUid','targetEmail','targetName','byUid','byName','at','status','note'])
+        && request.resource.data.kind in ['suspend','unsuspend','delete']
+        && request.resource.data.targetUid is string && request.resource.data.targetUid.size() <= 128
+        && request.resource.data.targetEmail is string && request.resource.data.targetEmail.size() <= 160
+        && request.resource.data.targetName is string && request.resource.data.targetName.size() <= 80
+        && request.resource.data.byName is string && request.resource.data.byName.size() <= 80
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.at is timestamp;
+      allow read: if isAdmin();
+      allow update: if isOwner()
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedBy','decidedAt'])
+        && request.resource.data.status in ['approved','rejected'];
+      allow delete: if isOwner();
+    }
+
+    // ===== إشعارات: الأدمن يكتب، والطالب يقرا اللي موجّه له، وبيعلّم مقروء بس =====
+    match /notifs/{id} {
+      // إشعارات الصف: أي طالب صفه = الصف المكتوب في الإشعار، حتى لو سجل بعد ما الإشعار اتبعت.
+      // (الشرط على grade بس عشان الاستعلام where('grade','==',صفه) يقدر يتحقق منه.)
+      allow read: if signedIn()
+                    && (isAdmin()
+                        || resource.data.get('audience', '') == 'all'
+                        || request.auth.uid in resource.data.get('to', [])
+                        || (myGrade() != '' && resource.data.grade == myGrade()));
+
+      allow create: if isAdmin()
+                    && request.resource.data.keys().hasAll(['title','body','at','by','audience','grade','to','readBy'])
+                    && request.resource.data.keys().hasOnly(['title','body','at','by','audience','grade','to','readBy','action','fileId'])
+                    // إشعار الملف: action=files و fileId=معرّف الملف — اختياريين، وبس الأدمن بيكتبهم
+                    && (!('action' in request.resource.data) || (request.resource.data.action is string && request.resource.data.action.size() <= 20))
+                    && (!('fileId' in request.resource.data) || (request.resource.data.fileId is string && request.resource.data.fileId.size() <= 40))
+                    && request.resource.data.title is string && request.resource.data.title.size() <= 120
+                    && request.resource.data.body is string && request.resource.data.body.size() <= 1200
+                    && request.resource.data.audience in ['all','grade','uid']
+                    && request.resource.data.grade is string
+                    && request.resource.data.by is string && request.resource.data.by.size() <= 160
+                    && request.resource.data.at is timestamp
+                    && request.resource.data.to is list && request.resource.data.to.size() <= 5000
+                    && request.resource.data.readBy is list && request.resource.data.readBy.size() == 0;
+
+      allow update: if isAdmin()
+                    || (signedIn()
+                        && (resource.data.get('audience', '') == 'all'
+                            || request.auth.uid in resource.data.get('to', []))
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
+                        && request.resource.data.readBy is list);
+
+      allow delete: if isAdmin();
+    }
+
+    /* ================= MobiHub OS ================= */
+    function mhShop() {
+      return signedIn() && exists(/databases/$(database)/documents/shops/$(request.auth.uid));
+    }
+    function mhAdmin() {
+      return signedIn() && request.auth.token.email == 'khaledmohammed0895@gmail.com';
+    }
+
+    match /shops/{shopId} {
+      allow read: if (signedIn() && request.auth.uid == shopId) || mhAdmin();
+      allow create: if signedIn()
+                    && request.auth.uid == shopId
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.active == true;
+      allow update: if (signedIn() && request.auth.uid == shopId
+                        && request.resource.data.active == resource.data.active
+                        && request.resource.data.email == resource.data.email)
+                    || mhAdmin();
+      allow delete: if mhAdmin();
+
+      match /devices/{deviceId} {
+        allow read, write: if (signedIn() && request.auth.uid == shopId) || mhAdmin();
+      }
+      match /tickets/{ticketId} {
+        allow read, write: if (signedIn() && request.auth.uid == shopId) || mhAdmin();
+      }
+    }
+
+    match /offers/{offerId} {
+      allow read: if mhShop() || mhAdmin();
+      allow create: if mhShop()
+                    && request.resource.data.shopId == request.auth.uid
+                    && !('buyPrice' in request.resource.data);
+      allow update: if mhShop()
+                    && resource.data.shopId == request.auth.uid
+                    && request.resource.data.shopId == request.auth.uid
+                    && !('buyPrice' in request.resource.data);
+      allow delete: if (mhShop() && resource.data.shopId == request.auth.uid) || mhAdmin();
+    }
+
+    match /requests/{reqId} {
+      allow create: if mhShop() && request.resource.data.fromShopId == request.auth.uid;
+      allow read: if signedIn()
+                  && (resource.data.toShopId == request.auth.uid
+                      || resource.data.fromShopId == request.auth.uid);
+      allow update, delete: if false;
+    }
+    /* =============== نهاية MobiHub OS =============== */
+
+  }
+}
