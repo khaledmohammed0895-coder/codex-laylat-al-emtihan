@@ -393,7 +393,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2027-01-01-4039",
+    build: "2027-01-01-4040",
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
@@ -434,6 +434,12 @@ tr:last-child td{border-bottom:0}
     if (a === "schedule") { ev.preventDefault(); return window.cxSchedule(id); }
     if (a === "clearrelease") { ev.preventDefault(); return window.cxClearRelease(id); }
     if (a === "delfile") { ev.preventDefault(); return window.cxDeleteFile(id); }
+    if (a === "wacopy") {
+      ev.preventDefault();
+      try { navigator.clipboard.writeText(WA_MSG).then(function () { cxToast("الرسالة اتنسخت"); }, function () { cxToast("مش قادر أنسخ"); }); }
+      catch (e) { cxToast("مش قادر أنسخ"); }
+      return;
+    }
   });
   function ar(n) { return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
   function digits(v) { return String(v == null ? "" : v).replace(/\D/g, ""); }
@@ -452,6 +458,22 @@ tr:last-child td{border-bottom:0}
   }
   function waText(code) {
     return "هذا هو رمز التحقق الخاص بك من تطبيق مراجعة ليلة الامتحان، رجاء أخذ الرقم ووضعه في مراجعة ليلة الامتحان وسيتم فتح التطبيق فورًا\n" + String(code || "");
+  }
+  /* رسالة الواتساب الجاهزة — بتتنسخ أو بتتبعت لطالب من كشف المتصلين */
+  var WA_MSG = "تم إضافة الصفوف العامة للتطبيق 🎉\n\nدلوقتي تقدر تختار صفك من قسم «عام»:\n• الأول والتاني والتالت الإعدادي\n• أولى ثانوي\n• تانية ثانوي علمي وتانية ثانوي أدبي\n\nكل صف فيه مواده وفيديوهات الشرح ومراجعات ليلة الامتحان.\n\nادخل التطبيق واختار صفك من زرار الصف فوق 👇\nhttps://is.gd/codex_emtihan";
+  function cxToast(t) {
+    var host = document.getElementById("rc-toasts");
+    if (!host) return;
+    var el = document.createElement("div");
+    el.className = "toast on";
+    el.textContent = String(t || "");
+    host.appendChild(el);
+    setTimeout(function () { el.classList.remove("on"); setTimeout(function () { try { el.remove(); } catch (e) {} }, 300); }, 1800);
+  }
+  function waMsgLink(phone) {
+    var d = waDigits(phone);
+    if (!/^[0-9]{8,15}$/.test(d)) return "";
+    return "https://wa.me/" + d + "?text=" + encodeURIComponent(WA_MSG).replace(/%20/g, "+");
   }
   function waLink(phone, code) {
     var d = waDigits(phone);
@@ -878,17 +900,20 @@ tr:last-child td{border-bottom:0}
       var seenTxt = last ? rcAgo(last) : "—";
       var btn = '<button class="btn ' + (r.blocked ? "" : "danger") + '" data-act="block" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '" data-block="' + (r.blocked ? "0" : "1") + '">' +
         (r.blocked ? "Unblock" : "Block") + "</button>";
+      var waHref = waMsgLink(r.phone);
+      var waBtn = waHref ? '<a class="btn" style="background:#25d366;color:#04361c;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-width:74px" href="' + waHref + '" target="_blank" rel="noopener">واتساب</a>' : "";
+      var cpBtn = '<button class="btn" style="background:#eef2f7;color:#0f172a;min-width:56px" data-act="wacopy">نسخ</button>';
       var noteHtml = r.note ? '<div class="rc-note">' + esc(r.note) + "</div>" : "";
       h += "<tr><td>" + esc(r.name || "—") + noteHtml + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") +
         "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + esc(seenTxt) + "</td><td>" + stateTag +
         "</td><td>" + (act ? '<span class="rc-act">' + esc(act) + "</span>" : "—") +
-        "</td><td><div class=\"row\">" + btn + "</div></td></tr>";
+        "</td><td><div class=\"row\">" + waBtn + cpBtn + btn + "</div></td></tr>";
       cards += '<div class="rc-card"><div class="rc-h"><span>' + esc(r.name || "—") + "</span>" + stateTag + "</div>" + noteHtml +
         '<div class="rc-m" dir="ltr">' + esc(r.phone || "—") + "</div>" +
         '<div class="rc-m" dir="ltr">' + esc(r.email || "—") + "</div>" +
         '<div class="rc-m">' + esc(gradeName(r.grade)) + "</div>" +
         (act ? '<div class="rc-act">' + esc(act) + "</div>" : "") +
-        '<div class="rc-f">آخر ظهور: ' + esc(seenTxt) + "</div>" + btn + "</div>";
+        '<div class="rc-f">آخر ظهور: ' + esc(seenTxt) + '</div><div class="row" style="flex-wrap:wrap;gap:6px">' + waBtn + cpBtn + btn + "</div></div>";
     });
     host.innerHTML = h + "</tbody></table>" + cards + "</div>";
   }
