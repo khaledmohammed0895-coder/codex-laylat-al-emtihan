@@ -1079,7 +1079,12 @@ tr:last-child td{border-bottom:0}
   window.cxAdRevoke = function (uid, name) {
     uid = String(uid || "").trim();
     if (!uid || !FB.db) return;
-    if (!confirm("تشيل صلاحية الأدمن من " + (name || uid) + "؟")) return;
+    /* حماية: محدش يقدر يشيل أدمن نفسه — وإلا المالك ممكن يقفل اللوحة على نفسه */
+    if (FB.user && String(FB.user.uid) === uid) {
+      msg("ad-msg", "ده حسابك إنت — مش مسموح تشيل أدمن نفسك.");
+      return;
+    }
+    if (!confirm("تشيل صلاحية الأدمن من " + (name || uid) + "؟\n\nلو ده آخر أدمن، اللوحة هتقفل ومش هتفتح غير من كونسول فايربيز.")) return;
     msg("ad-msg", "بيشيل الصلاحية…");
     var p1 = FB.db.collection("admins").doc(uid).delete().then(function () { return { ok: 1 }; },
       function (e) { return { err: (e && e.code) || "خطأ" }; });
