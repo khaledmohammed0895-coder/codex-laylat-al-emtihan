@@ -1314,6 +1314,10 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
         if (c.indexOf("permission-denied") !== -1) {
           /* السيرفر رفض القراءة: الطالب محجوب أو مش متوافق عليه — الكاش بيتشال والطالب بيرجع للبوابة */
           notApproved("مش قادر أفتح المحتوى — لو حسابك محجوب كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
+        } else if (!CONTENT && DEFAULT_CONTENT[g]) {
+          /* فشل قراءة السيرفر لأي سبب: منسيبش الطالب واقف — بنعرض المحتوى المدمج */
+          CONTENT = applyDefaults(g, A.normalize({ grade: g }));
+          LOADERR = "";
         } else {
           LOADERR = "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
         }
