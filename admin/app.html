@@ -428,6 +428,14 @@ tr:last-child td{border-bottom:0}
 (function () {
   "use strict";
 
+  /* قفل اللوحة: نفس قفل التطبيق — لو maintenance.json فيه on:true بنروح لصفحة القفل */
+  try {
+    fetch("../maintenance.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.on === true) location.replace("../maintenance.html?v=" + Date.now()); })
+      .catch(function () {});
+  } catch (e) {}
+
   /* ---------- بانر السنة الجديدة ---------- */
   var NY_KEY = "cx4_ny27_admin";
   window.cxNy27Show = function () {
