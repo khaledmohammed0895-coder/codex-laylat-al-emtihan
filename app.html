@@ -1023,7 +1023,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       /* الاسم اللي الطالب كتبه هو اللي بيتخزن في name — displayName يفضل اسم جوجل */
       return A.userRef().set({
         email: ST.email || "", displayName: ST.displayName || "", name: nm, phone: ph,
-        phoneStatus: "pending", lastLoginAt: new Date()
+        lastLoginAt: new Date()
       }, { merge: true });
     }).then(function () {
       ST.phone = ph; ST.name = nm;
@@ -1089,7 +1089,12 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   function normalBoot() {
     if (!ST.google) return;
     A.authReady().then(function (u) {
-      if (!u || u.isAnonymous) { ST.google = false; ST.verified = false; save(); screen("start"); return; }
+      if (u && u.isAnonymous) {
+        /* جلسة مجهولة قديمة من قبل ما نقفل Anonymous — بننهيها عشان جوجل يشتغل */
+        try { A.FB.auth.signOut(); } catch (e) {}
+        ST.google = false; ST.verified = false; save(); screen("start"); return;
+      }
+      if (!u) { ST.google = false; ST.verified = false; save(); screen("start"); return; }
       A.FB.user = u;
       ST.uid = u.uid; ST.email = u.email || ST.email; ST.displayName = u.displayName || ST.displayName; save();
       if (ST.verified && A.phoneOk(ST.phone)) enter(false);
