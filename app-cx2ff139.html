@@ -684,7 +684,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
         var un = FB.auth.onAuthStateChanged(function (u) { try { un(); } catch (e) {} fin(u); },
                                            function () { try { un(); } catch (e) {} fin(null); });
       } catch (e) { fin(null); }
-      setTimeout(function () { fin(FB.auth.currentUser || null); }, 1500);
+      setTimeout(function () { fin(FB.auth.currentUser || null); }, 4000);
     });
     return authReadyP;
   }
@@ -1363,7 +1363,10 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       }).catch(function (e) {
         var c = String((e && e.code) || "");
         var needLogin = (c === "no-auth") || c.indexOf("auth/") === 0;
-        if (needLogin) {
+        if (needLogin && entered) {
+          /* إحنا جوه التطبيق خلاص — منطشّوش برّه، بنقول السبب */
+          LOADERR = "لسه مفيش جلسة دخول (" + (c || "no-auth") + ") — اضغط «جرّب تاني».";
+        } else if (needLogin) {
           /* مفيش حساب جوجل مفتوح — ده مش عطل، الطالب محتاج يدخل */
           LOADERR = "";
           try { if (window.cxBackToGate) window.cxBackToGate("دخل بحساب جوجل عشان تشوف محتوى صفك."); } catch (x) {}
@@ -1379,7 +1382,9 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
               notApproved("طلبك وصل ومستني موافقة صاحب التطبيق. لو اتأخر عليك، كلّمنا على " + A.CONFIG.support + " وهنفعّله على طول.");
             }
           }).catch(function () {
-            notApproved("مش قادر أفتح المحتوى — لو حسابك محجوب كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
+            /* مقدرناش نقرا حساب الطالب كمان — منقفلش التطبيق، بنوضّح ونخليه يجرب */
+            if (entered) LOADERR = "السيرفر رفض قراءة المحتوى وحسابك (" + (c || "permission-denied") + ") — جرّب تاني.";
+            else notApproved("مش قادر أفتح المحتوى — لو حسابك محجوب كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
           }).then(fin, fin);
           return;
         } else if (!CONTENT && DEFAULT_CONTENT[g]) {
