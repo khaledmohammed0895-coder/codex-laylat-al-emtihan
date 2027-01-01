@@ -1,5 +1,5 @@
 /* MobiHub OS service worker */
-var CACHE = "mobihub-v2";
+var CACHE = "mobihub-v3";
 var ASSETS = [
   "./", "index.html", "manifest.json", "app.js", "icon.png"
 ];
