@@ -552,7 +552,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       messagingSenderId: "29116189833",
       appId: "1:29116189833:web:ba2773a54745ebe9b94a58"
     },
-    build: "4057",                     /* رقم النسخة — بيتغير مع كل نشر */
+    build: "4058",                     /* رقم النسخة — بيتغير مع كل نشر */
     support: "",                       /* الأرقام اتشالت بطلب المالك */
     supportGroup: "https://chat.whatsapp.com/LxexcuUaHQW94gdVofO3cE",  /* جروب الدعم والشكاوي */
     grades: [
@@ -2240,7 +2240,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
        لو الملف مش موجود أو النت فصل، التطبيق بيفتح عادي. */
     try {
       fetch("maintenance.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-        if (j && j.on === true) location.replace("maintenance.html");
+        if (j && j.on === true) location.replace("maintenance.html?v=" + Date.now());
       }).catch(function () {});
     } catch (e) {}
     /* شاشة التحميل: بتتشال أول ما التطبيق يبقى جاهز، وبالكتير بعد ٦٠٠ مللي */
