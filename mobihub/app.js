@@ -148,7 +148,11 @@
           active: true, createdAt: MH.FieldValue.serverTimestamp()
         });
       })
-      .catch(function (e) { MH.msg("#signup-msg", MH.err(e), "err"); })
+      .catch(function (e) {
+        var m = MH.err(e);
+        if (e && e.code === "permission-denied") m = "الحساب اتعمل، بس قاعدة البيانات رافضة الحفظ — قواعد Firestore لسه مش متنزّلة.";
+        MH.msg("#signup-msg", m, "err");
+      })
       .then(function () { MH.busy(btn, false, "إنشاء الحساب"); });
   };
 
@@ -169,9 +173,16 @@
       if (snap.exists) {
         MH.shop = snap.data();
         MH.rulesBlocked = false;
+        MH.needsSetup = false;
       } else {
-        MH.shop = { name: MH.user.email, city: "", phone: "", active: true };
-        MH.rulesBlocked = true;
+        // الحساب موجود بس وثيقة المحل لسه مش متعملة (مثلًا القواعد كانت مقفولة وقت التسجيل)
+        MH.shop = null;
+        MH.needsSetup = true;
+        MH.rulesBlocked = false;
+        MH.$("#shop-name").textContent = MH.user.email || "";
+        MH.tab = "setup";
+        MH.render();
+        return;
       }
       MH.$("#shop-name").textContent = MH.shop.name || MH.user.email || "محل جديد";
       if (MH.shop.active === false) {
@@ -343,6 +354,41 @@
   MH.binds.home = bindHome;
   MH.views.account = viewAccount;
   MH.binds.account = bindAccount;
+
+
+  /* ---------- استكمال بيانات المحل ---------- */
+  MH.views.setup = function () {
+    return '<div class="tabhead"><h2>استكمال بيانات المحل</h2></div>' +
+      '<div class="card"><p class="badge-line">حسابك اتسجل بالفعل، محتاج بس بيانات المحل عشان تبدأ.</p>' +
+      '<label>اسم المحل</label><input id="su2-shop" placeholder="مثال: موبي هب — سموحة">' +
+      '<div class="row"><div><label>المدينة</label><input id="su2-city" placeholder="الإسكندرية"></div>' +
+      '<div><label>رقم الموبايل</label><input id="su2-phone" type="tel" placeholder="01012345678"></div></div>' +
+      '<div id="su2-msg"></div>' +
+      '<div style="margin-top:12px"><button class="btn" id="su2-save">حفظ وابدأ</button></div></div>' +
+      '<footer>تصميم&amp;تطوير <b>Eng.khaled Mohammed</b><br><b>CODE.X © 2026</b></footer>';
+  };
+  MH.binds.setup = function () {
+    var btn = MH.$("#su2-save");
+    if (!btn) return;
+    btn.onclick = function () {
+      var name = MH.$("#su2-shop").value.trim();
+      if (!name) { MH.msg("#su2-msg", "اكتب اسم المحل", "err"); return; }
+      MH.busy(btn, true, "بيحفظ…");
+      MH.shopRef().set({
+        name: name,
+        city: MH.$("#su2-city").value.trim(),
+        phone: MH.$("#su2-phone").value.trim(),
+        email: MH.user.email || "",
+        active: true,
+        createdAt: MH.FieldValue.serverTimestamp()
+      }).then(function () {
+        MH.needsSetup = false;
+        MH.tab = "home";
+        MH.loadShop();
+      }).catch(function (e) { MH.msg("#su2-msg", MH.err(e), "err"); })
+        .then(function () { MH.busy(btn, false, "حفظ وابدأ"); });
+    };
+  };
 
   /* service worker */
   if ("serviceWorker" in navigator) {
