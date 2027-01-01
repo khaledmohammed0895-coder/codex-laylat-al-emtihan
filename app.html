@@ -439,7 +439,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
         <button class="gate-btn ghost" onclick="cxForceRedirect()">جرّب الدخول من هنا برضه</button>
         <div class="gw-url" id="g-webview-url"></div>
       </div>
-      <div class="gate-hint">محتاج مساعدة؟ كلّم صاحب التطبيق على <b id="g-support0"></b></div>
+      <div class="gate-hint" id="g-help">محتاج مساعدة؟ كلّم صاحب التطبيق على <b id="g-support0"></b></div>
       <a id="g-group" class="gate-btn" href="#" target="_blank" rel="noopener" style="background:#25d366;color:#04361c;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:14px;font-weight:800;margin-top:14px">انضم لجروب الدعم والشكاوي</a>
       <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027<span id="g-ver" style="opacity:.65"></span></div>
     </div>
@@ -552,8 +552,8 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       messagingSenderId: "29116189833",
       appId: "1:29116189833:web:ba2773a54745ebe9b94a58"
     },
-    build: "4056",                     /* رقم النسخة — بيتغير مع كل نشر */
-    support: "01096840495",            /* الرقم المعروض للدعم */
+    build: "4057",                     /* رقم النسخة — بيتغير مع كل نشر */
+    support: "",                       /* الأرقام اتشالت بطلب المالك */
     supportGroup: "https://chat.whatsapp.com/LxexcuUaHQW94gdVofO3cE",  /* جروب الدعم والشكاوي */
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي",        short: "١ إعدادي" },
@@ -1166,6 +1166,8 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   window.cxGateBoot = function () {
     var s0 = $("g-support0");
     if (s0) s0.textContent = A.CONFIG.support;
+    var gh = $("g-help");
+    if (gh) gh.style.display = A.CONFIG.support ? "" : "none";
     var gv = $("g-ver");
     if (gv) gv.textContent = " · v" + String(A.CONFIG.build || "");
     var sg = String(A.CONFIG.supportGroup || "");
