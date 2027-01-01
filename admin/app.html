@@ -393,7 +393,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2027-01-01-4041",
+    build: "2027-01-01-4042",
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
@@ -900,7 +900,8 @@ tr:last-child td{border-bottom:0}
       var seenTxt = last ? rcAgo(last) : "—";
       var btn = '<button class="btn ' + (r.blocked ? "" : "danger") + '" data-act="block" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '" data-block="' + (r.blocked ? "0" : "1") + '">' +
         (r.blocked ? "Unblock" : "Block") + "</button>";
-      var waHref = waMsgLink(r.phone);
+      var waHref = "";
+      try { waHref = waMsgLink(r.phone); } catch (e) { waHref = ""; }
       var waBtn = waHref ? '<a class="btn" style="background:#25d366;color:#04361c;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-width:74px" href="' + waHref + '" target="_blank" rel="noopener">واتساب</a>' : "";
       var cpBtn = '<button class="btn" style="background:#eef2f7;color:#0f172a;min-width:56px" data-act="wacopy">نسخ</button>';
       var noteHtml = r.note ? '<div class="rc-note">' + esc(r.note) + "</div>" : "";
@@ -1134,7 +1135,7 @@ tr:last-child td{border-bottom:0}
         RC_USERS_AT = Date.now();
         msg("rc-msg", "");
         rcRender();
-      }).catch(function (e) { msg("rc-msg", "مش قادر أقرا الطلبة — " + ((e && e.code) || "خطأ")); });
+      }).catch(function (e) { msg("rc-msg", "مش قادر أقرا الطلبة — " + ((e && (e.code || e.message)) || "خطأ")); });
     } else {
       msg("rc-msg", "");
     }
