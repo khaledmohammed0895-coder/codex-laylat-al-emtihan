@@ -393,7 +393,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2027-01-01-4042",
+    build: "2027-01-01-4043",
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
@@ -1499,6 +1499,24 @@ tr:last-child td{border-bottom:0}
   sndInit();
   var bSnd = $("snd-btn");
   if (bSnd) bSnd.addEventListener("click", sndToggle);
+})();
+</script>
+
+<script>
+/* تحديث ذاتي: لو في نسخة أحدث على السيرفر، الصفحة بتعيد تحميل نفسها بنسخة جديدة
+   بدل ما الموبايل يفضل شايع نسخة قديمة من الكاش. */
+(function () {
+  var BUILD = "2027-01-01-4043";
+  try {
+    fetch("v.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (v) {
+        if (!v || !v.build || v.build === BUILD) return;
+        try { if (sessionStorage.getItem("cxadm_rl") === v.build) return; sessionStorage.setItem("cxadm_rl", v.build); } catch (e) {}
+        location.replace("app.html?t=" + Date.now());
+      })
+      .catch(function () {});
+  } catch (e) {}
 })();
 </script>
 </body>
