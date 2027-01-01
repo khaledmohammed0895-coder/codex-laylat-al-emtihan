@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2540">
+<meta name="description" content="MobiHub OS — سيستم محلات الموبايلات وبورصة التجار">
+<title>MobiHub OS — سيستم محلات الموبايلات</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#0a2540; --navy2:#123a63; --blue:#1f7ae0; --blue-l:#e8f1fb;
+  --bg:#f2f6fb; --card:#ffffff; --ink:#0f2438; --muted:#6b8299;
+  --line:#dbe6f2; --green:#0f9d58; --red:#d93025; --amber:#e8a400;
+  --radius:16px; --shadow:0 6px 18px rgba(10,37,64,.08);
+}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Cairo",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.6;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+a{color:var(--blue);text-decoration:none}
+.hide{display:none !important}
+/* ---------- header ---------- */
+#topbar{
+  position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--navy),var(--navy2));
+  color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 2px 10px rgba(10,37,64,.18)
+}
+#topbar .logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:.5px}
+#topbar .titles{flex:1;min-width:0}
+#topbar .brand{font-weight:800;font-size:15px;letter-spacing:.3px}
+#topbar .shop{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar .act{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:7px 10px;font-size:12px}
+/* ---------- layout ---------- */
+main{max-width:720px;margin:0 auto;padding:14px 14px 92px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px;font-weight:600}
+input,select,textarea{
+  width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfdff;color:var(--ink);
+  outline:none;transition:border-color .15s
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);background:#fff}
+textarea{min-height:74px;resize:vertical}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--blue);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700;
+  cursor:pointer;width:100%;transition:filter .15s
+}
+.btn:active{filter:brightness(.94)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:var(--blue-l);color:var(--navy)}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn.sm{padding:8px 12px;font-size:13px;width:auto;border-radius:10px}
+.btn.dark{background:var(--navy)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:14px;padding:12px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.stat .k{font-size:11px;color:var(--muted);font-weight:700}
+.stat .v{font-size:20px;font-weight:800;margin-top:2px}
+.stat .v.green{color:var(--green)}
+.stat .v.blue{color:var(--blue)}
+/* ---------- lists ---------- */
+.item{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.item .name{font-weight:800;font-size:14px}
+.item .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.item .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.pill.new{background:#e6f4ea;color:#0f7b3f}
+.pill.used{background:#fff4e0;color:#8a5b00}
+.pill.sold{background:#eef1f5;color:#5b6b7b}
+.pill.live{background:#e8f1fb;color:#1257a8}
+.pill.off{background:#fdecea;color:#a5271d}
+.price{font-weight:800;color:var(--navy)}
+.price.green{color:var(--green)}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:13px}
+/* ---------- tabs ---------- */
+#tabs{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;background:#fff;border-top:1px solid var(--line);
+  display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto
+}
+#tabs button{
+  flex:1;background:none;border:0;color:var(--muted);font-size:11px;font-weight:700;padding:6px 2px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px
+}
+#tabs button.on{color:var(--blue);background:var(--blue-l)}
+#tabs .ico{font-size:18px;line-height:1}
+/* ---------- auth ---------- */
+#auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:22px;max-width:460px;margin:0 auto}
+#auth .hero{text-align:center;margin-bottom:18px}
+#auth .hero .mark{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;display:grid;place-items:center;font-weight:800;margin:0 auto 10px;font-size:18px}
+#auth h1{font-size:20px;margin:0 0 4px}
+#auth p.sub{color:var(--muted);font-size:13px;margin:0}
+.switcher{display:flex;background:#e7eef7;border-radius:12px;padding:4px;margin-bottom:14px}
+.switcher button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:700;color:var(--muted)}
+.switcher button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(10,37,64,.12)}
+/* ---------- misc ---------- */
+.msg{border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+.msg.err{background:#fdecea;color:#a5271d;border:1px solid #f7c6c1}
+.msg.ok{background:#e6f4ea;color:#0f7b3f;border:1px solid #bfe3cb}
+.msg.info{background:var(--blue-l);color:#1257a8;border:1px solid #cfe2f7}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px 10px 6px;line-height:1.8}
+footer b{color:var(--navy)}
+.sheet{position:fixed;inset:0;background:rgba(8,25,42,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet .inner{background:#fff;width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h3{margin:0 0 10px;font-size:16px}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge-line{font-size:12px;color:var(--muted);margin-top:6px}
+.search{position:relative;margin-bottom:10px}
+.search input{padding-right:38px}
+.search .ic{position:absolute;right:12px;top:11px;color:var(--muted)}
+.tabhead{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px}
+.tabhead h2{font-size:17px;margin:0}
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH ================= -->
+<section id="auth" class="hide">
+  <div class="hero">
+    <div class="mark">MH</div>
+    <h1>MobiHub OS</h1>
+    <p class="sub">سيستم محلات الموبايلات + بورصة التجار</p>
+  </div>
+
+  <div class="switcher">
+    <button id="tab-login" class="on">دخول</button>
+    <button id="tab-signup">حساب جديد</button>
+  </div>
+
+  <div class="card">
+    <form id="form-login">
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="login-email" autocomplete="username" required placeholder="shop@gmail.com">
+      <label>كلمة السر</label>
+      <input type="password" id="login-pass" autocomplete="current-password" required placeholder="••••••••">
+      <div id="login-msg"></div>
+      <button class="btn" type="submit" id="login-btn">دخول</button>
+      <p style="text-align:center;margin:10px 0 0"><a href="#" id="forgot">نسيت كلمة السر؟</a></p>
+    </form>
+
+    <form id="form-signup" class="hide">
+      <label>اسم المحل</label>
+      <input id="su-shop" required placeholder="مثال: موبي هب — سموحة">
+      <div class="row">
+        <div><label>المدينة</label><input id="su-city" required placeholder="الإسكندرية"></div>
+        <div><label>رقم الموبايل</label><input id="su-phone" type="tel" required placeholder="01012345678"></div>
+      </div>
+      <label>البريد الإلكتروني (جيميل)</label>
+      <input type="email" id="su-email" autocomplete="username" required placeholder="shop@gmail.com">
+      <label>كلمة السر</label>
+      <input type="password" id="su-pass" autocomplete="new-password" required minlength="6" placeholder="٦ حروف على الأقل">
+      <div id="signup-msg"></div>
+      <button class="btn" type="submit" id="signup-btn">إنشاء الحساب</button>
+    </form>
+  </div>
+  <footer>تصميم&amp;تطوير <b>Eng.khaled Mohammed</b><br><b>CODE.X © 2026</b></footer>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hide">
+  <header id="topbar">
+    <div class="logo">MH</div>
+    <div class="titles">
+      <div class="brand">MobiHub OS</div>
+      <div class="shop" id="shop-name">—</div>
+    </div>
+    <button class="act" id="btn-logout">خروج</button>
+  </header>
+
+  <main id="screen"></main>
+
+  <nav id="tabs">
+    <button data-tab="home" class="on"><span class="ico">🏠</span>الرئيسية</button>
+    <button data-tab="stock"><span class="ico">📦</span>المخزون</button>
+    <button data-tab="market"><span class="ico">🔁</span>البورصة</button>
+    <button data-tab="tickets"><span class="ico">🛠️</span>الصيانة</button>
+    <button data-tab="account"><span class="ico">👤</span>حسابي</button>
+  </nav>
+</div>
+
+<div id="sheet-host"></div>
+
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
+<script src="firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+<script src="shop.js"></script>
+<script src="market.js"></script>
+</body>
+</html>
