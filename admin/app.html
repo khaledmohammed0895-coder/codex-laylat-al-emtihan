@@ -1692,7 +1692,7 @@ tr:last-child td{border-bottom:0}
   window.cxSettings = function () {
     var i = $("se-info"), n = $("se-nums");
     if (i) i.innerHTML =
-      '<div class="row" style="justify-content:space-between"><span>النسخة</span><b dir="ltr">' + esc(CONFIG.build) + "</b></div>" +
+      '<div class="row" style="justify-content:space-between"><span>النسخة</span><b dir="ltr">' + esc(window.CXBUILD || CONFIG.build) + "</b></div>" +
       '<div class="row" style="justify-content:space-between"><span>الحساب</span><b dir="ltr">' + esc((FB.user && FB.user.email) || "") + "</b></div>";
     if (n) n.innerHTML =
       '<div class="row" style="justify-content:space-between"><span>رقم الدعم في التطبيق</span><b dir="ltr">' + esc(CONFIG.support) + "</b></div>" +
@@ -1743,7 +1743,10 @@ tr:last-child td{border-bottom:0}
     fetch("v.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (v) {
-        if (!v || !v.build || v.build === BUILD) return;
+        if (!v || !v.build) return;
+        /* الرقم المعروض في الإعدادات يتبع السيرفر — مش نص ثابت */
+        try { window.CXBUILD = String(v.build); if (window.cxSettings) window.cxSettings(); } catch (e) {}
+        if (v.build === BUILD) return;
         try { if (sessionStorage.getItem("cxadm_rl") === v.build) return; sessionStorage.setItem("cxadm_rl", v.build); } catch (e) {}
         location.replace("app.html?t=" + Date.now());
       })

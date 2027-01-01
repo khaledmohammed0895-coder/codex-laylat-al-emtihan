@@ -366,6 +366,9 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://www.googleapis.com" crossorigin>
 
 <!-- السبلاش -->
 <div id="inst-bar" class="hidden">
@@ -681,7 +684,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
         var un = FB.auth.onAuthStateChanged(function (u) { try { un(); } catch (e) {} fin(u); },
                                            function () { try { un(); } catch (e) {} fin(null); });
       } catch (e) { fin(null); }
-      setTimeout(function () { fin(FB.auth.currentUser || null); }, 4000);
+      setTimeout(function () { fin(FB.auth.currentUser || null); }, 1500);
     });
     return authReadyP;
   }
@@ -891,7 +894,11 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   /* إظهار بوابة الدخول (بعد ما كانت مستخبية لحد ما نعرف فيه جلسة محفوظة ولا لأ) */
   /* بوابة الدخول ماتظهرش تاني لو الطالب داخل بالفعل (كانت بترجع تظهر بعد ١.٢ ثانية
      لو الجلسة المحفوظة دخلت أسرع من التايمر) */
-  function gateShow() { if (entered) return; var g = $("gate"); if (g) g.classList.remove("hidden"); }
+  function gateShow() {
+    if (entered) return;
+    var g = $("gate"); if (g) g.classList.remove("hidden");
+    if (window.cxHideSplash) window.cxHideSplash();
+  }
   /* التحويل لصفحة جوجل (redirect): الحل لما النافذة المنبثقة تفشل */
   function goRedirect() {
     var provider = new firebase.auth.GoogleAuthProvider();
@@ -1122,7 +1129,14 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   /* الجلسة المحفوظة: بنكمّل بيها لو مفيش نتيجة ريديركت */
   function normalBoot() {
     if (!ST.google) return;
-    A.authReady().then(function (u) {
+    /* لو الجلسة اتعادت خلاص، منستناش — بندخل على طول */
+    var q = null;
+    try { q = A.FB && A.FB.auth && A.FB.auth.currentUser; } catch (e) {}
+    if (q && !q.isAnonymous) { normalBootUser(q); return; }
+    A.authReady().then(function (u) { normalBootUser(u); }).catch(function () { screen("start"); });
+  }
+  function normalBootUser(u) {
+    {
       if (u && u.isAnonymous) {
         /* جلسة مجهولة قديمة من قبل ما نقفل Anonymous — بننهيها عشان جوجل يشتغل */
         try { A.FB.auth.signOut(); } catch (e) {}
@@ -1133,7 +1147,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       ST.uid = u.uid; ST.email = u.email || ST.email; ST.displayName = u.displayName || ST.displayName; save();
       if (ST.verified && A.phoneOk(ST.phone)) enter(false);
       else { gateShow(); afterGoogle(); }
-    }).catch(function () { screen("start"); });
+    }
   }
   window.cxGateBoot = function () {
     var s0 = $("g-support0");
@@ -1319,16 +1333,19 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     A.initFirebase().then(function (ok) {
       if (!ok) { LOADERR = "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."; fin(); return; }
       A.anon().then(function () {
-        return A.readContent(g);
-      }).then(function (data) {
+        /* المحتوى وملفات الصف بيتبعتوا مع بعض — مش واحد ورا التاني */
+        var needFiles = !(FILES_OK[g] || filesFresh(g));
+        var filesP = needFiles ? A.readFiles(g) : null;
+        return A.readContent(g).then(function (d) { return { d: d, fp: filesP, nf: needFiles }; });
+      }).then(function (r) {
+        var data = r && r.d;
         if (data) { CONTENT = applyDefaults(g, stripAnswers(g, data)); writeCache(g, CONTENT); LOADERR = ""; }
         else if (!CONTENT) {
           if (DEFAULT_CONTENT[g]) { CONTENT = applyDefaults(g, A.normalize({ grade: g })); }
           else { LOADERR = "مفيش محتوى لصفك لحد الآن — أول ما صاحب التطبيق ينزّل ورق صفك هيظهر هنا."; }
         }
-        /* ملفات الصف بتتقري في نفس الخطوة — لو فشلت مفيش كسر للمحتوى.
-           مرة واحدة في الجلسة للصف الواحد: كل ملف وثيقة، والقراءة بتتحسب. */
-        if (FILES_OK[g] || filesFresh(g)) {
+        /* ملفات الصف: نفس الخطوة بالتوازي — لو فشلت مفيش كسر للمحتوى. */
+        if (!r || !r.nf) {
           var __f = readFCache(g);
           FILES = __f || [];          /* صف من غير ملفات = قايمة فاضية، مش ملفات الصف اللي قبله */
           FILES_OK[g] = 1;
@@ -1336,7 +1353,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
           fin();
           return;
         }
-        return A.readFiles(g).then(function (fl) {
+        return (r.fp || Promise.resolve([])).then(function (fl) {
           FILES = fl || [];
           FILES_OK[g] = 1;
           writeFCache(g, FILES);
@@ -2151,7 +2168,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       sp.classList.add("out");
       setTimeout(function () { try { sp.remove(); } catch (e) {} }, 350);
     };
-    setTimeout(function () { if (window.cxHideSplash) window.cxHideSplash(); }, 600);
+    setTimeout(function () { if (window.cxHideSplash) window.cxHideSplash(); }, 2500);
     if (window.cxGateBoot) window.cxGateBoot();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
