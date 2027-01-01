@@ -392,6 +392,10 @@ tr:last-child td{border-bottom:0}
           <div class="row" style="margin-bottom:10px">
             <input id="ad-q" class="in" placeholder="اسم / إيميل / رقم" oninput="cxAdSearch()">
           </div>
+          <div class="row" style="margin-bottom:10px">
+            <input id="ad-uid" class="in" placeholder="أو حط الـuid بتاع الأدمن مباشرة" dir="ltr">
+            <button class="btn danger" onclick="cxAdRevoke(($('ad-uid')||{}).value,'')">شيل من الأدمن</button>
+          </div>
           <div id="ad-msg" class="msg"></div>
           <div id="ad-res"></div>
         </div>
@@ -1056,18 +1060,22 @@ tr:last-child td{border-bottom:0}
     }).join("");
   };
   window.cxAdRevoke = function (uid, name) {
+    uid = String(uid || "").trim();
     if (!uid || !FB.db) return;
     if (!confirm("تشيل صلاحية الأدمن من " + (name || uid) + "؟")) return;
     msg("ad-msg", "بيشيل الصلاحية…");
-    var p1 = FB.db.collection("admins").doc(uid).delete().catch(function () { return null; });
+    var p1 = FB.db.collection("admins").doc(uid).delete().then(function () { return { ok: 1 }; },
+      function (e) { return { err: (e && e.code) || "خطأ" }; });
     var p2 = FB.db.collection("users").doc(uid).set({ role: "student" }, { merge: true });
-    Promise.all([p1, p2]).then(function () {
+    Promise.all([p1, p2]).then(function (r) {
+      var adm = r && r[0] ? r[0] : {};
       RC_USERS[uid] = RC_USERS[uid] || {};
       RC_USERS[uid].role = "student";
       RC_ROWS = rcRowsFromUsers(RC_USERS);
       try { rcRender(); } catch (e) {}
       window.cxAdSearch();
-      msg("ad-msg", "اتشالت صلاحية الأدمن من " + (name || uid) + " ✓", true);
+      if (adm.err) msg("ad-msg", "وثيقة الأدمن (admins) مش اتشالت — " + adm.err + " · لكن role اتغيّر لـstudent");
+      else msg("ad-msg", "اتشالت صلاحية الأدمن من " + (name || uid) + " ✓", true);
     }).catch(function (e) { msg("ad-msg", "فشل — " + ((e && e.code) || "خطأ")); });
   };
   window.cxAdBlock = function (uid, name) {
