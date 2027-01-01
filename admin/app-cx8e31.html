@@ -779,6 +779,7 @@ tr:last-child td{border-bottom:0}
 
   /* ---------------- اللي دخلوا: قايمة كل اللي دخلوا التطبيق ---------------- */
   var RC_ROWS = [], RC_PRES = {}, RC_USERS = {}, RC_WIRED = false;
+  var RC_LAST = {}, RC_LAST_AT = 0;   /* آخر جلسة لكل طالب: شوهد إمتى وكان بيعمل إيه */
   /* كاش القراءة: users مابتتغيرش كل شوية، والحضور هو اللي بيتحرك.
      من غير الكاش ده كل دوسة على التبويب كانت بتكلف ~٩٠ قراءة. */
   var RC_USERS_AT = 0, RC_PRES_AT = 0;
@@ -843,9 +844,25 @@ tr:last-child td{border-bottom:0}
     var d = Math.round(h / 24);
     return "قبل " + ar(d) + " يوم";
   }
+  /* سطر تحت «آخر ظهور»: كان بيعمل إيه وقتها */
+  function rcLastDoHtml(uid) {
+    var v = RC_LAST[uid]; if (!v) return "";
+    var d = String(v.lastDo || v.lastScreen || "").trim();
+    if (!d) return "";
+    if (d === "home") d = "في الرئيسية";
+    else if (d === "sheet") d = "بيحل ورقة";
+    else if (d === "notifs") d = "بيقرا الإشعارات";
+    else if (d === "settings") d = "في الإعدادات";
+    var extra = [];
+    var vd = Number(v.videos || 0);
+    if (vd > 0) extra.push(ar(vd) + (vd === 1 ? " فيديو" : " فيديو"));
+    var sec = Number(v.seconds || 0);
+    if (sec >= 60) extra.push("قعد " + fmtDur(sec));
+    return '<div class="rc-note">' + esc(d) + (extra.length ? " · " + extra.join(" · ") : "") + "</div>";
+  }
   function rcLastSeen(uid) {
-    var p = rcPresOf(uid), u = RC_USERS[uid] || {};
-    return Math.max(rcMs(p && p.lastSeen), rcMs(u.lastLoginAt));
+    var p = rcPresOf(uid), u = RC_USERS[uid] || {}, s = RC_LAST[uid] || {};
+    return Math.max(rcMs(p && p.lastSeen), rcMs(u.lastLoginAt), rcMs(s.lastAt), rcMs(s.start));
   }
   /* من وثايق users: حساب الإدارة مش طالب، فبيتشال */
   function rcRowsFromUsers(m) {
@@ -982,7 +999,7 @@ tr:last-child td{border-bottom:0}
         : '<button class="btn" style="background:#16a34a;color:#fff;min-width:66px" data-act="approve" data-uid="' + esc(r.uid) + '">اعتماد</button>';
       var noteHtml = r.note ? '<div class="rc-note">' + esc(r.note) + "</div>" : "";
       h += "<tr><td>" + esc(r.name || "—") + noteHtml + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") +
-        "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + esc(seenTxt) + "</td><td>" + stateTag +
+        "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + esc(seenTxt) + rcLastDoHtml(r.uid) + "</td><td>" + stateTag +
         "</td><td>" + (act ? '<span class="rc-act">' + esc(act) + "</span>" : "—") +
         "</td><td><div class=\"row\">" + waBtn + cpBtn + rpBtn + apBtn + btn + "</div></td></tr>";
       cards += '<div class="rc-card"><div class="rc-h"><span>' + esc(r.name || "—") + "</span>" + stateTag + "</div>" + noteHtml +
@@ -990,7 +1007,7 @@ tr:last-child td{border-bottom:0}
         '<div class="rc-m" dir="ltr">' + esc(r.email || "—") + "</div>" +
         '<div class="rc-m">' + esc(gradeName(r.grade)) + "</div>" +
         (act ? '<div class="rc-act">' + esc(act) + "</div>" : "") +
-        '<div class="rc-f">آخر ظهور: ' + esc(seenTxt) + '</div><div class="row" style="flex-wrap:wrap;gap:6px">' + waBtn + cpBtn + btn + "</div></div>";
+        '<div class="rc-f">آخر ظهور: ' + esc(seenTxt) + rcLastDoHtml(r.uid) + '</div><div class="row" style="flex-wrap:wrap;gap:6px">' + waBtn + cpBtn + btn + "</div></div>";
     });
     host.innerHTML = h + "</tbody></table>" + cards + "</div>";
   }
@@ -1337,6 +1354,22 @@ tr:last-child td{border-bottom:0}
       }).catch(function (e) { msg("rc-msg", "مش قادر أقرا الطلبة — " + ((e && (e.code || e.message)) || "خطأ")); });
     } else {
       msg("rc-msg", "");
+    }
+    /* آخر جلسة لكل طالب — عشان يبان تحت «آخر ظهور» كان بيعمل إيه ساعتها */
+    if (!RC_LAST_AT || (now - RC_LAST_AT) > 120000) {
+      FB.db.collection("sessions").orderBy("start", "desc").limit(300).get().then(function (snap) {
+        var m = {};
+        snap.forEach(function (d) {
+          var v = d.data() || {};
+          var u = String(v.uid || "");
+          if (!u) return;
+          var prev = m[u];
+          if (!prev || Number(v.start || 0) > Number(prev.start || 0)) m[u] = v;
+        });
+        RC_LAST = m;
+        RC_LAST_AT = Date.now();
+        rcRender();
+      }).catch(function () {});
     }
     if (presFresh) return;
     FB.db.collection("presence").where("state", "==", "online").limit(200).get().then(function (snap) {

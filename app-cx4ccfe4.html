@@ -1555,6 +1555,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   }
   function presSet(doing, label, sheetTitle) {
     ACT = { doing: doing || "home", label: label || "", sheetTitle: sheetTitle || "" };
+    try { SESS.do = String(label || ACT.doing || ""); SESS.doAt = Date.now(); } catch (e) {}
     var sig = ACT.doing + "|" + ACT.sheetTitle;
     var changed = sig !== PRES.sig;
     PRES.sig = sig;
@@ -1627,7 +1628,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     var secs = Math.round((Date.now() - SESS.start) / 1000);
     try {
       A.FB.db.collection("sessions").doc(SESS.id).set({
-        lastAt: Date.now(), seconds: secs, lastScreen: SESS.last,
+        lastAt: Date.now(), seconds: secs, lastScreen: SESS.last, lastDo: SESS.do || SESS.last,
         screens: SESS.screens, videos: SESS.videos
       }, { merge: true }).catch(function () {});
     } catch (e) {}
@@ -1641,7 +1642,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     try {
       A.FB.db.collection("sessions").doc(id).set({
         end: Date.now(), lastAt: Date.now(), seconds: secs,
-        lastScreen: SESS.last, screens: SESS.screens, videos: SESS.videos
+        lastScreen: SESS.last, lastDo: SESS.do || SESS.last, screens: SESS.screens, videos: SESS.videos
       }, { merge: true }).catch(function () {});
     } catch (e) {}
   }
