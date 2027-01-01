@@ -431,7 +431,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       </div>
       <div class="gate-hint">محتاج مساعدة؟ كلّم صاحب التطبيق على <b id="g-support0"></b></div>
       <a id="g-group" class="gate-btn" href="#" target="_blank" rel="noopener" style="background:#25d366;color:#04361c;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:14px;font-weight:800;margin-top:14px">انضم لجروب الدعم والشكاوي</a>
-      <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
+      <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027<span id="g-ver" style="opacity:.65"></span></div>
     </div>
 
     <!-- ٢) حساب محجوب -->
@@ -542,6 +542,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       messagingSenderId: "29116189833",
       appId: "1:29116189833:web:ba2773a54745ebe9b94a58"
     },
+    build: "4054",                     /* رقم النسخة — بيتغير مع كل نشر */
     support: "01096840495",            /* الرقم المعروض للدعم */
     supportGroup: "https://chat.whatsapp.com/LxexcuUaHQW94gdVofO3cE",  /* جروب الدعم والشكاوي */
     grades: [
@@ -1155,6 +1156,8 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   window.cxGateBoot = function () {
     var s0 = $("g-support0");
     if (s0) s0.textContent = A.CONFIG.support;
+    var gv = $("g-ver");
+    if (gv) gv.textContent = " · v" + String(A.CONFIG.build || "");
     var sg = String(A.CONFIG.supportGroup || "");
     ["g-group", "g-blocked-group"].forEach(function (id) {
       var el = $(id);
@@ -2043,6 +2046,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     h += '<div class="row"><div><div class="row-t">صفك</div><div class="row-s">' + esc(g ? g.name : "—") + '</div></div><button class="btn" onclick="cxOpenChooser()">تغيير</button></div>';
     h += '<div class="row"><div><div class="row-t">الإشعارات</div><div class="row-s">تنبيهات المراجعات والورق</div></div>' +
       '<button class="sw ' + (notif ? "on" : "") + '" onclick="cxToggleNotif(this)"><i></i></button></div>';
+    h += '<div class="row"><div><div class="row-t">نسخة التطبيق</div><div class="row-s" dir="ltr">v' + esc(A.CONFIG.build || "") + '</div></div></div>';
     h += '<div class="row"><div><div class="row-t">جروب الدعم والشكاوي</div><div class="row-s">أي مشكلة أو استفسار — اكتب لنا في الجروب</div></div>' +
       '<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#25d366;color:#04361c" href="' + esc(A.CONFIG.supportGroup || "") + '" target="_blank" rel="noopener">افتح الجروب</a></div>';
     h += '<div class="bar"><button class="btn wide" onclick="cxLogout()">تسجيل الخروج</button></div></div>';
