@@ -393,13 +393,18 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2026-12-31-4037",
+    build: "2027-01-01-4038",
     grades: [
-      { id: "prep1", name: "الأول الإعدادي" },
-      { id: "prep2", name: "الثاني الإعدادي" },
-      { id: "prep3", name: "الثالث الإعدادي" },
-      { id: "sec1",  name: "أولى ثانوي — بكالوريا" },
-      { id: "sec2",  name: "تانية ثانوي أدبي" }
+      { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
+      { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
+      { id: "prep3", track: "azhar", name: "الثالث الإعدادي" },
+      { id: "sec1",  track: "azhar", name: "أولى ثانوي — بكالوريا" },
+      { id: "sec2",  track: "azhar", name: "تانية ثانوي أدبي" },
+      { id: "am_prep1", track: "am", name: "الأول الإعدادي — عام" },
+      { id: "am_prep2", track: "am", name: "الثاني الإعدادي — عام" },
+      { id: "am_prep3", track: "am", name: "الثالث الإعدادي — عام" },
+      { id: "am_sec1",  track: "am", name: "أولى ثانوي — عام" },
+      { id: "am_sec2",  track: "am", name: "تانية ثانوي — عام" }
     ]
   };
   /* SDK محلي من /sdk/ — من غير أي رحلة لجوجل وقت الفتح */
@@ -652,7 +657,14 @@ tr:last-child td{border-bottom:0}
   };
   function fillGrades() {
     var sel = $("ct-grade"), nf = $("nf-grade");
-    var html = CONFIG.grades.map(function (g) { return '<option value="' + g.id + '">' + esc(g.name) + "</option>"; }).join("");
+    var html = "";
+    [{ k: "azhar", t: "أزهر" }, { k: "am", t: "عام" }].forEach(function (tr) {
+      var items = CONFIG.grades.filter(function (g) { return (g.track || "azhar") === tr.k; });
+      if (!items.length) return;
+      html += '<optgroup label="' + esc(tr.t) + '">' + items.map(function (g) {
+        return '<option value="' + g.id + '">' + esc(g.name) + "</option>";
+      }).join("") + "</optgroup>";
+    });
     if (sel) sel.innerHTML = html;
     if (nf) nf.innerHTML = html;
   }

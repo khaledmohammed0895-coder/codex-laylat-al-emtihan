@@ -507,11 +507,16 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     },
     support: "01096840495",          /* الرقم المعروض للدعم */
     grades: [
-      { id: "prep1", name: "الأول الإعدادي",        short: "١ إعدادي" },
-      { id: "prep2", name: "الثاني الإعدادي",       short: "٢ إعدادي" },
-      { id: "prep3", name: "الثالث الإعدادي",       short: "٣ إعدادي" },
-      { id: "sec1",  name: "أولى ثانوي — بكالوريا", short: "١ ثانوي" },
-      { id: "sec2",  name: "تانية ثانوي أدبي",      short: "٢ ثانوي" }
+      { id: "prep1", track: "azhar", name: "الأول الإعدادي",        short: "١ إعدادي" },
+      { id: "prep2", track: "azhar", name: "الثاني الإعدادي",       short: "٢ إعدادي" },
+      { id: "prep3", track: "azhar", name: "الثالث الإعدادي",       short: "٣ إعدادي" },
+      { id: "sec1",  track: "azhar", name: "أولى ثانوي — بكالوريا", short: "١ ثانوي" },
+      { id: "sec2",  track: "azhar", name: "تانية ثانوي أدبي",      short: "٢ ثانوي" },
+      { id: "am_prep1", track: "am", name: "الأول الإعدادي — عام",  short: "١ إعدادي عام" },
+      { id: "am_prep2", track: "am", name: "الثاني الإعدادي — عام", short: "٢ إعدادي عام" },
+      { id: "am_prep3", track: "am", name: "الثالث الإعدادي — عام", short: "٣ إعدادي عام" },
+      { id: "am_sec1",  track: "am", name: "أولى ثانوي — عام",      short: "١ ثانوي عام" },
+      { id: "am_sec2",  track: "am", name: "تانية ثانوي — عام",     short: "٢ ثانوي عام" }
     ]
   };
   var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
@@ -1284,13 +1289,20 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   }
   window.cxOpenChooser = function () {
     var list = $("chooser-list"); if (!list) return;
-    var items = A.CONFIG.grades.slice();
-    /* الصف المختار الأول */
-    items.sort(function (a, b) { return (a.id === G.grade ? -1 : 0) - (b.id === G.grade ? -1 : 0); });
-    list.innerHTML = items.map(function (x) {
-      return '<button class="grade-b' + (x.id === G.grade ? " on" : "") + '" data-act="grade" data-arg="' + esc(x.id) + '">' +
-        "<span>" + esc(x.name) + "</span><span class=\"tk\">✓</span></button>";
-    }).join("");
+    var TRACKS = [{ k: "azhar", t: "أزهر" }, { k: "am", t: "عام" }];
+    var out = "";
+    TRACKS.forEach(function (tr) {
+      var items = A.CONFIG.grades.filter(function (x) { return (x.track || "azhar") === tr.k; });
+      if (!items.length) return;
+      /* الصف المختار الأول */
+      items.sort(function (a, b) { return (a.id === G.grade ? -1 : 0) - (b.id === G.grade ? -1 : 0); });
+      out += '<div style="margin:14px 4px 6px;font-size:12.5px;font-weight:700;opacity:.6">' + tr.t + "</div>";
+      out += items.map(function (x) {
+        return '<button class="grade-b' + (x.id === G.grade ? " on" : "") + '" data-act="grade" data-arg="' + esc(x.id) + '">' +
+          "<span>" + esc(x.name) + "</span><span class=\"tk\">✓</span></button>";
+      }).join("");
+    });
+    list.innerHTML = out;
     $("chooser").classList.remove("hidden");
   };
   window.cxPickGrade = function (id) {
