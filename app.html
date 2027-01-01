@@ -1023,7 +1023,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       /* الاسم اللي الطالب كتبه هو اللي بيتخزن في name — displayName يفضل اسم جوجل */
       return A.userRef().set({
         email: ST.email || "", displayName: ST.displayName || "", name: nm, phone: ph,
-        phoneStatus: "approved", lastLoginAt: new Date()
+        phoneStatus: "pending", lastLoginAt: new Date()
       }, { merge: true });
     }).then(function () {
       ST.phone = ph; ST.name = nm;
@@ -1987,7 +1987,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
         if (bp && bp.blocked) { blockedNow(bp.note); return; }
         /* وثيقة الطالب على السيرفر بتقول مش متوافق: مفيش محتوى — لا من السيرفر ولا من الكاش */
         if (String(PROFILE.phoneStatus || "") !== "approved") {
-          notApproved("الموافقة على رقمك مش موجودة — سجّل دخول بحساب جوجل واكتب رقمك تاني، أو كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
+          notApproved("طلبك وصل ومستني موافقة صاحب التطبيق. لو اتأخر عليك، كلّمنا على " + A.CONFIG.support + " وهنفعّله على طول.");
           return;
         }
         /* الصف إجباري: لو مش متسجل على الجهاز بس متسجل على السيرفر بناخده */

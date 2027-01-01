@@ -393,7 +393,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2027-01-01-4044",
+    build: "2027-01-01-4045",
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
@@ -434,6 +434,10 @@ tr:last-child td{border-bottom:0}
     if (a === "schedule") { ev.preventDefault(); return window.cxSchedule(id); }
     if (a === "clearrelease") { ev.preventDefault(); return window.cxClearRelease(id); }
     if (a === "delfile") { ev.preventDefault(); return window.cxDeleteFile(id); }
+    if (a === "approve") {
+      ev.preventDefault();
+      return window.cxApproveUser(uid);
+    }
     if (a === "wacopy") {
       ev.preventDefault();
       try { navigator.clipboard.writeText(WA_MSG).then(function () { cxToast("الرسالة اتنسخت"); }, function () { cxToast("مش قادر أنسخ"); }); }
@@ -794,6 +798,7 @@ tr:last-child td{border-bottom:0}
         email: String(v.email || ""),
         grade: String(v.grade || ""),
         blocked: v.blocked === true,
+        status: String(v.phoneStatus || ""),
         note: String(v.blockNote || ""),
         at: v.lastLoginAt && v.lastLoginAt.toMillis ? v.lastLoginAt.toMillis() : 0
       };
@@ -906,11 +911,13 @@ tr:last-child td{border-bottom:0}
       try { waHref = waMsgLink(r.phone); } catch (e) { waHref = ""; }
       var waBtn = waHref ? '<a class="btn" style="background:#25d366;color:#04361c;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-width:74px" href="' + waHref + '" target="_blank" rel="noopener">واتساب</a>' : "";
       var cpBtn = '<button class="btn" style="background:#eef2f7;color:#0f172a;min-width:56px" data-act="wacopy">نسخ</button>';
+      var apBtn = (String(r.status || "") === "approved") ? ""
+        : '<button class="btn" style="background:#16a34a;color:#fff;min-width:66px" data-act="approve" data-uid="' + esc(r.uid) + '">اعتماد</button>';
       var noteHtml = r.note ? '<div class="rc-note">' + esc(r.note) + "</div>" : "";
       h += "<tr><td>" + esc(r.name || "—") + noteHtml + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") +
         "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + esc(seenTxt) + "</td><td>" + stateTag +
         "</td><td>" + (act ? '<span class="rc-act">' + esc(act) + "</span>" : "—") +
-        "</td><td><div class=\"row\">" + waBtn + cpBtn + btn + "</div></td></tr>";
+        "</td><td><div class=\"row\">" + waBtn + cpBtn + apBtn + btn + "</div></td></tr>";
       cards += '<div class="rc-card"><div class="rc-h"><span>' + esc(r.name || "—") + "</span>" + stateTag + "</div>" + noteHtml +
         '<div class="rc-m" dir="ltr">' + esc(r.phone || "—") + "</div>" +
         '<div class="rc-m" dir="ltr">' + esc(r.email || "—") + "</div>" +
@@ -1120,6 +1127,14 @@ tr:last-child td{border-bottom:0}
      • users: كل وثيقة بقراءة — بنقراها مرة كل ربع ساعة (الكاش بيتحدّث محليًا عند الحجب).
      • presence: بنقرا اللي state=online بس، فبندفع بعدد المتصلين مش بعدد الحسابات كلها.
      • الضغط على التبويب مرتين ورا بعض في أقل من ٣٠ ثانية مابيكلفش حضور تاني. */
+  window.cxApproveUser = function (uid) {
+    if (!uid || !FB.db) return;
+    var p;
+    try { p = FB.db.collection("users").doc(uid).set({ phoneStatus: "approved" }, { merge: true }); }
+    catch (e) { cxToast("فشل — " + ((e && e.message) || "خطأ")); return; }
+    if (p && p.then) p.then(function () { cxToast("اتعمد ✓"); RC_USERS_AT = 0; window.cxLoadReceived(); },
+                            function (e) { cxToast("فشل — " + ((e && (e.code || e.message)) || "خطأ")); });
+  };
   window.cxLoadReceived = function () {
     if (!FB.db) { rcRender(); return; }
     var now = Date.now();
@@ -1508,7 +1523,7 @@ tr:last-child td{border-bottom:0}
 /* تحديث ذاتي: لو في نسخة أحدث على السيرفر، الصفحة بتعيد تحميل نفسها بنسخة جديدة
    بدل ما الموبايل يفضل شايع نسخة قديمة من الكاش. */
 (function () {
-  var BUILD = "2027-01-01-4044";
+  var BUILD = "2027-01-01-4045";
   try {
     fetch("v.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
