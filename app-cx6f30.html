@@ -1440,6 +1440,14 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     $("chooser").classList.add("hidden");
     paintGrade();
     A.saveProfile({ grade: id, gradeName: (A.gradeById(id) || {}).name || "" });
+    /* الشاشة بتفتح فورًا بالمحتوى المحفوظ — التحميل بيكمل في الخلفية.
+       من غير كده الطالب بيقف قدام شاشة فاضية لحد ما السيرفر يرد. */
+    LOADERR = "";
+    try {
+      var __c = readCache(id);
+      if (__c) CONTENT = applyDefaults(id, stripAnswers(id, A.normalize(__c)));
+    } catch (e) {}
+    try { cxGo("home"); } catch (e) {}
     loadGrade(id, function () { cxGo("home"); });
   };
 
