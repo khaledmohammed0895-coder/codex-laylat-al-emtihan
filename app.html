@@ -661,7 +661,8 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     return authReady().then(function () {
       var cur = FB.auth.currentUser;
       if (cur) { FB.user = cur; return cur; }
-      return FB.auth.signInAnonymously().then(function (c) { FB.user = c.user; return c.user; });
+      /* الدخول المجهول مقفول على السيرفر — مش بنحاول أصلاً، بنطلب من الطالب يدخل بجوجل */
+      return Promise.reject({ code: "no-auth" });
     });
   }
   function userRef() { return FB.db.collection("users").doc(FB.user.uid); }
@@ -1311,9 +1312,26 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
         });
       }).catch(function (e) {
         var c = String((e && e.code) || "");
-        if (c.indexOf("permission-denied") !== -1) {
-          /* السيرفر رفض القراءة: الطالب محجوب أو مش متوافق عليه — الكاش بيتشال والطالب بيرجع للبوابة */
-          notApproved("مش قادر أفتح المحتوى — لو حسابك محجوب كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
+        var needLogin = (c === "no-auth") || c.indexOf("auth/") === 0;
+        if (needLogin) {
+          /* مفيش حساب جوجل مفتوح — ده مش عطل، الطالب محتاج يدخل */
+          LOADERR = "";
+          try { if (window.cxBackToGate) window.cxBackToGate("دخل بحساب جوجل عشان تشوف محتوى صفك."); } catch (x) {}
+        } else if (c.indexOf("permission-denied") !== -1) {
+          /* السيرفر رفض القراءة: بنسأل حساب الطالب قبل ما نقفل التطبيق في وشّه */
+          A.readProfileStrict().then(function (p) {
+            var st = String((p && p.phoneStatus) || "");
+            if (st === "blocked") { blockedNow(String(p.blockNote || "")); return; }
+            if (st === "approved") {
+              if (!CONTENT && DEFAULT_CONTENT[g]) CONTENT = applyDefaults(g, A.normalize({ grade: g }));
+              if (!CONTENT) LOADERR = "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
+            } else {
+              notApproved("طلبك وصل ومستني موافقة صاحب التطبيق. لو اتأخر عليك، كلّمنا على " + A.CONFIG.support + " وهنفعّله على طول.");
+            }
+          }).catch(function () {
+            notApproved("مش قادر أفتح المحتوى — لو حسابك محجوب كلّم صاحب التطبيق على " + A.CONFIG.support + ".");
+          }).then(fin, fin);
+          return;
         } else if (!CONTENT && DEFAULT_CONTENT[g]) {
           /* فشل قراءة السيرفر لأي سبب: منسيبش الطالب واقف — بنعرض المحتوى المدمج */
           CONTENT = applyDefaults(g, A.normalize({ grade: g }));
