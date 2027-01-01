@@ -393,7 +393,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2027-01-01-4040",
+    build: "2027-01-01-4041",
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
@@ -692,7 +692,7 @@ tr:last-child td{border-bottom:0}
     if (nf) nf.innerHTML = html;
   }
 
-  window.CXP = { CONFIG: CONFIG, FB: FB, $: $, esc: esc, ar: ar, digits: digits, stamp: stamp, msg: msg, waLink: waLink, waText: waText, fillGrades: fillGrades };
+  window.CXP = { CONFIG: CONFIG, FB: FB, $: $, esc: esc, ar: ar, digits: digits, stamp: stamp, msg: msg, waLink: waLink, waText: waText, waMsgLink: waMsgLink, fillGrades: fillGrades };
 })();
 </script>
 
@@ -702,7 +702,7 @@ tr:last-child td{border-bottom:0}
    ============================================================ */
 (function () {
   "use strict";
-  var P = window.CXP, CONFIG = P.CONFIG, FB = P.FB, $ = P.$, esc = P.esc, ar = P.ar, msg = P.msg, stamp = P.stamp;
+  var P = window.CXP, CONFIG = P.CONFIG, FB = P.FB, $ = P.$, esc = P.esc, ar = P.ar, msg = P.msg, stamp = P.stamp, waMsgLink = P.waMsgLink;
   var CONTENT = null, CURGRADE = "";
 
   /* ---------------- اللي دخلوا: قايمة كل اللي دخلوا التطبيق ---------------- */
