@@ -148,6 +148,12 @@
           active: true, createdAt: MH.FieldValue.serverTimestamp()
         });
       })
+      .then(function () {
+        // الوثيقة اتكتبت — نعيد تحميل المحل عشان ما نقعش على شاشة الاستكمال
+        MH.needsSetup = false;
+        MH.tab = "home";
+        return MH.loadShop();
+      })
       .catch(function (e) {
         var m = MH.err(e);
         if (e && e.code === "permission-denied") m = "الحساب اتعمل، بس قاعدة البيانات رافضة الحفظ — قواعد Firestore لسه مش متنزّلة.";
