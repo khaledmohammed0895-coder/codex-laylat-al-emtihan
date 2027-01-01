@@ -542,7 +542,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       messagingSenderId: "29116189833",
       appId: "1:29116189833:web:ba2773a54745ebe9b94a58"
     },
-    build: "4054",                     /* رقم النسخة — بيتغير مع كل نشر */
+    build: "4055",                     /* رقم النسخة — بيتغير مع كل نشر */
     support: "01096840495",            /* الرقم المعروض للدعم */
     supportGroup: "https://chat.whatsapp.com/LxexcuUaHQW94gdVofO3cE",  /* جروب الدعم والشكاوي */
     grades: [
@@ -1453,7 +1453,8 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   window.cxPickGrade = function (id) {
     if (!A.gradeById(id)) return;
     if (G.grade !== id) SUBJ = "";
-    G.grade = id; window.CXGATE.save();
+    G.grade = id;
+    try { window.CXGATE.save(); } catch (e) {}
     $("chooser").classList.add("hidden");
     paintGrade();
     A.saveProfile({ grade: id, gradeName: (A.gradeById(id) || {}).name || "" });
@@ -2189,6 +2190,20 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   });
 
   /* السبلاش */
+  /* أي خطأ جافاسكريبت بيظهر على الشاشة بدل ما يفضل صامت */
+  try {
+    window.addEventListener("error", function (ev) {
+      try {
+        var t = document.createElement("div");
+        t.setAttribute("data-cx-err", "1");
+        t.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#b3261e;color:#fff;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.6;font-family:inherit;direction:rtl";
+        t.textContent = "خطأ: " + String((ev && ev.message) || "غير معروف");
+        document.body.appendChild(t);
+        setTimeout(function () { try { t.remove(); } catch (e) {} }, 15000);
+      } catch (e) {}
+    });
+  } catch (e) {}
+
   function boot() {
     /* مفتاح الصيانة: maintenance.json على الموقع — لو on:true التطبيق بيقفل للصيانة.
        لو الملف مش موجود أو النت فصل، التطبيق بيفتح عادي. */
