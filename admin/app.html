@@ -393,7 +393,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2027-01-01-4043",
+    build: "2027-01-01-4044",
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
@@ -548,14 +548,16 @@ tr:last-child td{border-bottom:0}
     var adminMail = !!em && em.indexOf("@" + CONFIG.domain) > -1;
     /* حساب الإدارة بيدخل على طول من غير ما يستنى أي قراءة. أي حساب تاني بيستنى
        وثيقة الأدمن عشان مفيش رعشة لوحة لحساب طالب على نفس الدومين. */
-    if (adminMail) startApp();
+    /* الإيميل لوحده مش دليل ملكية: أي إيميل تاني على نفس الدومين لازم وثيقة admins.
+       حساب المالك بيدخل على طول عشان مايتقفلش لو القراءة اتأخرت. */
+    var OWNER = "khaled@admin.codex.app";
+    if (em === OWNER) { startApp(); }
     FB.db.collection("admins").doc(u.uid).get().then(function (d) {
-      if (d.exists) { FB.admin = d.data() || {}; if (!adminMail) startApp(); return; }
-      /* حساب الإدارة نفسه: مايتقفلش لو وثيقة admins اتأخرت أو اتغيرت */
-      if (adminMail) return;
+      if (d.exists) { FB.admin = d.data() || {}; if (em !== OWNER) startApp(); return; }
+      if (em === OWNER) return;
       dropOtherSession(u.uid);
     }).catch(function () {
-      if (adminMail) return;
+      if (em === OWNER) return;
       dropOtherSession(u.uid);
     });
   }
@@ -1506,7 +1508,7 @@ tr:last-child td{border-bottom:0}
 /* تحديث ذاتي: لو في نسخة أحدث على السيرفر، الصفحة بتعيد تحميل نفسها بنسخة جديدة
    بدل ما الموبايل يفضل شايع نسخة قديمة من الكاش. */
 (function () {
-  var BUILD = "2027-01-01-4043";
+  var BUILD = "2027-01-01-4044";
   try {
     fetch("v.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
