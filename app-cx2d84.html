@@ -552,9 +552,9 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       messagingSenderId: "29116189833",
       appId: "1:29116189833:web:ba2773a54745ebe9b94a58"
     },
-    build: "4058",                     /* رقم النسخة — بيتغير مع كل نشر */
+    build: "4059",                     /* رقم النسخة — بيتغير مع كل نشر */
     support: "",                       /* الأرقام اتشالت بطلب المالك */
-    supportGroup: "https://chat.whatsapp.com/LxexcuUaHQW94gdVofO3cE",  /* جروب الدعم والشكاوي */
+    supportGroup: "",                  /* المالك غيّر الجروب — اللينك الجديد هيجي */
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي",        short: "١ إعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي",       short: "٢ إعدادي" },
@@ -2079,8 +2079,10 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     h += '<div class="row"><div><div class="row-t">الإشعارات</div><div class="row-s">تنبيهات المراجعات والورق</div></div>' +
       '<button class="sw ' + (notif ? "on" : "") + '" onclick="cxToggleNotif(this)"><i></i></button></div>';
     h += '<div class="row"><div><div class="row-t">نسخة التطبيق</div><div class="row-s" dir="ltr">v' + esc(A.CONFIG.build || "") + '</div></div></div>';
-    h += '<div class="row"><div><div class="row-t">جروب الدعم والشكاوي</div><div class="row-s">أي مشكلة أو استفسار — اكتب لنا في الجروب</div></div>' +
-      '<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#25d366;color:#04361c" href="' + esc(A.CONFIG.supportGroup || "") + '" target="_blank" rel="noopener">افتح الجروب</a></div>';
+    if (A.CONFIG.supportGroup) {
+      h += '<div class="row"><div><div class="row-t">جروب الدعم والشكاوي</div><div class="row-s">أي مشكلة أو استفسار — اكتب لنا في الجروب</div></div>' +
+        '<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#25d366;color:#04361c" href="' + esc(A.CONFIG.supportGroup) + '" target="_blank" rel="noopener">افتح الجروب</a></div>';
+    }
     h += '<div class="bar"><button class="btn wide" onclick="cxLogout()">تسجيل الخروج</button></div></div>';
     $("view-settings").innerHTML = h;
   }
