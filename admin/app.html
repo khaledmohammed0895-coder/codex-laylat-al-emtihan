@@ -393,7 +393,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2027-01-01-4046",
+    build: "2027-01-01-4047",
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
@@ -434,6 +434,10 @@ tr:last-child td{border-bottom:0}
     if (a === "schedule") { ev.preventDefault(); return window.cxSchedule(id); }
     if (a === "clearrelease") { ev.preventDefault(); return window.cxClearRelease(id); }
     if (a === "delfile") { ev.preventDefault(); return window.cxDeleteFile(id); }
+    if (a === "report") {
+      ev.preventDefault();
+      return window.cxStudentReport(uid, el.getAttribute("data-name") || "");
+    }
     if (a === "approve") {
       ev.preventDefault();
       return window.cxApproveUser(uid);
@@ -911,13 +915,14 @@ tr:last-child td{border-bottom:0}
       try { waHref = waMsgLink(r.phone); } catch (e) { waHref = ""; }
       var waBtn = waHref ? '<a class="btn" style="background:#25d366;color:#04361c;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-width:74px" href="' + waHref + '" target="_blank" rel="noopener">واتساب</a>' : "";
       var cpBtn = '<button class="btn" style="background:#eef2f7;color:#0f172a;min-width:56px" data-act="wacopy">نسخ</button>';
+      var rpBtn = '<button class="btn" style="background:#eef2f7;color:#0f172a;min-width:58px" data-act="report" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '">تقرير</button>';
       var apBtn = (String(r.status || "") === "approved") ? ""
         : '<button class="btn" style="background:#16a34a;color:#fff;min-width:66px" data-act="approve" data-uid="' + esc(r.uid) + '">اعتماد</button>';
       var noteHtml = r.note ? '<div class="rc-note">' + esc(r.note) + "</div>" : "";
       h += "<tr><td>" + esc(r.name || "—") + noteHtml + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") +
         "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + esc(seenTxt) + "</td><td>" + stateTag +
         "</td><td>" + (act ? '<span class="rc-act">' + esc(act) + "</span>" : "—") +
-        "</td><td><div class=\"row\">" + waBtn + cpBtn + apBtn + btn + "</div></td></tr>";
+        "</td><td><div class=\"row\">" + waBtn + cpBtn + rpBtn + apBtn + btn + "</div></td></tr>";
       cards += '<div class="rc-card"><div class="rc-h"><span>' + esc(r.name || "—") + "</span>" + stateTag + "</div>" + noteHtml +
         '<div class="rc-m" dir="ltr">' + esc(r.phone || "—") + "</div>" +
         '<div class="rc-m" dir="ltr">' + esc(r.email || "—") + "</div>" +
@@ -1127,6 +1132,62 @@ tr:last-child td{border-bottom:0}
      • users: كل وثيقة بقراءة — بنقراها مرة كل ربع ساعة (الكاش بيتحدّث محليًا عند الحجب).
      • presence: بنقرا اللي state=online بس، فبندفع بعدد المتصلين مش بعدد الحسابات كلها.
      • الضغط على التبويب مرتين ورا بعض في أقل من ٣٠ ثانية مابيكلفش حضور تاني. */
+  /* تقرير استخدام طالب: من sessions — كل جلسة بمدة وآخر شاشة وفيديوهات */
+  function fmtDur(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    if (s < 60) return s + " ث";
+    var m = Math.floor(s / 60), r = s % 60;
+    if (m < 60) return m + " د" + (r ? " " + r + " ث" : "");
+    var h = Math.floor(m / 60); m = m % 60;
+    return h + " س" + (m ? " " + m + " د" : "");
+  }
+  window.cxStudentReport = function (uid, name) {
+    if (!uid || !FB.db) return;
+    var old = document.getElementById("cx-rep"); if (old) old.remove();
+    var box = document.createElement("div");
+    box.id = "cx-rep";
+    box.style.cssText = "position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;padding:0";
+    box.innerHTML = '<div style="background:#fff;width:100%;max-width:560px;max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+      '<b style="font-size:15px">تقرير ' + esc(name || "") + "</b>" +
+      '<button id="cx-rep-x" style="border:0;background:#eef2f7;border-radius:10px;padding:7px 12px;font-weight:700">إغلاق</button></div>' +
+      '<div id="cx-rep-body" style="font-size:13px;line-height:1.8">بيقرا…</div></div>';
+    document.body.appendChild(box);
+    box.querySelector("#cx-rep-x").onclick = function () { box.remove(); };
+    box.addEventListener("click", function (e) { if (e.target === box) box.remove(); });
+    var body = box.querySelector("#cx-rep-body");
+    FB.db.collection("sessions").where("uid", "==", uid).limit(60).get().then(function (snap) {
+      var rows = [];
+      snap.forEach(function (d) { var v = d.data() || {}; v._id = d.id; rows.push(v); });
+      if (!rows.length) { body.innerHTML = "مفيش جلسات مسجلة للحساب ده."; return; }
+      rows.sort(function (x, y) { return (y.start || 0) - (x.start || 0); });
+      var total = 0, vids = 0, screens = {};
+      rows.forEach(function (r) {
+        total += Number(r.seconds || 0);
+        vids += Number(r.videos || 0);
+        var sc = r.screens || {};
+        Object.keys(sc).forEach(function (k) { screens[k] = (screens[k] || 0) + Number(sc[k] || 0); });
+      });
+      var top = Object.keys(screens).sort(function (a, b) { return screens[b] - screens[a]; }).slice(0, 4);
+      var h = '<div style="background:#f1f5fb;border-radius:12px;padding:10px 12px;margin-bottom:12px">' +
+        "عدد الجلسات: <b>" + rows.length + "</b> · إجمالي الوقت: <b>" + fmtDur(total) + "</b> · فيديوهات اتفتحت: <b>" + vids + "</b>";
+      if (top.length) h += '<br>أكتر حاجة: ' + top.map(function (k) { return esc(k) + " (" + screens[k] + ")"; }).join(" · ");
+      h += "</div>";
+      rows.forEach(function (r) {
+        var d = r.start ? new Date(r.start) : null;
+        var when = d ? d.toLocaleString("ar-EG-u-nu-latn", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+        var dur = Number(r.seconds || 0);
+        var open = !r.end;
+        h += '<div style="border-bottom:1px solid #eef2f7;padding:9px 2px">' +
+          "<b>" + esc(when) + "</b> · " + fmtDur(dur) + (open ? ' · <span style="color:#f59e0b">لسه مفتوحة</span>' : "") +
+          '<br><span style="color:#64748b">آخر شاشة: ' + esc(r.lastScreen || "—") +
+          " · فيديوهات: " + Number(r.videos || 0) + " · صف: " + esc(gradeName(r.grade)) + "</span></div>";
+      });
+      body.innerHTML = h;
+    }).catch(function (e) {
+      body.innerHTML = "مش قادر أقرا الجلسات — " + esc((e && (e.code || e.message)) || "خطأ");
+    });
+  };
   window.cxApproveUser = function (uid) {
     if (!uid || !FB.db) return;
     var p;
@@ -1523,7 +1584,7 @@ tr:last-child td{border-bottom:0}
 /* تحديث ذاتي: لو في نسخة أحدث على السيرفر، الصفحة بتعيد تحميل نفسها بنسخة جديدة
    بدل ما الموبايل يفضل شايع نسخة قديمة من الكاش. */
 (function () {
-  var BUILD = "2027-01-01-4046";
+  var BUILD = "2027-01-01-4047";
   try {
     fetch("v.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })

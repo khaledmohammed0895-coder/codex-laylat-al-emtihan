@@ -1529,24 +1529,47 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   });
   window.addEventListener("pagehide", function () { presAway(); sessEnd(); });
   /* ---------- سجل الجلسة: كتابة واحدة عند الدخول + تحديث عند الخروج ---------- */
-  var SESS = { id: "", start: 0, last: "home" };
+  var SESS = { id: "", start: 0, last: "home", screens: {}, videos: 0 };
   function sessStart() {
     if (SESS.id || !A.FB.db || !A.FB.user) return;
+    SESS.start = Date.now();
     try {
       A.FB.db.collection("sessions").add({
-        uid: A.FB.user.uid, grade: String(G.grade || ""),
-        start: Date.now(), lastScreen: "home", seconds: 0
-      }).then(function (ref) { SESS.id = ref.id; SESS.start = Date.now(); }).catch(function () {});
+        uid: A.FB.user.uid,
+        name: String(G.name || ""), email: String(G.email || ""), phone: String(G.phone || ""),
+        grade: String(G.grade || ""),
+        start: SESS.start, lastAt: SESS.start, lastScreen: "home",
+        seconds: 0, screens: {}, videos: 0, end: 0
+      }).then(function (ref) { SESS.id = ref.id; sessBeat(); }).catch(function () {});
     } catch (e) {}
   }
-  function sessScreen(name) { if (name) SESS.last = String(name); }
+  function sessScreen(name) {
+    if (!name) return;
+    SESS.last = String(name);
+    SESS.screens[String(name)] = (SESS.screens[String(name)] || 0) + 1;
+  }
+  function sessVideo() { SESS.videos = (SESS.videos || 0) + 1; }
+  function sessBeat() {
+    if (!SESS.id || !A.FB.db) return;
+    var secs = Math.round((Date.now() - SESS.start) / 1000);
+    try {
+      A.FB.db.collection("sessions").doc(SESS.id).set({
+        lastAt: Date.now(), seconds: secs, lastScreen: SESS.last,
+        screens: SESS.screens, videos: SESS.videos
+      }, { merge: true }).catch(function () {});
+    } catch (e) {}
+  }
+  setInterval(function () { if (document.visibilityState !== "hidden") sessBeat(); }, 60000);
   function sessEnd() {
     if (!SESS.id || !A.FB.db) return;
     var secs = Math.round((Date.now() - SESS.start) / 1000);
     var id = SESS.id;
     SESS.id = "";
     try {
-      A.FB.db.collection("sessions").doc(id).set({ end: Date.now(), seconds: secs, lastScreen: SESS.last }, { merge: true }).catch(function () {});
+      A.FB.db.collection("sessions").doc(id).set({
+        end: Date.now(), lastAt: Date.now(), seconds: secs,
+        lastScreen: SESS.last, screens: SESS.screens, videos: SESS.videos
+      }, { merge: true }).catch(function () {});
     } catch (e) {}
   }
   /* ---------- آخر حاجة الطالب كان بيشوفها ---------- */
@@ -1739,6 +1762,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     var yt = String(v.yt || v.id || "");
     presSet("video", "بيتفرج على فيديو: " + String(v.title || ""), "");
     lastSave("video", i);
+    try { sessVideo(); } catch (e) {}
     var h = '<div class="sheet">';
     h += '<div class="sheet-k">فيديو مراجعة</div><h2>' + esc(v.title || "") + "</h2>";
     if (v.channel) h += '<div class="meta">' + esc(v.channel) + "</div>";
