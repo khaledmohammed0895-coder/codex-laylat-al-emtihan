@@ -118,6 +118,13 @@ body.inst-on main.wrap{padding-top:60px}
   padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
 .chip:hover{background:rgba(255,255,255,.28)}
 
+/* ---------- شريط التجربة المجانية (٣٠ دقيقة) ---------- */
+#trial-bar{max-width:760px;margin:8px auto 0;padding:0 14px}
+.tb-in{display:flex;align-items:center;gap:9px;background:#fff7e6;border:1.5px solid #f3d59a;color:#7a4a00;
+  border-radius:14px;padding:9px 12px;font-size:12.5px;font-weight:800;line-height:1.7}
+.tb-in .tb-ic{flex:0 0 auto;font-size:15px}
+.tb-in b{direction:ltr;display:inline-block;color:#a15c00}
+
 /* ---------- بانر السنة الجديدة ٢٠٢٧ ---------- */
 #ny27{max-width:760px;margin:10px auto 0;padding:0 14px}
 .ny27-in{position:relative;display:flex;align-items:center;gap:10px;overflow:hidden;
@@ -455,6 +462,20 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
     </div>
 
+    <!-- ٣) حالة الطلب: تجربة / مستني موافقة / مرفوض -->
+    <div id="g-status" class="hidden">
+      <div class="gate-ico" id="g-st-ico">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#b7791f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+      </div>
+      <h1 class="gate-h" id="g-st-tx"></h1>
+      <p class="gate-p" id="g-st-sub"></p>
+      <div class="gate-note" id="g-st-note"></div>
+      <a id="g-st-group" class="gate-btn" href="#" target="_blank" rel="noopener" style="background:#25d366;color:#04361c;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:14px;font-weight:800;margin-top:14px">جروب الدعم والشكاوي</a>
+      <div class="gate-hint">محتاج مساعدة؟ كلّم صاحب التطبيق على <b id="g-st-support"></b></div>
+      <button class="gate-link" onclick="cxSwitchGoogle()">مش حسابك؟ بدّل الحساب</button>
+      <div class="gate-cr"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
+    </div>
+
     <!-- ٢) الدخول -->
     <div id="g-tel" class="hidden">
       <div class="gate-ico">
@@ -513,6 +534,8 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   </div>
 </div>
 
+<div id="trial-bar" class="hidden"><div class="tb-in"><span class="tb-ic">⏳</span><span id="trial-bar-tx"></span></div></div>
+
 <div id="ny27" class="hidden">
   <div class="ny27-in">
     <span class="ny27-sp">🎉</span>
@@ -552,7 +575,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       messagingSenderId: "29116189833",
       appId: "1:29116189833:web:ba2773a54745ebe9b94a58"
     },
-    build: "4060",                     /* رقم النسخة — بيتغير مع كل نشر */
+    build: "4061",                     /* رقم النسخة — بيتغير مع كل نشر */
     support: "",                       /* الأرقام اتشالت بطلب المالك */
     supportGroup: "",                  /* المالك غيّر الجروب — اللينك الجديد هيجي */
     grades: [
@@ -847,7 +870,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   function tmsg(t, ok) { var m = $("g-tel-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg" + (ok ? " ok" : ""); } }
   function nmsg(t, ok) { var m = $("g-name-msg"); if (m) { m.textContent = t || ""; m.className = "gate-msg nm-msg" + (ok ? " ok" : ""); } }
   function screen(name) {
-    ["g-start", "g-tel", "g-blocked"].forEach(function (id) {
+    ["g-start", "g-tel", "g-blocked", "g-status"].forEach(function (id) {
       var el = $(id); if (el) el.classList.toggle("hidden", id !== "g-" + name);
     });
   }
@@ -955,6 +978,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       var el = $(id); if (el) el.classList.add("hidden");
     });
     var ch = $("chooser"); if (ch) ch.classList.add("hidden");
+    var tb = $("trial-bar"); if (tb) tb.classList.add("hidden");
     var g = $("gate"); if (g) g.classList.remove("hidden");
     var top = $("top"); if (top) top.classList.add("hidden");
     var n = String(note == null ? "" : note).replace(/\s+/g, " ").trim();
@@ -968,6 +992,87 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   }
   /* من التطبيق: الحجب بيوصله ومعاه blockNote لو موجود */
   window.cxBlockedScreen = function (note) { blockedOut(note); };
+
+  /* ============================================================
+     حالة الحساب: تجربة ٣٠ دقيقة / مستني موافقة / مرفوض
+     القرار الحقيقي على السيرفر (قواعد Firestore) — اللي هنا عرض بس.
+     ============================================================ */
+  var TRIAL_MS = 30 * 60 * 1000;
+  var TRIAL_KEY = "cx4_trial";
+  function tsMs(t) {
+    try {
+      if (!t) return 0;
+      if (typeof t.toMillis === "function") return t.toMillis();
+      if (typeof t === "number") return t;
+      var v = new Date(t).getTime();
+      return isNaN(v) ? 0 : v;
+    } catch (e) { return 0; }
+  }
+  /* فاضل كام مللي في التجربة (٠ = مفيش تجربة أو خلصت) */
+  window.cxTrialLeft = function (p) {
+    var st = tsMs(p && p.trialStartedAt);
+    if (!st) return 0;
+    return Math.max(0, st + TRIAL_MS - Date.now());
+  };
+  /* نسخة محلية للعرض السريع وقت الفتح (السيرفر هو اللي بيحكم) */
+  function trialSaveLocal(p) {
+    try {
+      var st = tsMs(p && p.trialStartedAt);
+      if (st) localStorage.setItem(TRIAL_KEY, JSON.stringify({ uid: ST.uid || "", end: st + TRIAL_MS }));
+      else localStorage.removeItem(TRIAL_KEY);
+    } catch (e) {}
+  }
+  window.cxTrialLocalExpired = function () {
+    try {
+      var v = JSON.parse(localStorage.getItem(TRIAL_KEY) || "null");
+      if (!v || !v.end) return false;
+      if (v.uid && ST.uid && v.uid !== ST.uid) return false;
+      return Number(v.end) <= Date.now();
+    } catch (e) { return false; }
+  };
+  window.cxTrialSaveLocal = trialSaveLocal;
+  /* approved / trial / pending / rejected / blocked */
+  window.cxStatusOf = function (p) {
+    p = p || {};
+    if (p.blocked === true) return "blocked";
+    var st = String(p.phoneStatus || "");
+    if (st === "approved") return "approved";
+    if (st === "blocked") return "blocked";
+    if (st === "rejected" || st === "cancelled") return "rejected";
+    return window.cxTrialLeft(p) > 0 ? "trial" : "pending";
+  };
+  /* شاشة الحالة: بتقفل التطبيق وبتقول للطالب هو واقف فين بالظبط */
+  function statusScreen(p) {
+    p = p || {};
+    ST.verified = false; save();
+    entered = false;
+    ["view-home", "view-sheet", "view-notifs", "view-settings"].forEach(function (id) {
+      var el = $(id); if (el) el.classList.add("hidden");
+    });
+    var ch = $("chooser"); if (ch) ch.classList.add("hidden");
+    var tb = $("trial-bar"); if (tb) tb.classList.add("hidden");
+    var g = $("gate"); if (g) g.classList.remove("hidden");
+    var top = $("top"); if (top) top.classList.add("hidden");
+    var kind = window.cxStatusOf(p);
+    var tx = $("g-st-tx"), sub = $("g-st-sub"), note = $("g-st-note"), ico = $("g-st-ico");
+    var hadTrial = !!tsMs(p && p.trialStartedAt);
+    if (kind === "rejected") {
+      if (tx) tx.textContent = "طلبك اتلغى";
+      if (sub) sub.textContent = "صاحب التطبيق لغى طلب حسابك، فمحتوى صفك مش متاح دلوقتي. لو في حاجة غلط، كلّمنا وهنراجعها.";
+      if (note) note.style.display = "none";
+    } else {
+      if (tx) tx.textContent = "طلبك مستني موافقة صاحب التطبيق";
+      if (sub) sub.textContent = "حسابك وصل واتسجّل باسمك ورقمك — أول ما صاحب التطبيق يوافق عليه، محتوى صفك هيفتح لك على طول.";
+      if (note) {
+        if (hadTrial) { note.textContent = "التجربة المجانية (٣٠ دقيقة) خلصت. لو محتاج تدخل دلوقتي، كلّمنا على " + A.CONFIG.support + " وهنوافق على طول."; note.style.display = ""; }
+        else { note.style.display = "none"; }
+      }
+    }
+    if (ico) ico.className = "gate-ico" + (kind === "rejected" ? " blk-ico" : "");
+    var sup = $("g-st-support"); if (sup) sup.textContent = A.CONFIG.support || "";
+    screen("status");
+  }
+  window.cxStatusScreen = statusScreen;
   window.cxGoogle = function () {
     if (gBusy) return;
     var btn = $("g-google");
@@ -1003,17 +1108,40 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   };
   /* بعد جوجل: وثيقة فيها رقم + موافقة ومالهاش blocked؟ يدخل على طول.
      غير كده بنسأل الرقم مرة واحدة وبنسجّله ونخش. */
+  var IS_NEW_DOC = null;   /* وثيقة الطالب مش موجودة = أول دخول: بنبدأ التجربة (null = مش عارفين) */
   function afterGoogle() {
     var t = $("g-tel-sub");
     if (t) t.textContent = "دخلت بحساب " + (ST.email || "جوجل") + " — كمّل اسمك ورقمك مرة واحدة وخلاص.";
     return A.readProfileStrict().then(function (p) {
       PROFILE_ = p || {};
+      IS_NEW_DOC = !Object.keys(PROFILE_).length;
       var ph = A.digits(PROFILE_.phone || "");
       if (PROFILE_.blocked === true) { blockedOut(PROFILE_.blockNote); return; }
-      if (A.phoneOk(ph) && String(PROFILE_.phoneStatus || "") === "approved") {
+      var stt = window.cxStatusOf(PROFILE_);
+      if (stt === "blocked") { blockedOut(PROFILE_.blockNote); return; }
+      trialSaveLocal(PROFILE_);
+      if (A.phoneOk(ph) && stt === "approved") {
         ST.phone = ph; ST.name = PROFILE_.name || ST.displayName || "";
         if (!ST.grade && A.gradeById(String(PROFILE_.grade || ""))) ST.grade = String(PROFILE_.grade);
         /* حجب الرقم قبل ما يدخل — لو القراءة فشلت مفيش كسر للدخول */
+        return A.readBlockedPhone(ph).then(function (bp) {
+          if (bp && bp.blocked) { ST.verified = false; save(); blockedOut(bp.note); return; }
+          ST.verified = true; save();
+          enter(true);
+        });
+      }
+      /* حساب مسجّل قبل كده ولسه مستني موافقة أو اتلغى: بنقوله حالته بدل
+         ما نطلب منه الاسم والرقم تاني. */
+      if (A.phoneOk(ph) && (stt === "pending" || stt === "rejected")) {
+        ST.phone = ph; ST.name = PROFILE_.name || ST.name || ST.displayName || "";
+        if (!ST.grade && A.gradeById(String(PROFILE_.grade || ""))) ST.grade = String(PROFILE_.grade);
+        statusScreen(PROFILE_);
+        return;
+      }
+      /* في فترة التجربة: بيدخل عادي والتطبيق بيعرض الفاضل من الوقت */
+      if (A.phoneOk(ph) && stt === "trial") {
+        ST.phone = ph; ST.name = PROFILE_.name || ST.name || ST.displayName || "";
+        if (!ST.grade && A.gradeById(String(PROFILE_.grade || ""))) ST.grade = String(PROFILE_.grade);
         return A.readBlockedPhone(ph).then(function (bp) {
           if (bp && bp.blocked) { ST.verified = false; save(); blockedOut(bp.note); return; }
           ST.verified = true; save();
@@ -1076,10 +1204,27 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       if (!A.FB.user) throw { code: "no-auth" };
       ST.uid = A.FB.user.uid;
       /* الاسم اللي الطالب كتبه هو اللي بيتخزن في name — displayName يفضل اسم جوجل */
-      return A.userRef().set({
+      var base = {
         email: ST.email || "", displayName: ST.displayName || "", name: nm, phone: ph,
         lastLoginAt: new Date()
-      }, { merge: true });
+      };
+      var ref = A.userRef();
+      var saveBase = function () { return ref.set(base, { merge: true }); };
+      /* حساب جديد: التجربة (٣٠ دقيقة) بتبدأ مع نفس الكتابة اللي بتنشئ الوثيقة.
+         القواعد بترفض createdAt/trialStartedAt إلا لو قيمتهم ساعة السيرفر بالظبط،
+         فمستحيل الطالب يمدد التجربة أو يزوّر تاريخها. لو الوثيقة موجودة أصلًا
+         (أو مش عارفين) بنجرّب مع التجربة وبعدين نرجع للكتابة العادية. */
+      if (IS_NEW_DOC === false) return saveBase();
+      var withTrial = { email: base.email, displayName: base.displayName, name: nm, phone: ph, lastLoginAt: base.lastLoginAt };
+      try {
+        withTrial.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+        withTrial.trialStartedAt = firebase.firestore.FieldValue.serverTimestamp();
+      } catch (e) { return saveBase(); }
+      return ref.set(withTrial, { merge: true }).catch(function (e) {
+        var c = String((e && e.code) || "");
+        if (c.indexOf("permission-denied") !== -1) return saveBase();
+        throw e;
+      });
     }).then(function () {
       ST.phone = ph; ST.name = nm;
       save();
@@ -1333,6 +1478,37 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     try { if (window.cxBackToGate) window.cxBackToGate(msg); } catch (e) {}
   }
 
+  /* ---------- التجربة المجانية: شريط العدّاد ---------- */
+  var TB_TIMER = 0;
+  function trialPaint() {
+    var bar = $("trial-bar"), tx = $("trial-bar-tx");
+    if (!bar || !tx) return;
+    var left = window.cxTrialLeft(PROFILE);
+    var pending = String((PROFILE && PROFILE.phoneStatus) || "") !== "approved";
+    if (!left || !pending) { bar.classList.add("hidden"); return; }
+    var mins = Math.ceil(left / 60000);
+    tx.innerHTML = "تجربة مجانية — فاضل <b>" + ar(mins) + " دقيقة</b> وبعدها محتاج موافقة صاحب التطبيق";
+    bar.classList.remove("hidden");
+  }
+  /* العدّاد بيوقف لوحده: أول ما الوقت يخلص، المحتوى بيتقفل والشاشة بتقول
+     للطالب إنه مستني موافقة. القواعد بتمنع القراءة من السيرفر في نفس اللحظة. */
+  function trialWatch() {
+    if (TB_TIMER) return;
+    TB_TIMER = setInterval(function () {
+      if (!window.cxTrialLeft(PROFILE)) {
+        try { clearInterval(TB_TIMER); } catch (e) {}
+        TB_TIMER = 0;
+        if (String((PROFILE && PROFILE.phoneStatus) || "") === "approved") return;
+        KILLED = true;
+        wipeCache();
+        CONTENT = null; ANS = {}; TRIED = {}; LOADERR = "";
+        try { if (window.cxStatusScreen) window.cxStatusScreen(PROFILE); } catch (e) {}
+        return;
+      }
+      trialPaint();
+    }, 20000);
+  }
+
   /* الحجب: الكاش بيتشال والطالب بيشوف شاشة الحجب (ومعاها blockNote لو الأدمن كتبه) */
   function blockedNow(note) {
     KILLED = true;
@@ -1410,13 +1586,17 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
         } else if (c.indexOf("permission-denied") !== -1) {
           /* السيرفر رفض القراءة: بنسأل حساب الطالب قبل ما نقفل التطبيق في وشّه */
           A.readProfileStrict().then(function (p) {
+            PROFILE = p || {};
+            try { if (window.cxTrialSaveLocal) window.cxTrialSaveLocal(PROFILE); } catch (e) {}
             var st = String((p && p.phoneStatus) || "");
             if (st === "blocked") { blockedNow(String(p.blockNote || "")); return; }
             if (st === "approved") {
               if (!CONTENT && DEFAULT_CONTENT[g]) CONTENT = applyDefaults(g, A.normalize({ grade: g }));
               if (!CONTENT) LOADERR = "مش قادر أحمّل محتوى صفك (" + (c || "خطأ") + ") — جرّب تاني.";
             } else {
-              notApproved("طلبك وصل ومستني موافقة صاحب التطبيق. لو اتأخر عليك، كلّمنا على " + A.CONFIG.support + " وهنفعّله على طول.");
+              /* مستني موافقة / اتلغى / التجربة خلصت: شاشة حالة واضحة */
+              KILLED = true; wipeCache(); CONTENT = null; ANS = {}; TRIED = {}; LOADERR = "";
+              try { if (window.cxStatusScreen) window.cxStatusScreen(PROFILE); } catch (e) {}
             }
           }).catch(function () {
             /* مقدرناش نقرا حساب الطالب كمان — منقفلش التطبيق، بنوضّح ونخليه يجرب */
@@ -2144,8 +2324,12 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   window.cxAppStart = function () {
     KILLED = false;
     paintGrade();
+    /* تجربة خلصت على الجهاز ده: منعرضش المحتوى المحفوظ أصلًا — الشاشة
+       بتتحدد من وثيقة الحساب تحت (متعمد = يكمل، غير كده = شاشة الحالة) */
+    var tExp = false;
+    try { tExp = window.cxTrialLocalExpired(); } catch (e) { tExp = false; }
     /* المحتوى المحفوظ بيتعرض على طول — التطبيق بيفتح من غير نت */
-    if (G.grade) {
+    if (G.grade && !tExp) {
       var __c = readCache(G.grade);
       if (__c) { try { CONTENT = stripAnswers(G.grade, A.normalize(__c)); } catch (e) {} }
       var __f = readFCache(G.grade);
@@ -2184,10 +2368,18 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
         /* حجب الرقم كمان: blockedPhones/{الرقم} — لو القراءة فشلت مفيش كسر للدخول */
         if (bp && bp.blocked) { blockedNow(bp.note); return; }
         /* وثيقة الطالب على السيرفر بتقول مش متوافق: مفيش محتوى — لا من السيرفر ولا من الكاش */
-        if (String(PROFILE.phoneStatus || "") !== "approved") {
-          notApproved("طلبك وصل ومستني موافقة صاحب التطبيق. لو اتأخر عليك، كلّمنا على " + A.CONFIG.support + " وهنفعّله على طول.");
+        try { if (window.cxTrialSaveLocal) window.cxTrialSaveLocal(PROFILE); } catch (e) {}
+        var stt = "pending";
+        try { stt = window.cxStatusOf(PROFILE); } catch (e) { stt = "pending"; }
+        if (stt === "blocked") { blockedNow(PROFILE.blockNote); return; }
+        if (stt !== "approved" && stt !== "trial") {
+          KILLED = true;
+          wipeCache();
+          CONTENT = null; ANS = {}; TRIED = {}; LOADERR = "";
+          try { if (window.cxStatusScreen) window.cxStatusScreen(PROFILE); } catch (e) {}
           return;
         }
+        if (stt === "trial") { trialPaint(); trialWatch(); }
         /* الصف إجباري: لو مش متسجل على الجهاز بس متسجل على السيرفر بناخده */
         if (!G.grade && PROFILE.grade) {
           G.grade = String(PROFILE.grade);
