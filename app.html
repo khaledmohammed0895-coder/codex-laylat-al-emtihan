@@ -34,7 +34,7 @@ button{font-family:inherit}
 #splash{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;
   background:linear-gradient(170deg,#bfdcf5 0%,#d9ebfa 50%,#eef6fd 100%);transition:opacity .45s ease}
 #splash.out{opacity:0;pointer-events:none}
-.sp-logo{width:96px;height:96px;border-radius:28px;background:linear-gradient(180deg,#2aa9ea,#2563eb);display:flex;align-items:center;justify-content:center;
+.sp-logo{width:96px;height:96px;border-radius:28px;background:#2563eb;display:flex;align-items:center;justify-content:center;
   box-shadow:0 14px 30px rgba(37,99,235,.28)}
 .sp-name{color:#12406e;font-size:21px;font-weight:800}
 .sp-by{font-size:12.5px;text-align:center;line-height:1.9;color:#5b7794}
@@ -45,9 +45,9 @@ button{font-family:inherit}
   background:linear-gradient(170deg,#bfdcf5 0%,#d9ebfa 48%,#eef6fd 100%)}
 .gate-card{width:100%;max-width:390px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);
   padding:26px 22px 20px;text-align:center;margin:auto}
-.gate-logo{width:78px;height:78px;border-radius:24px;background:linear-gradient(180deg,#2aa9ea,#2563eb);margin:0 auto 14px;
+.gate-logo{width:78px;height:78px;border-radius:24px;background:#2563eb;margin:0 auto 14px;
   display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(37,99,235,.26)}
-.gate-pill{display:inline-block;background:#e3f0fe;color:#2563eb;border-radius:999px;padding:6px 18px;font-size:12.5px;
+.gate-pill{display:inline-block;background:#2563eb;color:#fff;border-radius:999px;padding:6px 18px;font-size:12.5px;
   font-weight:800;letter-spacing:.6px;margin-bottom:14px}
 .gate-h{font-size:20px;font-weight:800;margin:0 0 6px;color:#16324f}
 .gate-p{font-size:13px;color:var(--muted);margin:0 0 16px;line-height:1.95}
@@ -111,7 +111,7 @@ body.inst-on main.wrap{padding-top:60px}
   box-shadow:0 8px 22px rgba(23,73,133,.18)}
 .top-in{max-width:760px;margin:0 auto;padding:11px 14px;display:flex;align-items:center;gap:8px}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
-.brand-b{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.brand-b{width:34px;height:34px;border-radius:11px;background:#ffffff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .brand-t{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-s{font-size:10.5px;color:rgba(255,255,255,.82);margin-top:-2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-sp{flex:1}
@@ -403,11 +403,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 </div>
 <div id="splash">
   <div class="sp-logo">
-    <svg viewBox="0 0 512 512" width="64" height="64" aria-hidden="true"><g transform="translate(256,248) scale(0.94) translate(-256,-256)">
-<mask id="cxL1"><rect x="0" y="0" width="512" height="512" fill="#fff"/><circle cx="300" cy="158" r="104" fill="#000"/></mask>
-<circle cx="250" cy="190" r="128" fill="#ffffff" mask="url(#cxL1)"/>
-<path d="M 330 176 L 338 194 L 356 202 L 338 210 L 330 228 L 322 210 L 304 202 L 322 194 Z" fill="#ffffff"/><path d="M 74 356 C 124 330 210 332 250 356 L 250 424 C 210 400 124 398 74 426 Z" fill="#ffffff"/>
-<path d="M 438 356 C 388 330 302 332 262 356 L 262 424 C 302 400 388 398 438 426 Z" fill="#ffffff"/></g></svg>
+    <svg viewBox="0 0 512 512" width="64" height="64" aria-hidden="true"><mask id="cxM1"><rect width="512" height="512" fill="#fff"/><rect x="214" y="214" width="84" height="84" fill="#000" transform="rotate(45 256 256)"/></mask><g mask="url(#cxM1)" stroke="#ffffff" stroke-width="104" stroke-linecap="butt"><line x1="128" y1="128" x2="384" y2="384"/><line x1="384" y1="128" x2="128" y2="384"/></g></svg>
   </div>
   <div class="sp-name">مراجعة ليلة الامتحان</div>
   <div class="sp-by"><b>تصميم &amp; تطوير — Eng.khaled Mohammed</b><br>CODE.X © 2026 – 2027</div>
@@ -419,13 +415,9 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     <!-- ٠) الدخول بحساب جوجل -->
     <div id="g-start">
       <div class="gate-logo">
-        <svg viewBox="0 0 512 512" width="46" height="46" aria-hidden="true"><g transform="translate(256,248) scale(0.94) translate(-256,-256)">
-<mask id="cxL2"><rect x="0" y="0" width="512" height="512" fill="#fff"/><circle cx="300" cy="158" r="104" fill="#000"/></mask>
-<circle cx="250" cy="190" r="128" fill="#ffffff" mask="url(#cxL2)"/>
-<path d="M 330 176 L 338 194 L 356 202 L 338 210 L 330 228 L 322 210 L 304 202 L 322 194 Z" fill="#ffffff"/><path d="M 74 356 C 124 330 210 332 250 356 L 250 424 C 210 400 124 398 74 426 Z" fill="#ffffff"/>
-<path d="M 438 356 C 388 330 302 332 262 356 L 262 424 C 302 400 388 398 438 426 Z" fill="#ffffff"/></g></svg>
+        <svg viewBox="0 0 512 512" width="48" height="48" aria-hidden="true"><mask id="cxM2"><rect width="512" height="512" fill="#fff"/><rect x="214" y="214" width="84" height="84" fill="#000" transform="rotate(45 256 256)"/></mask><g mask="url(#cxM2)" stroke="#ffffff" stroke-width="104" stroke-linecap="butt"><line x1="128" y1="128" x2="384" y2="384"/><line x1="384" y1="128" x2="128" y2="384"/></g></svg>
       </div>
-      <div class="gate-pill">CODE.X</div>
+      <div class="gate-pill">تطبيق الطلبة</div>
       <h1 class="gate-h">مراجعة ليلة الامتحان</h1>
       <p class="gate-p">ادخل بحساب جوجل، وبعدها رقم موبايلك مرة واحدة — وخلاص.</p>
       <div class="gate-note">بعد ما تدخل بحساب جوجل، هتكتب اسمك ورقم موبايلك — عشان الأدمن يعرفك. رقمك مش بيتبعت لأي حد.</div>
@@ -515,11 +507,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
   <div class="top-in">
     <div class="brand">
       <div class="brand-b">
-        <svg viewBox="0 0 512 512" width="24" height="24" aria-hidden="true"><g transform="translate(256,248) scale(0.94) translate(-256,-256)">
-<mask id="cxL3"><rect x="0" y="0" width="512" height="512" fill="#fff"/><circle cx="300" cy="158" r="104" fill="#000"/></mask>
-<circle cx="250" cy="190" r="128" fill="#ffffff" mask="url(#cxL3)"/>
-<path d="M 330 176 L 338 194 L 356 202 L 338 210 L 330 228 L 322 210 L 304 202 L 322 194 Z" fill="#ffffff"/><path d="M 74 356 C 124 330 210 332 250 356 L 250 424 C 210 400 124 398 74 426 Z" fill="#ffffff"/>
-<path d="M 438 356 C 388 330 302 332 262 356 L 262 424 C 302 400 388 398 438 426 Z" fill="#ffffff"/></g></svg>
+        <svg viewBox="0 0 512 512" width="22" height="22" aria-hidden="true"><mask id="cxM3"><rect width="512" height="512" fill="#fff"/><rect x="214" y="214" width="84" height="84" fill="#000" transform="rotate(45 256 256)"/></mask><g mask="url(#cxM3)" stroke="#2563eb" stroke-width="104" stroke-linecap="butt"><line x1="128" y1="128" x2="384" y2="384"/><line x1="384" y1="128" x2="128" y2="384"/></g></svg>
       </div>
       <div style="min-width:0">
         <div class="brand-t">مراجعة ليلة الامتحان</div>
@@ -574,7 +562,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       messagingSenderId: "29116189833",
       appId: "1:29116189833:web:ba2773a54745ebe9b94a58"
     },
-    build: "4062",                     /* رقم النسخة — بيتغير مع كل نشر */
+    build: "4063",                     /* رقم النسخة — بيتغير مع كل نشر */
     support: "",                       /* الأرقام اتشالت بطلب المالك */
     supportGroup: "",                  /* المالك غيّر الجروب — اللينك الجديد هيجي */
     grades: [
