@@ -66,6 +66,25 @@ service cloud.firestore {
       return signedIn() && !isBlocked();
     }
 
+    /* ===== تجربة ٣٠ دقيقة =====
+       trialStartedAt بيكتبها السيرفر وقت أول دخول (أو الأدمن لما يدّي تجربة)،
+       والطالب ما يقدرش يكتبها ولا يعدّلها ولا يمسحها — مش في قايمة الحقول
+       المسموحة ليه تحت خالص.
+       الحساب لازم يكون لسه pending: أول ما يتعمد أو يتلغى، التجربة بتخلص فورًا.
+       المقارنة بـ request.time (ساعة السيرفر) — مش ساعة الموبايل. */
+    function trialActive() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('trialStartedAt', null) is timestamp
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phoneStatus', 'pending') == 'pending'
+        && request.time < get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('trialStartedAt') + duration.value(30, 'm');
+    }
+
+    // اللي بيقرا المحتوى: المتعمد، أو اللي في فترة تجربته — وبشرط مش محجوب
+    function canRead() {
+      return mayRead() && (isApproved() || trialActive());
+    }
+
     // ===== admins: قراءة للأدمن بس، ومفيش كتابة من التطبيق خالص (الكونسول بس) =====
     match /admins/{uid} {
       // كل أدمن يقرا وثيقته هو بس (اللوحة بتقرا admins/{uid} بتاعها).
@@ -91,8 +110,14 @@ service cloud.firestore {
 
       allow create: if signedIn() && request.auth.uid == uid
                     && request.resource.data.keys()
-                         .hasOnly(['phone','name','email','displayName','phoneStatus','notifications','lang','progress','notes','grade','gradeName','lastLoginAt','videoProgress','approvedAt'])
+                         .hasOnly(['phone','name','email','displayName','phoneStatus','notifications','lang','progress','notes','grade','gradeName','lastLoginAt','videoProgress','approvedAt','createdAt','trialStartedAt'])
                     && !request.resource.data.get('blocked', false)
+                    /* تاريخ إنشاء الحساب وبداية التجربة: السيرفر بس هو اللي بيحددهم.
+                       القيمة لازم تساوي request.time بالظبط (serverTimestamp)، فمستحيل
+                       الطالب يزوّر تاريخ أقدم/أحدث. والاتنين بيتكتبوا مع بعض أو مفيش. */
+                    && (!('createdAt' in request.resource.data) == !('trialStartedAt' in request.resource.data))
+                    && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time)
+                    && (!('trialStartedAt' in request.resource.data) || request.resource.data.trialStartedAt == request.time)
                     && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 160))
                     && (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 80))
                     && (!('phoneStatus' in request.resource.data) || request.resource.data.phoneStatus == 'pending')
@@ -132,7 +157,7 @@ service cloud.firestore {
     // ===== المحتوى: قراءة لأي مستخدم مسجّل، وكتابة للأدمن بس =====
     match /content/{grade} {
       // إجابات الأوراق (‎__ans_) ليها بند لوحده تحت
-      allow read: if (isAdmin() || (mayRead() && isApproved())) && !grade.matches('.*__ans_.*');
+      allow read: if (isAdmin() || (canRead())) && !grade.matches('.*__ans_.*');
       allow create, update: if isAdmin();
       allow delete: if isOwner();
     }
@@ -140,7 +165,7 @@ service cloud.firestore {
     // إجابات الأوراق: ممنوعة قبل وقت الإفراج، وبتتقرا بعد releaseAt (مللي ثانية) بس
     match /content/{docId} {
       allow read: if isAdmin()
-                    || ((mayRead() && isApproved())
+                    || ((canRead())
                         && docId.matches('.*__ans_.*')
                         && 'releaseAt' in resource.data
                         && (resource.data.releaseAt is int || resource.data.releaseAt is float)
@@ -155,7 +180,7 @@ service cloud.firestore {
     // صف تاني أو حساب محجوب: ممنوع تمامًا. الكتابة للأدمن بس.
     match /files/{fileId} {
       allow read: if isAdmin()
-                    || ((mayRead() && isApproved())
+                    || ((canRead())
                         && myGrade() != ''
                         && resource.data.grade == myGrade());
       allow create, update: if isAdmin();
@@ -163,7 +188,7 @@ service cloud.firestore {
 
       match /chunks/{idx} {
         allow read: if isAdmin()
-                      || ((mayRead() && isApproved())
+                      || ((canRead())
                           && myGrade() != ''
                           && resource.data.g == myGrade());
         allow create, update, delete: if isAdmin();
@@ -192,7 +217,7 @@ service cloud.firestore {
     }
 
     match /sheets/{id} {
-      allow read: if isAdmin() || (mayRead() && isApproved());
+      allow read: if isAdmin() || (canRead());
       allow create, update: if isAdmin();
       allow delete: if isOwner();
     }
@@ -351,55 +376,7 @@ service cloud.firestore {
 
       allow delete: if isAdmin();
     }
-
-    /* ================= MobiHub OS ================= */
-    function mhShop() {
-      return signedIn() && exists(/databases/$(database)/documents/shops/$(request.auth.uid));
-    }
-    function mhAdmin() {
-      return signedIn() && request.auth.token.email == 'khaledmohammed0895@gmail.com';
-    }
-
-    match /shops/{shopId} {
-      allow read: if (signedIn() && request.auth.uid == shopId) || mhAdmin();
-      allow create: if signedIn()
-                    && request.auth.uid == shopId
-                    && request.resource.data.email == request.auth.token.email
-                    && request.resource.data.active == true;
-      allow update: if (signedIn() && request.auth.uid == shopId
-                        && request.resource.data.active == resource.data.active
-                        && request.resource.data.email == resource.data.email)
-                    || mhAdmin();
-      allow delete: if mhAdmin();
-
-      match /devices/{deviceId} {
-        allow read, write: if (signedIn() && request.auth.uid == shopId) || mhAdmin();
-      }
-      match /tickets/{ticketId} {
-        allow read, write: if (signedIn() && request.auth.uid == shopId) || mhAdmin();
-      }
-    }
-
-    match /offers/{offerId} {
-      allow read: if mhShop() || mhAdmin();
-      allow create: if mhShop()
-                    && request.resource.data.shopId == request.auth.uid
-                    && !('buyPrice' in request.resource.data);
-      allow update: if mhShop()
-                    && resource.data.shopId == request.auth.uid
-                    && request.resource.data.shopId == request.auth.uid
-                    && !('buyPrice' in request.resource.data);
-      allow delete: if (mhShop() && resource.data.shopId == request.auth.uid) || mhAdmin();
-    }
-
-    match /requests/{reqId} {
-      allow create: if mhShop() && request.resource.data.fromShopId == request.auth.uid;
-      allow read: if signedIn()
-                  && (resource.data.toShopId == request.auth.uid
-                      || resource.data.fromShopId == request.auth.uid);
-      allow update, delete: if false;
-    }
-    /* =============== نهاية MobiHub OS =============== */
-
   }
 }
+
+
