@@ -552,7 +552,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
       messagingSenderId: "29116189833",
       appId: "1:29116189833:web:ba2773a54745ebe9b94a58"
     },
-    build: "4059",                     /* رقم النسخة — بيتغير مع كل نشر */
+    build: "4060",                     /* رقم النسخة — بيتغير مع كل نشر */
     support: "",                       /* الأرقام اتشالت بطلب المالك */
     supportGroup: "",                  /* المالك غيّر الجروب — اللينك الجديد هيجي */
     grades: [
@@ -805,6 +805,7 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     initFirebase: initFirebase, anon: anon, authReady: authReady,
     readContent: readContent, readAnswers: readAnswers, readFiles: readFiles,
     readProfile: readProfile, readProfileStrict: readProfileStrict, saveProfile: saveProfile, normalize: normalize,
+    applyDefaults: applyDefaults, defaults: DEFAULT_CONTENT,
     readBlockedPhone: readBlockedPhone,
     userRef: userRef
   };
@@ -1214,6 +1215,11 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 (function () {
   "use strict";
   var A = window.CXAPI, $ = A.$, esc = A.esc, ar = A.ar, rich = A.rich;
+  /* applyDefaults وDEFAULT_CONTENT معرّفين جوه موديول CXAPI (سكربت تاني) —
+     من غير السطرين دول أي تحميل محتوى بيرمي ReferenceError ويفضل الطالب
+     واقف على «بنجهّز محتوى صفك…» للأبد. */
+  var applyDefaults = A.applyDefaults || function (g, c) { return c; };
+  var DEFAULT_CONTENT = A.defaults || {};
   var G = window.CXGATE.ST;
 
   var CONTENT = null;            /* محتوى الصف الحالي */
@@ -1353,7 +1359,14 @@ body.cx-ann-on{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
     CONTENT = null; LOADERR = ""; ANS[g] = ANS[g] || {};
     var cached = readCache(g);
     if (cached) { CONTENT = applyDefaults(g, stripAnswers(g, A.normalize(cached))); }
-    var fin = function () { if (done) done(); };
+    /* حرس وقت: لو التحميل اتأخر أو حصل خطأ مش متوقع، الطالب بيشوف رسالة
+       وزرار «جرّب تاني» بدل ما يفضل واقف على شاشة التحميل للأبد. */
+    var WD = setTimeout(function () {
+      if (CONTENT || LOADERR || KILLED) return;
+      LOADERR = "التحميل اتأخر — اضغط «جرّب تاني».";
+      try { if (done) done(); } catch (e) {}
+    }, 15000);
+    var fin = function () { try { clearTimeout(WD); } catch (e) {} if (done) done(); };
     A.initFirebase().then(function (ok) {
       if (!ok) { LOADERR = "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني."; fin(); return; }
       A.anon().then(function () {
