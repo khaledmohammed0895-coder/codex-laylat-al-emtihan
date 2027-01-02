@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <title>CODE.X — لوحة التحكم</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%232563eb'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{
   --blue:#2563eb; --blue2:#1e9be0; --bg1:#cfe6f7; --bg2:#eaf4fc;
@@ -216,12 +219,11 @@ tr:last-child td{border-bottom:0}
 <div id="login">
   <div class="lg-card">
     <div class="lg-logo">
-      <svg viewBox="0 0 96 96" width="42" height="42" aria-hidden="true">
-        <g fill="none" stroke="#fff" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M48 16 20 28l28 12 28-12z" fill="rgba(255,255,255,.22)"/>
-          <path d="M30 35v12c0 5 8 9 18 9s18-4 18-9V35"/>
-        </g>
-      </svg>
+      <svg viewBox="0 0 512 512" width="46" height="46" aria-hidden="true"><g transform="translate(256,248) scale(0.94) translate(-256,-256)">
+<mask id="cxL2"><rect x="0" y="0" width="512" height="512" fill="#fff"/><circle cx="300" cy="158" r="104" fill="#000"/></mask>
+<circle cx="250" cy="190" r="128" fill="#ffffff" mask="url(#cxL2)"/>
+<path d="M 330 176 L 338 194 L 356 202 L 338 210 L 330 228 L 322 210 L 304 202 L 322 194 Z" fill="#ffffff"/><path d="M 74 356 C 124 330 210 332 250 356 L 250 424 C 210 400 124 398 74 426 Z" fill="#ffffff"/>
+<path d="M 438 356 C 388 330 302 332 262 356 L 262 424 C 302 400 388 398 438 426 Z" fill="#ffffff"/></g></svg>
     </div>
     <div class="lg-pill">CODE.X PANEL</div>
 
@@ -251,7 +253,11 @@ tr:last-child td{border-bottom:0}
     <div class="bar-in">
       <div class="brand">
         <div class="brand-b">
-          <svg viewBox="0 0 96 96" width="22" height="22" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"><path d="M48 18 20 30l28 12 28-12z"/><path d="M30 38v12c0 5 8 9 18 9s18-4 18-9V38"/></g></svg>
+          <svg viewBox="0 0 512 512" width="24" height="24" aria-hidden="true"><g transform="translate(256,248) scale(0.94) translate(-256,-256)">
+<mask id="cxL3"><rect x="0" y="0" width="512" height="512" fill="#fff"/><circle cx="300" cy="158" r="104" fill="#000"/></mask>
+<circle cx="250" cy="190" r="128" fill="#ffffff" mask="url(#cxL3)"/>
+<path d="M 330 176 L 338 194 L 356 202 L 338 210 L 330 228 L 322 210 L 304 202 L 322 194 Z" fill="#ffffff"/><path d="M 74 356 C 124 330 210 332 250 356 L 250 424 C 210 400 124 398 74 426 Z" fill="#ffffff"/>
+<path d="M 438 356 C 388 330 302 332 262 356 L 262 424 C 302 400 388 398 438 426 Z" fill="#ffffff"/></g></svg>
         </div>
         <div>
           <div class="brand-t">لوحة التحكم</div>
@@ -481,7 +487,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2027-01-02-4056",
+    build: "2027-01-02-4057",
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
