@@ -29,9 +29,9 @@ a{color:var(--blue);text-decoration:none}
 #login{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
 .lg-card{width:100%;max-width:390px;background:#fff;border-radius:26px;box-shadow:0 18px 44px rgba(23,73,133,.14);
   padding:26px 22px 20px;text-align:center}
-.lg-logo{width:78px;height:78px;border-radius:24px;background:linear-gradient(180deg,#2aa9ea,#2563eb);margin:0 auto 14px;
+.lg-logo{width:78px;height:78px;border-radius:24px;background:#2563eb;margin:0 auto 14px;
   display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(37,99,235,.26)}
-.lg-pill{display:inline-block;background:#e3f0fe;color:#2563eb;border-radius:999px;padding:6px 18px;font-size:12.5px;
+.lg-pill{display:inline-block;background:#2563eb;color:#fff;border-radius:999px;padding:6px 18px;font-size:12.5px;
   font-weight:800;letter-spacing:.6px;margin-bottom:16px}
 .lg-lab{display:block;text-align:right;font-size:13.5px;font-weight:700;color:#374151;margin:0 2px 6px}
 .lg-field{position:relative;margin-bottom:12px}
@@ -55,7 +55,7 @@ a{color:var(--blue);text-decoration:none}
 .bar{position:sticky;top:0;z-index:40;background:linear-gradient(90deg,#1f7fd6,#2563eb);color:#fff;box-shadow:0 8px 22px rgba(23,73,133,.18)}
 .bar-in{max-width:1100px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
-.brand-b{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+.brand-b{width:34px;height:34px;border-radius:11px;background:#ffffff;display:flex;align-items:center;justify-content:center}
 .brand-t{font-size:14px;font-weight:800;white-space:nowrap}
 .brand-s{font-size:10.5px;color:rgba(255,255,255,.82);margin-top:-2px}
 .bar-sp{flex:1}
@@ -219,11 +219,7 @@ tr:last-child td{border-bottom:0}
 <div id="login">
   <div class="lg-card">
     <div class="lg-logo">
-      <svg viewBox="0 0 512 512" width="46" height="46" aria-hidden="true"><g transform="translate(256,248) scale(0.94) translate(-256,-256)">
-<mask id="cxL2"><rect x="0" y="0" width="512" height="512" fill="#fff"/><circle cx="300" cy="158" r="104" fill="#000"/></mask>
-<circle cx="250" cy="190" r="128" fill="#ffffff" mask="url(#cxL2)"/>
-<path d="M 330 176 L 338 194 L 356 202 L 338 210 L 330 228 L 322 210 L 304 202 L 322 194 Z" fill="#ffffff"/><path d="M 74 356 C 124 330 210 332 250 356 L 250 424 C 210 400 124 398 74 426 Z" fill="#ffffff"/>
-<path d="M 438 356 C 388 330 302 332 262 356 L 262 424 C 302 400 388 398 438 426 Z" fill="#ffffff"/></g></svg>
+      <svg viewBox="0 0 512 512" width="48" height="48" aria-hidden="true"><mask id="cxM2"><rect width="512" height="512" fill="#fff"/><rect x="214" y="214" width="84" height="84" fill="#000" transform="rotate(45 256 256)"/></mask><g mask="url(#cxM2)" stroke="#ffffff" stroke-width="104" stroke-linecap="butt"><line x1="128" y1="128" x2="384" y2="384"/><line x1="384" y1="128" x2="128" y2="384"/></g></svg>
     </div>
     <div class="lg-pill">CODE.X PANEL</div>
 
@@ -253,11 +249,7 @@ tr:last-child td{border-bottom:0}
     <div class="bar-in">
       <div class="brand">
         <div class="brand-b">
-          <svg viewBox="0 0 512 512" width="24" height="24" aria-hidden="true"><g transform="translate(256,248) scale(0.94) translate(-256,-256)">
-<mask id="cxL3"><rect x="0" y="0" width="512" height="512" fill="#fff"/><circle cx="300" cy="158" r="104" fill="#000"/></mask>
-<circle cx="250" cy="190" r="128" fill="#ffffff" mask="url(#cxL3)"/>
-<path d="M 330 176 L 338 194 L 356 202 L 338 210 L 330 228 L 322 210 L 304 202 L 322 194 Z" fill="#ffffff"/><path d="M 74 356 C 124 330 210 332 250 356 L 250 424 C 210 400 124 398 74 426 Z" fill="#ffffff"/>
-<path d="M 438 356 C 388 330 302 332 262 356 L 262 424 C 302 400 388 398 438 426 Z" fill="#ffffff"/></g></svg>
+          <svg viewBox="0 0 512 512" width="22" height="22" aria-hidden="true"><mask id="cxM3"><rect width="512" height="512" fill="#fff"/><rect x="214" y="214" width="84" height="84" fill="#000" transform="rotate(45 256 256)"/></mask><g mask="url(#cxM3)" stroke="#2563eb" stroke-width="104" stroke-linecap="butt"><line x1="128" y1="128" x2="384" y2="384"/><line x1="384" y1="128" x2="128" y2="384"/></g></svg>
         </div>
         <div>
           <div class="brand-t">لوحة التحكم</div>
@@ -487,7 +479,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2027-01-02-4057",
+    build: "2027-01-02-4058",
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
