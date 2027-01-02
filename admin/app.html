@@ -186,6 +186,9 @@ tr:last-child td{border-bottom:0}
 .rc-q:focus{outline:none;border-color:#2b7fd4;box-shadow:0 0 0 3px rgba(43,127,212,.12)}
 .rc-q-clr{position:absolute;left:9px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#eef2f7;color:#475569;
   font-size:19px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rc-filters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.rcf{border:1.5px solid var(--line2);background:#fff;color:var(--ink2);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.rcf.on{background:linear-gradient(90deg,#22a7e8,#2563eb);border-color:transparent;color:#fff}
 .rc-count{font-size:12px;font-weight:700;color:var(--muted);margin:8px 2px 0}
 .rc-count b{color:#2563eb}
 .rc-empty{padding:26px 14px}
@@ -321,7 +324,7 @@ tr:last-child td{border-bottom:0}
       <section id="s-received">
         <div class="card">
           <h2>اللي دخلوا التطبيق</h2>
-          <p class="sub">كل حساب دخل التطبيق: الاسم، الرقم، الإيميل، الصف، وآخر ظهور. «متصل دلوقتي» يعني التطبيق مفتوح عنده وآخر نبضة منه خلال دقيقتين ونص، وعمود «بيعمل إيه» بيقول هو فاتح إيه دلوقتي. اللي متصل بيظهر الأول، وزرار Block بيقفل الحساب في التطبيق.</p>
+          <p class="sub">كل حساب دخل التطبيق: الاسم، الرقم، الإيميل، الصف، وآخر ظهور. «متصل دلوقتي» يعني التطبيق مفتوح عنده وآخر نبضة منه خلال دقيقتين ونص، وعمود «بيعمل إيه» بيقول هو فاتح إيه دلوقتي. اللي متصل بيظهر الأول. «جديد النهاردة» بيميّز الحسابات اللي اتعملت النهاردة، والفلتر فوق بيقسّمهم (جديد / تجربة / مستني موافقة / متعمد / مرفوض / محجوب). «موافقة» بتفتح المحتوى، «إلغاء» بتقفله، و«حظر» بيقفل الحساب كله.</p>
           <div class="row" style="margin-bottom:10px">
             <button class="btn" onclick="cxLoadReceived()">تحديث</button>
           </div>
@@ -330,6 +333,22 @@ tr:last-child td{border-bottom:0}
               <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
               <input id="rc-q" class="rc-q" type="search" placeholder="ابحث بالاسم أو الرقم أو الإيميل" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="بحث عن طالب بالاسم أو الرقم أو الإيميل">
               <button type="button" id="rc-q-clr" class="rc-q-clr hidden" onclick="cxRcClearSearch()" aria-label="مسح البحث" title="مسح البحث">×</button>
+            </div>
+            <div id="rc-filters" class="rc-filters">
+              <button type="button" class="rcf on" data-rcf="all" onclick="cxRcFilter('all')">الكل</button>
+              <button type="button" class="rcf" data-rcf="new" onclick="cxRcFilter('new')">جديد النهاردة</button>
+              <button type="button" class="rcf" data-rcf="trial" onclick="cxRcFilter('trial')">تجربة</button>
+              <button type="button" class="rcf" data-rcf="pending" onclick="cxRcFilter('pending')">مستني موافقة</button>
+              <button type="button" class="rcf" data-rcf="approved" onclick="cxRcFilter('approved')">متعمد</button>
+              <button type="button" class="rcf" data-rcf="rejected" onclick="cxRcFilter('rejected')">مرفوض</button>
+              <button type="button" class="rcf" data-rcf="blocked" onclick="cxRcFilter('blocked')">محجوب</button>
+            </div>
+            <div class="row" style="margin:0 0 6px">
+              <select id="rc-sort" class="in" style="max-width:230px" onchange="cxRcSort(this.value)" aria-label="ترتيب الحسابات">
+                <option value="seen">الترتيب: آخر ظهور</option>
+                <option value="new">الترتيب: الأحدث إنشاءً</option>
+                <option value="name">الترتيب: الاسم</option>
+              </select>
             </div>
             <div id="rc-count" class="rc-count"></div>
           </div>
@@ -462,7 +481,7 @@ tr:last-child td{border-bottom:0}
     domain: "admin.codex.app",
     support: "01096840495",
     owners: ["01288108052"],
-    build: "2027-01-01-4047",
+    build: "2027-01-02-4056",
     grades: [
       { id: "prep1", track: "azhar", name: "الأول الإعدادي" },
       { id: "prep2", track: "azhar", name: "الثاني الإعدادي" },
@@ -510,6 +529,14 @@ tr:last-child td{border-bottom:0}
     if (a === "approve") {
       ev.preventDefault();
       return window.cxApproveUser(uid);
+    }
+    if (a === "reject") {
+      ev.preventDefault();
+      return window.cxRejectUser(uid, el.getAttribute("data-name") || "");
+    }
+    if (a === "trial") {
+      ev.preventDefault();
+      return window.cxGrantTrial(uid, el.getAttribute("data-name") || "");
     }
     if (a === "wacopy") {
       ev.preventDefault();
@@ -882,6 +909,8 @@ tr:last-child td{border-bottom:0}
       return true;
     }).map(function (uid) {
       var v = m[uid] || {};
+      var createdMs = v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0;
+      var trialMs = v.trialStartedAt && v.trialStartedAt.toMillis ? v.trialStartedAt.toMillis() : 0;
       return {
         uid: uid,
         name: String(v.name || v.displayName || ""),
@@ -891,9 +920,31 @@ tr:last-child td{border-bottom:0}
         blocked: v.blocked === true,
         status: String(v.phoneStatus || ""),
         note: String(v.blockNote || ""),
-        at: v.lastLoginAt && v.lastLoginAt.toMillis ? v.lastLoginAt.toMillis() : 0
+        at: v.lastLoginAt && v.lastLoginAt.toMillis ? v.lastLoginAt.toMillis() : 0,
+        created: createdMs,
+        trialStart: trialMs,
+        trialLeft: trialMs ? Math.max(0, trialMs + 30 * 60 * 1000 - Date.now()) : 0
       };
     });
+  }
+  /* نفس اليوم بتوقيت الجهاز (القاهرة) */
+  function rcIsToday(ms) {
+    if (!ms) return false;
+    var d = new Date(ms), n = new Date();
+    return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  }
+  function rcTodayTime(ms) {
+    try { return new Date(ms).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return ""; }
+  }
+  /* حالة الحساب في سطر واحد: محجوب / متعمد / مرفوض / تجربة / مستني موافقة */
+  function rcState(r) {
+    if (r.blocked) return { k: "blocked", t: "محجوب", cls: "bad" };
+    var st = String(r.status || "");
+    if (st === "approved") return { k: "approved", t: "متعمد", cls: "ok" };
+    if (st === "rejected" || st === "cancelled") return { k: "rejected", t: "مرفوض", cls: "bad" };
+    if (r.trialLeft > 0) return { k: "trial", t: "تجربة · فاضل " + ar(Math.ceil(r.trialLeft / 60000)) + " د", cls: "wait" };
+    return { k: "pending", t: "مستني موافقة", cls: "wait" };
   }
   /* ---------- بحث فوري في «اللي دخلوا» ----------
      الفلترة client-side بالكامل على RC_ROWS المحمّلة أصلاً: صفر قراءات من Firestore،
@@ -970,11 +1021,29 @@ tr:last-child td{border-bottom:0}
     rcRender();
     try { if (i) i.focus(); } catch (e) {}
   };
+  /* فلتر + ترتيب فوق القايمة */
+  var RC_FILTER = "all", RC_SORT = "seen";
+  window.cxRcFilter = function (k) {
+    RC_FILTER = String(k || "all");
+    var bs = document.querySelectorAll("[data-rcf]");
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-rcf") === RC_FILTER);
+    rcRender();
+  };
+  window.cxRcSort = function (v) { RC_SORT = String(v || "seen"); rcRender(); };
+  function rcPass(r) {
+    var k = RC_FILTER;
+    if (k === "all") return true;
+    if (k === "new") return rcIsToday(r.created);
+    var st = rcState(r).k;
+    return st === k;
+  }
   function rcRender() {
     var host = $("rc-list"); if (!host) return;
     var q = rcNormText(RC_Q);
-    var rows = q ? RC_ROWS.filter(function (r) { return rcMatchRow(r, q); }) : RC_ROWS.slice();
+    var rows = RC_ROWS.filter(function (r) { return (!q || rcMatchRow(r, q)) && rcPass(r); });
     rows.sort(function (a, b) {
+      if (RC_SORT === "new") return (b.created || 0) - (a.created || 0) || (b.at || 0) - (a.at || 0);
+      if (RC_SORT === "name") return String(a.name || "").localeCompare(String(b.name || ""), "ar");
       var ao = rcOnline(a.uid) ? 1 : 0, bo = rcOnline(b.uid) ? 1 : 0;
       if (ao !== bo) return bo - ao;
       return (b.at || 0) - (a.at || 0);
@@ -984,7 +1053,7 @@ tr:last-child td{border-bottom:0}
       host.innerHTML = q
         ? '<div class="empty rc-empty"><div class="rc-empty-t">مفيش طالب بالاسم أو الرقم ده</div>' +
           '<div class="rc-empty-s">جرّب جزء من الاسم، أو رقم الموبايل بأي شكل (01… أو +2010…)، أو الإيميل.</div></div>'
-        : '<div class="empty">لسه مفيش حد دخل التطبيق.</div>';
+        : '<div class="empty">مفيش حسابات في الفلتر ده.</div>';
       return;
     }
     var h = '<table class="rc-tbl"><thead><tr><th>الاسم</th><th>الرقم</th><th>الإيميل</th><th>الصف</th><th>آخر ظهور</th><th>الحالة</th><th>بيعمل إيه</th><th></th></tr></thead><tbody>';
@@ -993,29 +1062,40 @@ tr:last-child td{border-bottom:0}
       var on = rcOnline(r.uid);
       var last = rcLastSeen(r.uid);
       var act = rcActivity(r.uid);
-      var stateTag = r.blocked ? '<span class="tag bad">Blocked</span>'
-        : (on ? '<span class="tag ok">متصل دلوقتي</span>' : '<span class="tag info">غير متصل</span>');
+      var st = rcState(r);
+      var stateTag = '<span class="tag ' + st.cls + '">' + esc(st.t) + "</span>" +
+        (on ? ' <span class="tag ok">متصل دلوقتي</span>' : "");
+      var isNew = rcIsToday(r.created);
+      var newTag = isNew ? '<span class="tag info">جديد النهاردة · ' + esc(rcTodayTime(r.created)) + "</span>" : "";
       var seenTxt = last ? rcAgo(last) : "—";
       var btn = '<button class="btn ' + (r.blocked ? "" : "danger") + '" data-act="block" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '" data-block="' + (r.blocked ? "0" : "1") + '">' +
-        (r.blocked ? "Unblock" : "Block") + "</button>";
+        (r.blocked ? "فك الحظر" : "حظر") + "</button>";
       var waHref = "";
       try { waHref = waMsgLink(r.phone); } catch (e) { waHref = ""; }
       var waBtn = waHref ? '<a class="btn" style="background:#25d366;color:#04361c;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-width:74px" href="' + waHref + '" target="_blank" rel="noopener">واتساب</a>' : "";
       var cpBtn = '<button class="btn" style="background:#eef2f7;color:#0f172a;min-width:56px" data-act="wacopy">نسخ</button>';
       var rpBtn = '<button class="btn" style="background:#eef2f7;color:#0f172a;min-width:58px" data-act="report" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '">تقرير</button>';
-      var apBtn = (String(r.status || "") === "approved") ? ""
-        : '<button class="btn" style="background:#16a34a;color:#fff;min-width:66px" data-act="approve" data-uid="' + esc(r.uid) + '">اعتماد</button>';
+      /* موافقة / إلغاء: موجودين مع كل حساب. اللون بيقول الحالة الحالية */
+      var apBtn = '<button class="btn" style="background:' + (st.k === "approved" ? "#eef2f7" : "#16a34a") +
+        ";color:" + (st.k === "approved" ? "#0f172a" : "#fff") + ';min-width:70px" data-act="approve" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '">' +
+        (st.k === "approved" ? "موافقة ✓" : "موافقة") + "</button>";
+      var rjBtn = '<button class="btn" style="background:' + (st.k === "rejected" ? "#eef2f7" : "#fff1f0") +
+        ";color:" + (st.k === "rejected" ? "#0f172a" : "#b3261e") + ';border-color:#f3cfcb;min-width:62px" data-act="reject" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '">' +
+        (st.k === "rejected" ? "إلغاء ✓" : "إلغاء") + "</button>";
+      var trBtn = (st.k === "approved" || st.k === "blocked") ? ""
+        : '<button class="btn" style="background:#fff7e6;color:#7a4a00;border-color:#f3d59a;min-width:76px" data-act="trial" data-uid="' + esc(r.uid) + '" data-name="' + esc(r.name || "") + '">تجربة ٣٠ د</button>';
       var noteHtml = r.note ? '<div class="rc-note">' + esc(r.note) + "</div>" : "";
-      h += "<tr><td>" + esc(r.name || "—") + noteHtml + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") +
+      h += "<tr><td>" + esc(r.name || "—") + (newTag ? " " + newTag : "") + noteHtml + "</td><td dir=\"ltr\">" + esc(r.phone || "—") + "</td><td dir=\"ltr\">" + esc(r.email || "—") +
         "</td><td>" + esc(gradeName(r.grade)) + "</td><td>" + esc(seenTxt) + rcLastDoHtml(r.uid) + "</td><td>" + stateTag +
         "</td><td>" + (act ? '<span class="rc-act">' + esc(act) + "</span>" : "—") +
-        "</td><td><div class=\"row\">" + waBtn + cpBtn + rpBtn + apBtn + btn + "</div></td></tr>";
-      cards += '<div class="rc-card"><div class="rc-h"><span>' + esc(r.name || "—") + "</span>" + stateTag + "</div>" + noteHtml +
+        "</td><td><div class=\"row\">" + apBtn + rjBtn + btn + trBtn + waBtn + cpBtn + rpBtn + "</div></td></tr>";
+      cards += '<div class="rc-card"><div class="rc-h"><span>' + esc(r.name || "—") + "</span>" + stateTag + "</div>" +
+        (newTag ? '<div style="margin:4px 0">' + newTag + "</div>" : "") + noteHtml +
         '<div class="rc-m" dir="ltr">' + esc(r.phone || "—") + "</div>" +
         '<div class="rc-m" dir="ltr">' + esc(r.email || "—") + "</div>" +
         '<div class="rc-m">' + esc(gradeName(r.grade)) + "</div>" +
         (act ? '<div class="rc-act">' + esc(act) + "</div>" : "") +
-        '<div class="rc-f">آخر ظهور: ' + esc(seenTxt) + rcLastDoHtml(r.uid) + '</div><div class="row" style="flex-wrap:wrap;gap:6px">' + waBtn + cpBtn + btn + "</div></div>";
+        '<div class="rc-f">آخر ظهور: ' + esc(seenTxt) + rcLastDoHtml(r.uid) + '</div><div class="row" style="flex-wrap:wrap;gap:6px">' + apBtn + rjBtn + btn + trBtn + waBtn + "</div></div>";
     });
     host.innerHTML = h + "</tbody></table>" + cards + "</div>";
   }
@@ -1339,13 +1419,40 @@ tr:last-child td{border-bottom:0}
       body.innerHTML = "مش قادر أقرا الجلسات — " + esc((e && (e.code || e.message)) || "خطأ");
     });
   };
+  /* ---------- حالة الحساب: موافقة / إلغاء / تجربة ----------
+     كلها كتابة من اللوحة (isAdmin في القواعد). الطالب نفسه ما يقدرش يكتب
+     phoneStatus غير pending ولا يلمس trialStartedAt خالص. */
+  function rcSetStatus(uid, st, extra) {
+    if (!uid || !FB.db) return Promise.reject({ code: "no-db" });
+    var data = { phoneStatus: st };
+    if (extra) Object.keys(extra).forEach(function (k) { data[k] = extra[k]; });
+    return FB.db.collection("users").doc(uid).set(data, { merge: true }).then(function () {
+      RC_USERS[uid] = RC_USERS[uid] || {};
+      RC_USERS[uid].phoneStatus = st;
+      RC_ROWS = rcRowsFromUsers(RC_USERS);
+      try { rcRender(); } catch (e) {}
+    });
+  }
   window.cxApproveUser = function (uid) {
     if (!uid || !FB.db) return;
-    var p;
-    try { p = FB.db.collection("users").doc(uid).set({ phoneStatus: "approved" }, { merge: true }); }
-    catch (e) { cxToast("فشل — " + ((e && e.message) || "خطأ")); return; }
-    if (p && p.then) p.then(function () { cxToast("اتعمد ✓"); RC_USERS_AT = 0; window.cxLoadReceived(); },
-                            function (e) { cxToast("فشل — " + ((e && (e.code || e.message)) || "خطأ")); });
+    var extra = {};
+    try { extra.approvedAt = firebase.firestore.FieldValue.serverTimestamp(); } catch (e) {}
+    rcSetStatus(uid, "approved", extra).then(function () { cxToast("اتعمد ✓ — المحتوى فتح له"); },
+      function (e) { cxToast("فشل — " + ((e && (e.code || e.message)) || "خطأ")); });
+  };
+  window.cxRejectUser = function (uid, name) {
+    if (!uid || !FB.db) return;
+    if (!confirm("تلغي طلب " + (name || uid) + "؟\n\nالمحتوى هيتقفل عنه فورًا، والشاشة هتقول له إن طلبه اتلغى. تقدر توافق عليه بعدين في أي وقت.")) return;
+    rcSetStatus(uid, "rejected", null).then(function () { cxToast("اتلغى ✓ — المحتوى اتقفل"); },
+      function (e) { cxToast("فشل — " + ((e && (e.code || e.message)) || "خطأ")); });
+  };
+  window.cxGrantTrial = function (uid, name) {
+    if (!uid || !FB.db) return;
+    if (!confirm("تدّي " + (name || uid) + " تجربة ٣٠ دقيقة من دلوقتي؟\n\nبعد الـ٣٠ دقيقة المحتوى هيتقفل لوحده لحد ما تدوس «موافقة».")) return;
+    var extra = {};
+    try { extra.trialStartedAt = firebase.firestore.FieldValue.serverTimestamp(); } catch (e) { cxToast("فشل — المتصفح مش قادر يحدد وقت السيرفر"); return; }
+    rcSetStatus(uid, "pending", extra).then(function () { cxToast("التجربة بدأت — ٣٠ دقيقة"); },
+      function (e) { cxToast("فشل — " + ((e && (e.code || e.message)) || "خطأ")); });
   };
   window.cxLoadReceived = function () {
     if (!FB.db) { rcRender(); return; }
